@@ -4,7 +4,8 @@ import { RSVPForm } from './RSVPForm';
 import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
+export const dynamicParams = true;
 
 export async function generateMetadata({
     params,
