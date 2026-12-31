@@ -46,6 +46,7 @@ export default function Footer() {
                         <ul>
                             <li><Link href="/websites">Wedding Websites</Link></li>
                             <li><Link href="/pricing">Pricing</Link></li>
+                            <li><Link href="/other-products">Other Products</Link></li>
                             <li><Link href="/blogs">Nimantran ideas</Link></li>
                             <li><Link href="/about">About Us</Link></li>
                         </ul>

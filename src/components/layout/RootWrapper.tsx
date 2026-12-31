@@ -14,7 +14,8 @@ export default function RootWrapper({ children }: { children: React.ReactNode })
     const isRsvpPage = pathname?.startsWith('/rsvp/');
     // The website-design preview iframe shows a guest's view, so no studio chrome.
     const isWebsiteFrame = pathname?.startsWith('/website-frame/');
-    const isHidden = isAdmin || isRsvpPage || isWebsiteFrame;
+    const isRamMandirStandalone = pathname?.startsWith('/ram-mandir');
+    const isHidden = isAdmin || isRsvpPage || isWebsiteFrame || isRamMandirStandalone;
     const isLandingPage = pathname === '/';
 
     return (

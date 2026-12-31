@@ -101,6 +101,14 @@ const nextConfig: NextConfig = {
   // Common compression and power-user optimizations
   compress: true,
   poweredByHeader: false,
+  outputFileTracingExcludes: {
+    '/api/admin/themes/**': ['./public/**'],
+    '*': [
+      './public/website-templates/**',
+      './public/images/**',
+      './public/gothic-romance/**',
+    ],
+  },
   serverExternalPackages: [
     '@remotion/renderer',
     '@remotion/bundler',
