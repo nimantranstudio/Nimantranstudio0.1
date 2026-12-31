@@ -1,0 +1,3945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aarav &amp; Ananya · 14 February 2027 — Dark Gothic City Romance</title>
+  <meta name="description" content="Save the Date — Aarav &amp; Ananya · 14 February 2027 · The Grand Hall, Pune, India." />
+
+  <!-- Allowed External Fonts: Cinzel & Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Allowed Pinned GSAP 3 + ScrollTrigger from cdnjs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    /* ==========================================================================
+       1. VISUAL DESIGN SYSTEM & TOKENS
+       ========================================================================== */
+    :root {
+      --night: #050507;
+      --charcoal: #0d0c10;
+      --crimson: #d0141c;
+      --blood: #7a0a0e;
+      --ember: #ff5a2a;
+      --ivory: #efe6dc;
+      --muted: #b9aea3;
+
+      /* Dynamic Runtime Variables */
+      --flash: 0;
+      --mx: 50%;
+      --my: 50%;
+      --mx-px: -999px;
+      --my-px: -999px;
+      --moon-ox: 0px;
+      --moon-oy: 0px;
+      --beam-boost: 0;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--night);
+      color: var(--ivory);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--night);
+      color: var(--ivory);
+      overflow-x: hidden;
+      width: 100%;
+      min-height: 100svh;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    /* Subtle 2px thunder shake applied only when reduced-motion is off */
+    @media (prefers-reduced-motion: no-preference) {
+      body.is-shaking main {
+        animation: thunder-shake 0.25s steps(4) 1;
+      }
+    }
+
+    @keyframes thunder-shake {
+      0%   { translate: -2px 1px; }
+      25%  { translate: 2px -2px; }
+      50%  { translate: -2px 2px; }
+      75%  { translate: 2px -1px; }
+      100% { translate: 0 0; }
+    }
+
+    /* Accessibility Utilities */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 10000;
+      padding: 10px 18px;
+      background: var(--night);
+      color: var(--ivory);
+      border: 2px solid var(--crimson);
+      font-family: "Cinzel", serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    /* High-contrast crimson keyboard focus styles */
+    :where(a:any-link, button, input, select, textarea):focus-visible {
+      outline: 2px solid var(--crimson);
+      outline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      :where(a:any-link, button, input, select, textarea):focus-visible {
+        outline: 2px solid Highlight;
+      }
+    }
+
+    /* ==========================================================================
+       2. GLOBAL FIXED ATMOSPHERIC LAYERS (RAIN, LIGHTNING, BIRDS, EMBERS, GRAIN)
+       ========================================================================== */
+    .fx-canvas-fixed {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #embers-canvas { z-index: 14; }
+    #birds-canvas  { z-index: 15; }
+    #rain-canvas   { z-index: 22; }
+    #bolt-canvas   { z-index: 24; }
+
+    /* Full-screen Lightning Flash Radial Overlay */
+    #lightning-flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      mix-blend-mode: screen;
+      background: radial-gradient(
+        circle at var(--bolt-x, 50%) 18%,
+        rgba(255, 240, 232, 0.92) 0%,
+        rgba(208, 20, 28, 0.55) 38%,
+        rgba(122, 10, 14, 0.18) 68%,
+        transparent 100%
+      );
+    }
+
+    /* Volumetric Searchlights Fixed Stage */
+    .searchlights-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      overflow: hidden;
+      mix-blend-mode: screen;
+    }
+
+    .searchlight-beam {
+      position: absolute;
+      bottom: -8vh;
+      width: clamp(130px, 16vw, 240px);
+      height: 135vh;
+      transform-origin: 50% 100%;
+      filter: blur(3px);
+      opacity: calc(0.28 + var(--beam-boost, 0) * 0.16);
+      background: linear-gradient(
+        to top,
+        rgba(239, 230, 220, 0.34) 0%,
+        rgba(208, 20, 28, 0.18) 26%,
+        rgba(239, 230, 220, 0.08) 62%,
+        transparent 100%
+      );
+      clip-path: polygon(45% 100%, 55% 100%, 100% 0%, 0% 0%);
+      will-change: transform, opacity;
+    }
+
+    .searchlight-beam.beam-1 { left: 16%; }
+    .searchlight-beam.beam-2 { left: 52%; width: clamp(150px, 18vw, 260px); }
+    .searchlight-beam.beam-3 { left: 82%; }
+
+    /* Soft 400px Crimson Cursor Glow (hidden on coarse/touch pointers) */
+    #cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 400px;
+      height: 400px;
+      margin-left: -200px;
+      margin-top: -200px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 26;
+      mix-blend-mode: screen;
+      background: radial-gradient(
+        circle,
+        rgba(208, 20, 28, 0.18) 0%,
+        rgba(122, 10, 14, 0.08) 42%,
+        transparent 70%
+      );
+      translate: var(--mx-px) var(--my-px);
+      will-change: translate;
+      transition: opacity 0.3s ease;
+    }
+
+    @media (pointer: coarse) {
+      #cursor-glow {
+        display: none !important;
+      }
+    }
+
+    /* Animated SVG Film Grain Overlay (~6% opacity) */
+    .film-grain {
+      position: fixed;
+      inset: -20%;
+      width: 140%;
+      height: 140%;
+      pointer-events: none;
+      z-index: 32;
+      opacity: 0.06;
+      background-repeat: repeat;
+      background-size: 220px 220px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .film-grain {
+        animation: grain-shift 1.4s steps(3) infinite;
+      }
+    }
+
+    @keyframes grain-shift {
+      0%   { translate: 0 0; }
+      33%  { translate: -3% 2%; }
+      66%  { translate: 2% -3%; }
+      100% { translate: 0 0; }
+    }
+
+    /* ==========================================================================
+       3. SECTION ARCHITECTURE & DEPTH LAYERS
+       Order back-to-front:
+       sky (1) -> moon (2) -> far clouds (3) -> far/mid/near skyline canvas (5)
+       -> foreground silhouette (12) -> rain (22) -> text (28) -> grain (32)
+       ========================================================================== */
+    .story-section {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      scroll-snap-align: start;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(64px, 9vh, 104px) clamp(20px, 5vw, 56px);
+      background-color: var(--night);
+      isolation: isolate;
+    }
+
+    /* Layer 1: Dark Cloudy Sky + Crimson Horizon Under-Glow */
+    .layer-sky {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 85% 46% at 50% 96%, rgba(208, 20, 28, calc(0.46 + var(--flash) * 0.28)) 0%, rgba(122, 10, 14, 0.34) 42%, transparent 78%),
+        radial-gradient(ellipse 55% 38% at 82% 18%, rgba(122, 10, 14, calc(0.32 + var(--flash) * 0.35)) 0%, transparent 70%),
+        linear-gradient(180deg, #040406 0%, #0a090d 54%, #18070a 86%, #060508 100%);
+    }
+
+    /* Layer 2: CSS Moon Sphere with Crater Spots & Breathing Halo */
+    .layer-moon {
+      position: absolute;
+      top: clamp(6%, 8vh, 11%);
+      right: clamp(8%, 14vw, 20%);
+      width: clamp(92px, 13vw, 158px);
+      height: clamp(92px, 13vw, 158px);
+      border-radius: 50%;
+      z-index: 2;
+      pointer-events: none;
+      translate: var(--moon-ox, 0px) var(--moon-oy, 0px);
+      background:
+        radial-gradient(circle at 34% 30%, rgba(185, 174, 163, 0.42) 0%, rgba(185, 174, 163, 0.12) 14%, transparent 18%),
+        radial-gradient(circle at 64% 44%, rgba(145, 134, 124, 0.38) 0%, rgba(145, 134, 124, 0.1) 18%, transparent 24%),
+        radial-gradient(circle at 44% 68%, rgba(155, 142, 132, 0.34) 0%, transparent 16%),
+        radial-gradient(circle at 70% 72%, rgba(160, 148, 138, 0.28) 0%, transparent 12%),
+        radial-gradient(circle at 38% 38%, #fffaf2 0%, #efe6dc 58%, #cbbba8 88%, #9e8e7e 100%);
+      box-shadow:
+        0 0 38px rgba(239, 230, 220, calc(0.45 + var(--beam-boost, 0) * 0.25)),
+        0 0 95px rgba(239, 230, 220, 0.22),
+        0 0 160px rgba(208, 20, 28, 0.16);
+    }
+
+    .layer-moon::after {
+      content: "";
+      position: absolute;
+      inset: -26%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(239, 230, 220, 0.24) 0%, rgba(239, 230, 220, 0.06) 50%, transparent 72%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .layer-moon::after {
+        animation: moon-breathe 6.5s ease-in-out infinite;
+      }
+    }
+
+    @keyframes moon-breathe {
+      0%, 100% { transform: scale(0.96); opacity: 0.72; }
+      50%      { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Layer 3 & 4: Drifting Multi-Depth Clouds (some dark grey, some crimson-lit) */
+    .clouds-wrap {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .clouds-far  { z-index: 3; }
+    .clouds-near { z-index: 4; }
+
+    .cloud-blob {
+      position: absolute;
+      width: 58vw;
+      min-width: 420px;
+      height: 28vh;
+      border-radius: 50%;
+      filter: blur(28px);
+      opacity: calc(0.68 + var(--flash) * 0.25);
+      will-change: transform;
+    }
+
+    .cloud-dark {
+      background: radial-gradient(ellipse at center, rgba(16, 15, 22, 0.92) 0%, rgba(13, 12, 16, 0.58) 52%, transparent 76%);
+    }
+
+    .cloud-crimson {
+      background: radial-gradient(ellipse at 50% 68%, rgba(208, 20, 28, calc(0.42 + var(--flash) * 0.35)) 0%, rgba(122, 10, 14, 0.36) 44%, rgba(13, 12, 16, 0.4) 68%, transparent 82%);
+    }
+
+    /* Hidden lightning-revealed cloud veins */
+    .cloud-flash-detail {
+      position: absolute;
+      inset: 4% 8% 42% 8%;
+      z-index: 4;
+      pointer-events: none;
+      opacity: calc(var(--flash) * 0.65);
+      background:
+        radial-gradient(ellipse 40% 22% at 32% 24%, rgba(239, 230, 220, 0.32), transparent 70%),
+        radial-gradient(ellipse 45% 26% at 72% 30%, rgba(255, 90, 42, 0.28), transparent 72%);
+      filter: blur(16px);
+    }
+
+    .c-pos-1 { top: 6%;  left: -12%; }
+    .c-pos-2 { top: 14%; right: -10%; }
+    .c-pos-3 { top: 38%; right: -14%; }
+    .c-pos-4 { bottom: 18%; left: -15%; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .drift-slow-r { animation: cloud-drift-r 62s ease-in-out infinite alternate; }
+      .drift-slow-l { animation: cloud-drift-l 48s ease-in-out infinite alternate; }
+      .drift-med-r  { animation: cloud-drift-r 36s ease-in-out infinite alternate; }
+      .drift-med-l  { animation: cloud-drift-l 42s ease-in-out infinite alternate; }
+    }
+
+    @keyframes cloud-drift-r {
+      0%   { translate: -5vw 0; }
+      100% { translate: 8vw -1.5vh; }
+    }
+
+    @keyframes cloud-drift-l {
+      0%   { translate: 6vw 0; }
+      100% { translate: -8vw 1.5vh; }
+    }
+
+    /* Layer 5: Procedural Living City Skyline Canvas */
+    .skyline-canvas {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 44%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Layer 12: Foreground Architectural / Figure Silhouettes */
+    .foreground-art {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      filter: drop-shadow(0 0 calc(var(--flash) * 16px) rgba(208, 20, 28, 0.65));
+    }
+
+    /* Base Fog Band + Heavy Radial Vignette */
+    .section-fog {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 22vh;
+      z-index: 13;
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(5, 5, 7, 0.96) 0%,
+        rgba(22, 8, 11, 0.56) 46%,
+        transparent 100%
+      );
+    }
+
+    .section-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 16;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 78% 74% at 50% 50%,
+        transparent 38%,
+        rgba(5, 5, 7, 0.64) 78%,
+        rgba(5, 5, 7, 0.94) 100%
+      );
+    }
+
+    /* Layer 28: Section Text & Interactive Content */
+    .section-content {
+      position: relative;
+      z-index: 28;
+      width: 100%;
+      max-width: 780px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.92), 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Pause CSS keyframe effects when section is off-screen, tab is hidden, or motion is paused */
+    .story-section.is-offscreen *,
+    body.motion-paused *,
+    body.tab-hidden * {
+      animation-play-state: paused !important;
+    }
+
+    /* Flashlight Mask Sections (#sec-7 Our Story & #sec-9 Kindly RSVP) */
+    .flashlight-target {
+      --spot-size: 230px;
+      --spot-ambient: 0.14;
+      position: relative;
+    }
+
+    .flashlight-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 27;
+      pointer-events: none;
+      background-color: rgba(5, 5, 7, calc(0.94 - var(--spot-ambient, 0.14)));
+      -webkit-mask-image: radial-gradient(
+        circle var(--spot-size, 230px) at var(--mx, 50%) var(--my, 48%),
+        transparent 0%,
+        rgba(0, 0, 0, 0.45) 56%,
+        #000 100%
+      );
+      mask-image: radial-gradient(
+        circle var(--spot-size, 230px) at var(--mx, 50%) var(--my, 48%),
+        transparent 0%,
+        rgba(0, 0, 0, 0.45) 56%,
+        #000 100%
+      );
+      transition: opacity 0.4s ease;
+    }
+
+    /* ==========================================================================
+       4. TYPOGRAPHY & ORNAMENTAL SYSTEM
+       ========================================================================== */
+    .display-title,
+    .small-caps-stack,
+    .couple-names,
+    .date-label,
+    .lineup-title,
+    .venue-name,
+    .btn-crimson {
+      font-family: "Cinzel", Georgia, serif;
+      text-transform: uppercase;
+      color: var(--ivory);
+    }
+
+    .small-caps-stack {
+      font-size: clamp(1rem, 2.1vw, 1.5rem);
+      font-weight: 500;
+      letter-spacing: 0.34em;
+      line-height: 1.65;
+    }
+
+    .small-caps-stack span {
+      display: block;
+    }
+
+    .save-date-stack {
+      font-family: "Cinzel", Georgia, serif;
+      text-transform: uppercase;
+      color: var(--ivory);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15em;
+      line-height: 1.15;
+    }
+
+    .save-date-stack .sd-big {
+      font-size: clamp(2.5rem, 6.2vw, 4.6rem);
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+    }
+
+    .save-date-stack .sd-mid {
+      font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+      font-weight: 500;
+      letter-spacing: 0.38em;
+      padding-left: 0.38em;
+      margin: 0.15em 0;
+    }
+
+    .hero-names {
+      font-family: "Cinzel", Georgia, serif;
+      text-transform: uppercase;
+      font-weight: 500;
+      font-size: clamp(44px, 8vw, 96px);
+      letter-spacing: 0.14em;
+      line-height: 1.14;
+      color: var(--ivory);
+    }
+
+    .sub-couple-names {
+      font-family: "Cinzel", Georgia, serif;
+      text-transform: uppercase;
+      font-weight: 500;
+      font-size: clamp(1.65rem, 4vw, 2.85rem);
+      letter-spacing: 0.18em;
+      line-height: 1.24;
+      color: var(--ivory);
+    }
+
+    .amp {
+      color: var(--crimson);
+      font-weight: 600;
+      text-shadow: 0 0 18px rgba(208, 20, 28, 0.55);
+      padding: 0 0.06em;
+    }
+
+    .date-label {
+      font-size: clamp(0.82rem, 1.4vw, 1.05rem);
+      font-weight: 500;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: var(--ivory);
+    }
+
+    /* Signature 90px Crimson Gradient Rule with Rotated Diamond Center */
+    .crimson-rule {
+      position: relative;
+      width: 90px;
+      height: 1px;
+      margin: clamp(18px, 2.8vh, 28px) auto;
+      background: linear-gradient(90deg, transparent 0%, var(--crimson) 50%, transparent 100%);
+      box-shadow: 0 0 12px rgba(208, 20, 28, 0.65);
+      transform-origin: center center;
+    }
+
+    .crimson-rule::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson), 0 0 18px rgba(255, 90, 42, 0.6);
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .char-letter {
+      display: inline-block;
+      will-change: transform, opacity, filter;
+    }
+
+    /* ==========================================================================
+       5. SECTION-SPECIFIC LAYOUTS & ARTWORK
+       ========================================================================== */
+
+    /* --- Section 1: Save the Date Lone Figure on Ledge --- */
+    .ledge-guardian-svg {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: clamp(165px, 28vw, 390px);
+      height: auto;
+      max-height: 78vh;
+    }
+
+    /* --- Section 3: Gothic Arched Window + Couple Silhouette --- */
+    .arch-window-stage {
+      position: relative;
+      width: min(92vw, 560px);
+      height: min(86svh, 760px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: clamp(46px, 8vh, 84px);
+      z-index: 20;
+      transform-origin: center bottom;
+    }
+
+    .arch-window-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: visible;
+    }
+
+    #arch-couple-group {
+      filter:
+        drop-shadow(0 0 calc(var(--flash) * 10px) rgba(239, 230, 220, 0.85))
+        drop-shadow(0 0 calc(var(--flash) * 22px) rgba(208, 20, 28, 0.9));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bride-veil {
+        transform-origin: 52% 48%;
+        animation: veil-breeze 5.4s ease-in-out infinite alternate;
+      }
+    }
+
+    @keyframes veil-breeze {
+      0%   { transform: skewX(0deg) scaleX(1); }
+      50%  { transform: skewX(-4.5deg) scaleX(1.04) translate(4px, -2px); }
+      100% { transform: skewX(2.5deg) scaleX(0.98) translate(-2px, 2px); }
+    }
+
+    /* --- Section 4: Celebration Line-up --- */
+    .lineup-list {
+      list-style: none;
+      width: min(92vw, 520px);
+      margin-top: clamp(16px, 3vh, 32px);
+      border-top: 1px solid rgba(208, 20, 28, 0.34);
+    }
+
+    .lineup-row {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      align-items: center;
+      gap: clamp(16px, 3.5vw, 28px);
+      padding: clamp(20px, 3vh, 28px) clamp(12px, 2.5vw, 24px);
+      border-bottom: 1px solid rgba(208, 20, 28, 0.34);
+      text-align: left;
+      position: relative;
+      transition: background-color 0.35s ease;
+    }
+
+    .lineup-row::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(208, 20, 28, 0.18) 0%, rgba(122, 10, 14, 0.06) 65%, transparent 100%);
+      transition: opacity 0.35s ease;
+    }
+
+    .lineup-row:hover::before {
+      opacity: 1;
+    }
+
+    .lineup-icon {
+      width: 46px;
+      height: 46px;
+      color: var(--crimson);
+      filter: drop-shadow(0 0 10px rgba(208, 20, 28, 0.45));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      justify-self: center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .lineup-row:hover .lineup-icon {
+        transform: scale(1.16) rotate(-6deg);
+        filter: drop-shadow(0 0 16px rgba(208, 20, 28, 0.85));
+      }
+    }
+
+    .lineup-event-name {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--ivory);
+      margin-bottom: 4px;
+    }
+
+    .lineup-event-meta {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(0.76rem, 1.35vw, 0.92rem);
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+
+    .lineup-event-meta .dot {
+      color: var(--crimson);
+      margin: 0 6px;
+    }
+
+    /* --- Section 5: Countdown --- */
+    .countdown-days {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(84px, 17vw, 168px);
+      font-weight: 600;
+      line-height: 0.95;
+      color: var(--crimson);
+      letter-spacing: 0.04em;
+      text-shadow:
+        0 0 34px rgba(208, 20, 28, 0.55),
+        0 6px 24px rgba(0, 0, 0, 0.95);
+      margin: 8px 0 10px;
+      display: inline-block;
+      transform-origin: center center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .countdown-days.is-pulsing {
+        animation: heartbeat-pulse 2.2s ease-in-out infinite;
+      }
+    }
+
+    @keyframes heartbeat-pulse {
+      0%, 100% { transform: scale(1); }
+      14%      { transform: scale(1.035); }
+      28%      { transform: scale(1); }
+      42%      { transform: scale(1.022); }
+      60%      { transform: scale(1); }
+    }
+
+    .countdown-subunits {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 4vw, 40px);
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 58px;
+    }
+
+    .cd-num {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.35rem, 2.8vw, 2rem);
+      font-weight: 600;
+      color: var(--ivory);
+      letter-spacing: 0.12em;
+    }
+
+    .cd-lbl {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cd-sep {
+      color: var(--crimson);
+      font-family: "Cinzel", serif;
+      font-size: 1.2rem;
+    }
+
+    .rooftop-right-svg {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: clamp(190px, 34vw, 480px);
+      height: auto;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    /* --- Section 6: The Venue & Wet Reflective Courtyard --- */
+    #sec-6 {
+      justify-content: flex-start;
+      padding-top: clamp(54px, 7vh, 88px);
+    }
+
+    .venue-pin {
+      width: 34px;
+      height: 44px;
+      color: var(--crimson);
+      margin: 14px auto 12px;
+      filter: drop-shadow(0 0 12px rgba(208, 20, 28, 0.7));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .venue-pin {
+        animation: pin-bob 2.8s ease-in-out infinite;
+      }
+    }
+
+    @keyframes pin-bob {
+      0%, 100% { translate: 0 0; }
+      50%      { translate: 0 -7px; }
+    }
+
+    .venue-name {
+      font-size: clamp(1.05rem, 2.3vw, 1.55rem);
+      letter-spacing: 0.26em;
+      line-height: 1.65;
+    }
+
+    .btn-crimson {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 12px 28px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-decoration: none;
+      color: var(--ivory);
+      background: linear-gradient(180deg, rgba(208, 20, 28, 0.28) 0%, rgba(122, 10, 14, 0.48) 100%);
+      border: 1px solid var(--crimson);
+      box-shadow: 0 0 22px rgba(208, 20, 28, 0.28), inset 0 0 12px rgba(208, 20, 28, 0.18);
+      cursor: pointer;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
+    }
+
+    .btn-crimson:hover {
+      background: linear-gradient(180deg, rgba(208, 20, 28, 0.52) 0%, rgba(122, 10, 14, 0.72) 100%);
+      box-shadow: 0 0 30px rgba(208, 20, 28, 0.55), inset 0 0 16px rgba(208, 20, 28, 0.32);
+    }
+
+    .venue-scene-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: min(100vw, 1060px);
+      height: 52svh;
+      min-height: 300px;
+      z-index: 18;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .venue-hall-svg {
+      width: 100%;
+      height: 62%;
+      display: block;
+      overflow: visible;
+    }
+
+    .venue-window-pane {
+      opacity: 0.08;
+      transition: opacity 0.55s ease;
+    }
+
+    .venue-window-pane.is-lit {
+      opacity: 1;
+    }
+
+    .venue-courtyard {
+      position: relative;
+      width: 100%;
+      height: 38%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #090608 0%, #050406 100%);
+      border-top: 1px solid rgba(208, 20, 28, 0.28);
+    }
+
+    .venue-reflection-svg {
+      width: 100%;
+      height: 165%;
+      display: block;
+      transform: scaleY(-1);
+      transform-origin: top center;
+      opacity: 0.58;
+      filter: url(#wet-ripple-filter) blur(2.2px);
+    }
+
+    #courtyard-ripples-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* --- Section 7: Our Story --- */
+    .story-quote {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.55rem, 3.6vw, 2.55rem);
+      line-height: 1.65;
+      color: var(--ivory);
+      letter-spacing: 0.03em;
+    }
+
+    .story-quote span {
+      display: block;
+    }
+
+    /* --- Section 8: Join Us Hands Interlocking --- */
+    #sec-8 {
+      justify-content: flex-end;
+      padding-bottom: clamp(56px, 9vh, 96px);
+    }
+
+    .hands-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 19;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hands-svg {
+      width: min(100vw, 880px);
+      height: 100%;
+      max-height: 96svh;
+      overflow: visible;
+    }
+
+    /* --- Section 9: Kindly RSVP --- */
+    .rsvp-arch-card {
+      position: relative;
+      z-index: 28;
+      width: min(92vw, 540px);
+      padding: clamp(36px, 5.5vh, 56px) clamp(20px, 5vw, 44px) clamp(32px, 4.5vh, 48px);
+      background: linear-gradient(180deg, rgba(13, 12, 16, 0.84) 0%, rgba(5, 5, 7, 0.92) 100%);
+      border: 1px solid rgba(185, 174, 163, 0.22);
+      border-radius: 260px 260px 12px 12px;
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.9),
+        inset 0 0 0 1px rgba(208, 20, 28, 0.22),
+        inset 0 -30px 60px rgba(208, 20, 28, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .qr-scanner-box {
+      position: relative;
+      width: 154px;
+      height: 154px;
+      padding: 14px;
+      margin: 20px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-bracket {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: var(--crimson);
+      border-style: solid;
+      filter: drop-shadow(0 0 8px rgba(208, 20, 28, 0.8));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .qr-bracket {
+        animation: bracket-pulse 2.4s ease-in-out infinite;
+      }
+    }
+
+    @keyframes bracket-pulse {
+      0%, 100% { opacity: 0.72; scale: 1; }
+      50%      { opacity: 1; scale: 1.06; }
+    }
+
+    .qr-bracket.tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+    .qr-bracket.tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+    .qr-bracket.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+    .qr-bracket.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+    .qr-code-svg {
+      width: 100%;
+      height: 100%;
+      background: var(--ivory);
+      padding: 8px;
+      border-radius: 3px;
+      display: block;
+    }
+
+    .qr-scan-line {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 14px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--crimson), var(--ember), var(--crimson), transparent);
+      box-shadow: 0 0 12px var(--crimson), 0 0 20px var(--ember);
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .qr-scan-line {
+        animation: qr-sweep 2.8s ease-in-out infinite alternate;
+      }
+    }
+
+    @keyframes qr-sweep {
+      0%   { translate: 0 0; }
+      100% { translate: 0 124px; }
+    }
+
+    .qr-caption {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 240px;
+      margin-bottom: 18px;
+    }
+
+    /* Accessible Inline RSVP Form */
+    .rsvp-form {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label,
+    .form-legend {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ivory);
+    }
+
+    .form-fieldset {
+      border: 1px solid rgba(185, 174, 163, 0.24);
+      padding: 10px 14px 12px;
+      border-radius: 4px;
+    }
+
+    .form-legend {
+      padding: 0 6px;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      color: var(--ivory);
+    }
+
+    .radio-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--crimson);
+      cursor: pointer;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: max(1rem, 16px);
+      color: var(--ivory);
+      background-color: rgba(5, 5, 7, 0.82);
+      border: 1px solid rgba(185, 174, 163, 0.38);
+      border-radius: 4px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .form-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* Validate-after-interaction (:user-invalid + JS fallback) */
+    :is(.form-input, .form-select, .form-textarea):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--ember);
+      background-color: rgba(122, 10, 14, 0.22);
+    }
+
+    .error-msg {
+      display: none;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 0.95rem;
+      color: #ff8b73;
+      margin-top: 2px;
+    }
+
+    :is(.form-input, .form-select, .form-textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    .rsvp-thankyou {
+      padding: 24px 18px;
+      border: 1px solid rgba(208, 20, 28, 0.55);
+      background: rgba(122, 10, 14, 0.2);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .rsvp-thankyou h3 {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 1.08rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ivory);
+      margin-bottom: 8px;
+    }
+
+    .rsvp-thankyou p {
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--muted);
+    }
+
+    /* --- Section 10: Blessings Only Gargoyle Ledge --- */
+    .blessings-ledge-svg {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: min(100vw, 820px);
+      height: auto;
+      max-height: 55svh;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .closing-note {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.08rem, 2vw, 1.38rem);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      max-width: 460px;
+    }
+
+    /* ==========================================================================
+       6. RIGHT-EDGE DIAMOND NAVIGATION & BOTTOM-LEFT CONTROLS
+       ========================================================================== */
+    .diamond-nav {
+      position: fixed;
+      right: clamp(8px, 1.8vw, 22px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .diamond-btn {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .diamond-pip {
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg);
+      border: 1px solid rgba(239, 230, 220, 0.45);
+      background: rgba(5, 5, 7, 0.7);
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .diamond-btn:hover .diamond-pip {
+      border-color: var(--ivory);
+      transform: rotate(45deg) scale(1.25);
+    }
+
+    .diamond-btn[aria-current="true"] .diamond-pip {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson), 0 0 18px rgba(255, 90, 42, 0.65);
+      transform: rotate(45deg) scale(1.32);
+    }
+
+    .diamond-tooltip {
+      position: absolute;
+      right: 34px;
+      white-space: nowrap;
+      padding: 4px 9px;
+      background: rgba(5, 5, 7, 0.92);
+      border: 1px solid rgba(208, 20, 28, 0.45);
+      color: var(--ivory);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .diamond-btn:hover .diamond-tooltip,
+    .diamond-btn:focus-visible .diamond-tooltip {
+      opacity: 1;
+    }
+
+    /* Bottom-left Controls (Ambience Audio + Motion Pause) */
+    .hud-controls {
+      position: fixed;
+      left: clamp(12px, 2.2vw, 26px);
+      bottom: clamp(12px, 2.2vh, 24px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      background: rgba(5, 5, 7, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(185, 174, 163, 0.3);
+      color: var(--ivory);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--crimson);
+    }
+
+    .hud-btn[aria-pressed="true"] {
+      border-color: var(--crimson);
+      color: var(--ivory);
+      box-shadow: 0 0 16px rgba(208, 20, 28, 0.45), inset 0 0 10px rgba(208, 20, 28, 0.22);
+    }
+
+    /* ==========================================================================
+       7. MOBILE REFINEMENTS (375px+)
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .story-section {
+        padding: 64px 26px 76px;
+      }
+
+      .diamond-nav {
+        right: 4px;
+        gap: 2px;
+      }
+
+      .diamond-tooltip {
+        display: none;
+      }
+
+      .ledge-guardian-svg {
+        width: 148px;
+        opacity: 0.9;
+      }
+
+      .arch-window-stage {
+        width: 94vw;
+        height: 82svh;
+      }
+
+      .lineup-row {
+        grid-template-columns: 48px 1fr;
+        gap: 14px;
+        padding: 18px 8px;
+      }
+
+      .rsvp-arch-card {
+        border-radius: 170px 170px 10px 10px;
+        padding: 34px 18px 28px;
+      }
+
+      .hud-controls {
+        left: 10px;
+        bottom: 10px;
+      }
+
+      .hud-btn {
+        padding: 7px 11px;
+        font-size: 0.62rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-invitation" class="skip-link visually-hidden">Skip to invitation</a>
+
+  <!-- Shared Hidden SVG Defs (Film Grain Noise & Wet Courtyard Ripple Filter) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="wet-ripple-filter" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence
+          id="courtyard-turbulence"
+          type="fractalNoise"
+          baseFrequency="0.015 0.09"
+          numOctaves="2"
+          seed="7"
+          result="rippleNoise"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="rippleNoise"
+          scale="14"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Fixed Volumetric Searchlights -->
+  <div class="searchlights-stage" aria-hidden="true">
+    <div class="searchlight-beam beam-1" id="beam-1"></div>
+    <div class="searchlight-beam beam-2" id="beam-2"></div>
+    <div class="searchlight-beam beam-3" id="beam-3"></div>
+  </div>
+
+  <!-- Fixed Atmospheric Canvases -->
+  <canvas id="embers-canvas" class="fx-canvas-fixed" aria-hidden="true"></canvas>
+  <canvas id="birds-canvas" class="fx-canvas-fixed" aria-hidden="true"></canvas>
+  <canvas id="rain-canvas" class="fx-canvas-fixed" aria-hidden="true"></canvas>
+  <canvas id="bolt-canvas" class="fx-canvas-fixed" aria-hidden="true"></canvas>
+  <div id="lightning-flash-overlay" aria-hidden="true"></div>
+  <div id="cursor-glow" aria-hidden="true"></div>
+  <div class="film-grain" id="film-grain" aria-hidden="true"></div>
+
+  <!-- Right-Edge Vertical Rotated-Diamond Navigation -->
+  <nav class="diamond-nav" aria-label="Invitation sections">
+    <button type="button" class="diamond-btn" data-target="sec-1" aria-label="1. Save the Date" aria-current="true">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">Save the Date</span>
+    </button>
+    <button type="button" class="diamond-btn" data-target="sec-2" aria-label="2. We Are Getting Married">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">Getting Married</span>
+    </button>
+    <button type="button" class="diamond-btn" data-target="sec-3" aria-label="3. The Wedding Celebration">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">Celebration</span>
+    </button>
+    <button type="button" class="diamond-btn" data-target="sec-4" aria-label="4. The Celebration Line-Up">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">Line-Up</span>
+    </button>
+    <button type="button" class="diamond-btn" data-target="sec-5" aria-label="5. The Countdown Begins">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">Countdown</span>
+    </button>
+    <button type="button" class="diamond-btn" data-target="sec-6" aria-label="6. The Venue">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">The Venue</span>
+    </button>
+    <button type="button" class="diamond-btn" data-target="sec-7" aria-label="7. Our Story">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">Our Story</span>
+    </button>
+    <button type="button" class="diamond-btn" data-target="sec-8" aria-label="8. Join Us As We Begin Our Forever">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">Join Us</span>
+    </button>
+    <button type="button" class="diamond-btn" data-target="sec-9" aria-label="9. Kindly RSVP">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">Kindly RSVP</span>
+    </button>
+    <button type="button" class="diamond-btn" data-target="sec-10" aria-label="10. Blessings Only">
+      <span class="diamond-pip" aria-hidden="true"></span>
+      <span class="diamond-tooltip" aria-hidden="true">Blessings Only</span>
+    </button>
+  </nav>
+
+  <!-- Bottom-Left HUD Controls: Web Audio Ambience & WCAG 2.2.2 Motion Pause -->
+  <aside class="hud-controls" aria-label="Atmosphere controls">
+    <button type="button" id="audio-toggle" class="hud-btn" aria-pressed="false">
+      ♪ Ambience
+    </button>
+    <button type="button" id="motion-toggle" class="hud-btn">
+      Pause Motion
+    </button>
+  </aside>
+
+  <main id="main-invitation">
+    <!-- ======================================================================
+         SECTION 1: SAVE THE DATE
+         ====================================================================== -->
+    <section id="sec-1" class="story-section" data-section-index="0">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="layer-moon" id="moon-sec-1" aria-hidden="true"></div>
+
+      <div class="clouds-wrap clouds-far" aria-hidden="true">
+        <div class="cloud-blob cloud-dark c-pos-1 drift-slow-r"></div>
+        <div class="cloud-blob cloud-crimson c-pos-3 drift-slow-l"></div>
+      </div>
+      <div class="cloud-flash-detail" aria-hidden="true"></div>
+      <div class="clouds-wrap clouds-near" aria-hidden="true">
+        <div class="cloud-blob cloud-dark c-pos-2 drift-med-l"></div>
+      </div>
+
+      <canvas class="skyline-canvas" data-seed="101" aria-hidden="true"></canvas>
+
+      <!-- SWAP: lone-figure-ledge.png -->
+      <div class="foreground-art" aria-hidden="true">
+        <svg class="ledge-guardian-svg" viewBox="0 0 360 640" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="coat-rim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#19161d" />
+              <stop offset="65%" stop-color="#070609" />
+              <stop offset="100%" stop-color="#030305" />
+            </linearGradient>
+          </defs>
+          <!-- Lone romantic vigil figure in a tailored floor-length coat (original gothic silhouette) -->
+          <g id="vigil-figure">
+            <!-- Head & windswept collar -->
+            <ellipse cx="76" cy="184" rx="11" ry="13" fill="#07060a" />
+            <path d="M62 198 L91 196 L98 214 L56 216 Z" fill="#0b090e" />
+            <!-- Tailored shoulders & billowing long coat -->
+            <path
+              d="M54 206 C64 198, 88 198, 98 208 L112 276 L138 358 C112 362, 86 356, 46 350 L22 336 L44 262 Z"
+              fill="url(#coat-rim)"
+              stroke="rgba(208,20,28,0.22)"
+              stroke-width="0.8"
+            />
+            <!-- Boots -->
+            <path d="M64 346 L64 374 L76 376 L75 346 Z M84 348 L86 378 L99 380 L95 348 Z" fill="#050507" />
+          </g>
+          <!-- Sculpted Gothic Stone Cornice & Parapet Ledge -->
+          <path d="M0 356 L198 408 L186 426 L162 432 L152 640 L0 640 Z" fill="#050507" />
+          <path d="M0 356 L198 408 L192 415 L0 366 Z" fill="#1b1417" />
+          <!-- Classical recessed stone arch panels on parapet -->
+          <path d="M18 418 L92 438 L92 620 L18 620 Z" fill="#09080c" stroke="#181216" stroke-width="1.5" />
+          <path d="M28 438 C28 424, 82 432, 82 452 L82 610 L28 610 Z" fill="#050507" />
+        </svg>
+      </div>
+
+      <div class="section-fog" aria-hidden="true"></div>
+      <div class="section-vignette" aria-hidden="true"></div>
+
+      <div class="section-content">
+        <h1 id="hero-heading" tabindex="-1" class="save-date-stack letter-reveal" data-letter-reveal>
+          <span class="sd-big">Save</span>
+          <span class="sd-mid">the</span>
+          <span class="sd-big">Date</span>
+        </h1>
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+        <p class="sub-couple-names anim-support">
+          Aarav <span class="amp">&amp;</span><br />Ananya
+        </p>
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+        <p class="date-label anim-support">14 February 2027</p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: WE ARE GETTING MARRIED
+         ====================================================================== -->
+    <section id="sec-2" class="story-section" data-section-index="1">
+      <div class="layer-sky" aria-hidden="true"></div>
+
+      <div class="clouds-wrap clouds-far" aria-hidden="true">
+        <div class="cloud-blob cloud-crimson c-pos-2 drift-slow-l"></div>
+        <div class="cloud-blob cloud-dark c-pos-1 drift-slow-r"></div>
+      </div>
+      <div class="cloud-flash-detail" aria-hidden="true"></div>
+      <div class="clouds-wrap clouds-near" aria-hidden="true">
+        <div class="cloud-blob cloud-dark c-pos-4 drift-med-r"></div>
+      </div>
+
+      <!-- SWAP: skyline-spires-2.png -->
+      <canvas class="skyline-canvas" data-seed="202" aria-hidden="true"></canvas>
+      <div class="section-fog" aria-hidden="true"></div>
+      <div class="section-vignette" aria-hidden="true"></div>
+
+      <div class="section-content">
+        <h2 class="small-caps-stack anim-heading">
+          <span>We Are</span>
+          <span>Getting</span>
+          <span>Married</span>
+        </h2>
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+        <p class="hero-names anim-support">
+          Aarav <span class="amp">&amp;</span><br />Ananya
+        </p>
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+        <p class="date-label anim-support">14 February 2027</p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: THE WEDDING CELEBRATION (Gothic Arched Window & Couple)
+         ====================================================================== -->
+    <section id="sec-3" class="story-section" data-section-index="2">
+      <div class="layer-sky" aria-hidden="true"></div>
+
+      <div class="clouds-wrap clouds-far" aria-hidden="true">
+        <div class="cloud-blob cloud-crimson c-pos-3 drift-slow-r"></div>
+      </div>
+      <div class="cloud-flash-detail" aria-hidden="true"></div>
+
+      <canvas class="skyline-canvas" data-seed="303" aria-hidden="true"></canvas>
+      <div class="section-fog" aria-hidden="true"></div>
+      <div class="section-vignette" aria-hidden="true"></div>
+
+      <!-- SWAP: couple-photo.png -->
+      <div class="arch-window-stage" id="wedding-arch-stage">
+        <svg class="arch-window-svg" viewBox="0 0 560 760" fill="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="arch-inner-crimson" cx="50%" cy="62%" r="60%">
+              <stop offset="0%" stop-color="#d0141c" stop-opacity="0.62" />
+              <stop offset="52%" stop-color="#7a0a0e" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#050507" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="veil-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d0141c" stop-opacity="0.68" />
+              <stop offset="55%" stop-color="#7a0a0e" stop-opacity="0.42" />
+              <stop offset="100%" stop-color="#d0141c" stop-opacity="0.06" />
+            </linearGradient>
+          </defs>
+
+          <!-- Inner Crimson Sky Glow inside Arch -->
+          <path
+            id="arch-inner-sky"
+            d="M108 720 L108 310 C108 175, 452 175, 452 310 L452 720 Z"
+            fill="url(#arch-inner-crimson)"
+          />
+
+          <!-- Side Mullioned Lancet Panes Glow -->
+          <rect x="34" y="220" width="44" height="440" fill="rgba(208,20,28,0.26)" />
+          <rect x="482" y="220" width="44" height="440" fill="rgba(208,20,28,0.26)" />
+
+          <!-- Gothic Cathedral Stone Arch Frame & Mullions -->
+          <path
+            fill-rule="evenodd"
+            clip-rule="evenodd"
+            d="M0 0 H560 V760 H0 V0 Z M112 710 V315 C112 184, 448 184, 448 315 V710 H112 Z"
+            fill="#07060a"
+          />
+          <!-- Outer Moulded Arch Ribs -->
+          <path d="M88 720 V308 C88 152, 472 152, 472 308 V720" stroke="#1b161b" stroke-width="6" />
+          <path d="M112 710 V315 C112 184, 448 184, 448 315 V710" stroke="rgba(208,20,28,0.4)" stroke-width="1.5" />
+
+          <!-- Left & Right Gothic Lancet Windows -->
+          <g fill="#050507" stroke="#181317" stroke-width="2">
+            <path d="M28 650 V240 C28 190, 76 190, 76 240 V650 Z" fill="rgba(208,20,28,0.24)" />
+            <line x1="52" y1="205" x2="52" y2="650" stroke="#07060a" stroke-width="5" />
+            <line x1="28" y1="340" x2="76" y2="340" stroke="#07060a" stroke-width="5" />
+            <line x1="28" y1="480" x2="76" y2="480" stroke="#07060a" stroke-width="5" />
+
+            <path d="M484 650 V240 C484 190, 532 190, 532 240 V650 Z" fill="rgba(208,20,28,0.24)" />
+            <line x1="508" y1="205" x2="508" y2="650" stroke="#07060a" stroke-width="5" />
+            <line x1="484" y1="340" x2="532" y2="340" stroke="#07060a" stroke-width="5" />
+            <line x1="484" y1="480" x2="532" y2="480" stroke="#07060a" stroke-width="5" />
+          </g>
+
+          <!-- Wrought-Iron Balcony Railing Behind Couple -->
+          <g stroke="#0c0a0f" stroke-width="3">
+            <line x1="112" y1="620" x2="448" y2="620" />
+            <line x1="112" y1="680" x2="448" y2="680" />
+            <line x1="140" y1="620" x2="140" y2="680" />
+            <line x1="175" y1="620" x2="175" y2="680" />
+            <line x1="210" y1="620" x2="210" y2="680" />
+            <line x1="350" y1="620" x2="350" y2="680" />
+            <line x1="385" y1="620" x2="385" y2="680" />
+            <line x1="420" y1="620" x2="420" y2="680" />
+          </g>
+
+          <!-- Couple Silhouette Group (rises 30px on scroll; rim-lit on lightning) -->
+          <g id="arch-couple-group">
+            <!-- Bride's Flowing Translucent Crimson Veil -->
+            <path
+              class="bride-veil"
+              d="M312 436 C362 462, 434 514, 534 548 C488 576, 412 562, 332 512 Z"
+              fill="url(#veil-grad)"
+            />
+            <path
+              class="bride-veil"
+              d="M316 452 C374 494, 448 548, 548 594 C484 612, 396 584, 326 528 Z"
+              fill="url(#veil-grad)"
+              opacity="0.78"
+            />
+
+            <!-- Groom Silhouette (left, facing bride) -->
+            <path
+              d="M236 392 C236 374, 266 372, 270 392 C272 404, 266 418, 258 424 L274 446 L282 544 L286 730 L210 730 L214 552 L212 448 L234 426 Z"
+              fill="#060508"
+              stroke="rgba(239,230,220,0.2)"
+              stroke-width="1"
+            />
+
+            <!-- Bride Silhouette & Crimson Gown (right, facing groom) -->
+            <path
+              d="M296 420 C296 404, 322 404, 324 422 C326 434, 318 446, 314 452 L330 478 C356 548, 408 648, 466 730 L268 730 C276 644, 286 556, 294 480 Z"
+              fill="#090507"
+              stroke="rgba(208,20,28,0.45)"
+              stroke-width="1.2"
+            />
+            <!-- Crimson Velvet Gown Sheen -->
+            <path
+              d="M314 506 C344 574, 394 654, 448 730 L288 730 C294 652, 302 574, 314 506 Z"
+              fill="rgba(122,10,14,0.38)"
+            />
+          </g>
+        </svg>
+
+        <div class="section-content">
+          <h2 class="small-caps-stack anim-heading">
+            <span>The</span>
+            <span style="font-size:clamp(1.35rem,3vw,2.1rem);letter-spacing:0.22em;">Wedding</span>
+            <span style="font-size:clamp(1.25rem,2.7vw,1.9rem);letter-spacing:0.22em;">Celebration</span>
+          </h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: THE CELEBRATION LINE-UP
+         ====================================================================== -->
+    <section id="sec-4" class="story-section" data-section-index="3">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="clouds-wrap clouds-far" aria-hidden="true">
+        <div class="cloud-blob cloud-dark c-pos-1 drift-slow-l"></div>
+        <div class="cloud-blob cloud-crimson c-pos-4 drift-slow-r"></div>
+      </div>
+      <div class="cloud-flash-detail" aria-hidden="true"></div>
+
+      <canvas class="skyline-canvas" data-seed="404" aria-hidden="true"></canvas>
+      <div class="section-fog" aria-hidden="true"></div>
+      <div class="section-vignette" aria-hidden="true"></div>
+
+      <div class="section-content">
+        <h2 class="small-caps-stack anim-heading">
+          <span>The</span>
+          <span style="font-size:clamp(1.4rem,3.2vw,2.2rem);letter-spacing:0.22em;">Celebration</span>
+          <span>Line-Up</span>
+        </h2>
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+
+        <ul class="lineup-list" role="list">
+          <!-- 1. Haldi -->
+          <li class="lineup-row">
+            <svg class="lineup-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M31 11 L38 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M9 22 H39 C38 33, 31 39, 24 39 C17 39, 10 33, 9 22 Z" fill="currentColor" />
+              <path d="M7 20 H41" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M17 42 H31" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+            <div>
+              <h3 class="lineup-event-name">Haldi</h3>
+              <p class="lineup-event-meta">12 Feb <span class="dot">·</span> 10:00 AM</p>
+            </div>
+          </li>
+
+          <!-- 2. Sangeet -->
+          <li class="lineup-row">
+            <svg class="lineup-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M19 34 V13 L37 9 V30" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M19 18 L37 14" stroke="currentColor" stroke-width="3" />
+              <ellipse cx="14.5" cy="35" rx="5.5" ry="4.2" transform="rotate(-18 14.5 35)" fill="currentColor" />
+              <ellipse cx="32.5" cy="31" rx="5.5" ry="4.2" transform="rotate(-18 32.5 31)" fill="currentColor" />
+            </svg>
+            <div>
+              <h3 class="lineup-event-name">Sangeet</h3>
+              <p class="lineup-event-meta">13 Feb <span class="dot">·</span> 7:00 PM</p>
+            </div>
+          </li>
+
+          <!-- 3. Wedding -->
+          <li class="lineup-row">
+            <svg class="lineup-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="19" cy="28" r="9.5" stroke="currentColor" stroke-width="2.8" />
+              <circle cx="29" cy="28" r="9.5" stroke="currentColor" stroke-width="2.8" />
+              <polygon points="19,12 22.5,15.5 19,18.5 15.5,15.5" fill="currentColor" />
+            </svg>
+            <div>
+              <h3 class="lineup-event-name">Wedding</h3>
+              <p class="lineup-event-meta">14 Feb <span class="dot">·</span> 7:00 PM</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5: THE COUNTDOWN BEGINS
+         ====================================================================== -->
+    <section id="sec-5" class="story-section" data-section-index="4">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="clouds-wrap clouds-far" aria-hidden="true">
+        <div class="cloud-blob cloud-crimson c-pos-2 drift-slow-r"></div>
+        <div class="cloud-blob cloud-dark c-pos-1 drift-med-l"></div>
+      </div>
+      <div class="cloud-flash-detail" aria-hidden="true"></div>
+
+      <canvas class="skyline-canvas" data-seed="505" aria-hidden="true"></canvas>
+
+      <!-- SWAP: rooftop-cornice-right.png -->
+      <svg class="rooftop-right-svg" viewBox="0 0 440 280" fill="none" aria-hidden="true">
+        <path d="M90 156 L440 120 L440 280 L132 280 L124 186 Z" fill="#050507" />
+        <path d="M84 152 L440 114 L440 124 L94 162 Z" fill="#1b1417" />
+        <path d="M160 176 L420 152 L420 270 L160 270 Z" fill="#09080c" stroke="#181216" stroke-width="1.5" />
+      </svg>
+
+      <div class="section-fog" aria-hidden="true"></div>
+      <div class="section-vignette" aria-hidden="true"></div>
+
+      <div class="section-content">
+        <h2 class="small-caps-stack anim-heading">
+          <span>The</span>
+          <span style="font-size:clamp(1.35rem,3vw,2.05rem);letter-spacing:0.24em;">Countdown</span>
+          <span>Begins</span>
+        </h2>
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+
+        <div id="cd-days" class="countdown-days" aria-live="off">0</div>
+        <p class="date-label anim-support">Days To Go</p>
+
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+
+        <div class="countdown-subunits anim-support" role="timer" aria-label="Time remaining until 14 February 2027 7:00 PM India time">
+          <div class="cd-unit">
+            <span id="cd-hours" class="cd-num">00</span>
+            <span class="cd-lbl">Hours</span>
+          </div>
+          <span class="cd-sep" aria-hidden="true">·</span>
+          <div class="cd-unit">
+            <span id="cd-mins" class="cd-num">00</span>
+            <span class="cd-lbl">Minutes</span>
+          </div>
+          <span class="cd-sep" aria-hidden="true">·</span>
+          <div class="cd-unit">
+            <span id="cd-secs" class="cd-num">00</span>
+            <span class="cd-lbl">Seconds</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 6: THE VENUE (Neoclassical Hall + Wet Reflective Courtyard)
+         ====================================================================== -->
+    <section id="sec-6" class="story-section" data-section-index="5">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="clouds-wrap clouds-far" aria-hidden="true">
+        <div class="cloud-blob cloud-crimson c-pos-1 drift-slow-r"></div>
+        <div class="cloud-blob cloud-dark c-pos-2 drift-slow-l"></div>
+      </div>
+      <div class="cloud-flash-detail" aria-hidden="true"></div>
+
+      <div class="section-vignette" aria-hidden="true"></div>
+
+      <div class="section-content">
+        <h2 class="small-caps-stack anim-heading">
+          <span>The</span>
+          <span style="font-size:clamp(1.6rem,3.6vw,2.6rem);letter-spacing:0.24em;">Venue</span>
+        </h2>
+
+        <svg class="venue-pin" viewBox="0 0 36 46" fill="none" aria-hidden="true">
+          <path
+            d="M18 2 C9.2 2, 2 9.2, 2 18 C2 29.5, 18 44, 18 44 C18 44, 34 29.5, 34 18 C34 9.2, 26.8 2, 18 2 Z"
+            fill="currentColor"
+          />
+          <circle cx="18" cy="17.5" r="5.5" fill="#050507" />
+        </svg>
+
+        <p class="venue-name anim-support">
+          The Grand Hall<br />Pune, India
+        </p>
+
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+
+        <a
+          href="https://www.google.com/maps/search/?api=1&query=The+Grand+Hall+Pune+India"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-crimson anim-support"
+        >
+          Get Directions
+        </a>
+      </div>
+
+      <!-- SWAP: venue-grand-hall.png -->
+      <div class="venue-scene-wrap" aria-hidden="true">
+        <!-- Upright Neoclassical Grand Hall -->
+        <svg id="venue-hall-upright" class="venue-hall-svg" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <radialGradient id="win-crimson-glow" cx="50%" cy="65%" r="65%">
+              <stop offset="0%" stop-color="#ffb076" />
+              <stop offset="45%" stop-color="#ff5a2a" />
+              <stop offset="85%" stop-color="#d0141c" />
+              <stop offset="100%" stop-color="#7a0a0e" />
+            </radialGradient>
+            <radialGradient id="win-warm-foyer" cx="50%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#ffe8c2" />
+              <stop offset="65%" stop-color="#ffb35c" />
+              <stop offset="100%" stop-color="#d0581c" />
+            </radialGradient>
+          </defs>
+
+          <!-- Flanking Trees & Distant Wings -->
+          <rect x="90" y="135" width="820" height="165" fill="#08080c" stroke="#18151d" stroke-width="1.5" />
+          <!-- Central Pediment & Classical Roof -->
+          <polygon points="340,120 500,46 660,120" fill="#0c0b10" stroke="#221b22" stroke-width="2" />
+          <polygon points="365,116 500,58 635,116" fill="#07060a" stroke="rgba(208,20,28,0.3)" stroke-width="1" />
+          <rect x="330" y="120" width="340" height="180" fill="#0b0a0f" stroke="#1d1820" stroke-width="1.5" />
+
+          <!-- Windows Left-to-Right (switch on sequentially on scroll) -->
+          <!-- Left Wing Upper & Lower -->
+          <rect class="venue-window-pane" data-win="0" x="135" y="162" width="32" height="46" rx="14" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="1" x="195" y="162" width="32" height="46" rx="14" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="2" x="255" y="162" width="32" height="46" rx="14" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="1" x="135" y="226" width="32" height="48" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="2" x="195" y="226" width="32" height="48" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="3" x="255" y="226" width="32" height="48" fill="url(#win-crimson-glow)" />
+
+          <!-- Central Grand Arched Ballroom Window & Warm Foyer -->
+          <rect class="venue-window-pane" data-win="4" x="372" y="168" width="38" height="54" rx="18" fill="url(#win-crimson-glow)" />
+          <path class="venue-window-pane" data-win="5" d="M442 224 V168 C442 126, 558 126, 558 168 V224 Z" fill="url(#win-crimson-glow)" />
+          <!-- Mullions over central arch -->
+          <line x1="500" y1="136" x2="500" y2="224" stroke="#0b0a0f" stroke-width="3.5" />
+          <line x1="470" y1="146" x2="470" y2="224" stroke="#0b0a0f" stroke-width="2.5" />
+          <line x1="530" y1="146" x2="530" y2="224" stroke="#0b0a0f" stroke-width="2.5" />
+          <line x1="442" y1="188" x2="558" y2="188" stroke="#0b0a0f" stroke-width="3" />
+          <rect class="venue-window-pane" data-win="6" x="590" y="168" width="38" height="54" rx="18" fill="url(#win-crimson-glow)" />
+
+          <!-- Ground Floor Warm Golden Portico Entrance -->
+          <rect class="venue-window-pane" data-win="5" x="432" y="242" width="136" height="56" fill="#ffbe6b" opacity="0.9" />
+          <!-- Classical Columns -->
+          <g fill="#151218">
+            <rect x="356" y="124" width="10" height="176" />
+            <rect x="422" y="124" width="10" height="176" />
+            <rect x="568" y="124" width="10" height="176" />
+            <rect x="634" y="124" width="10" height="176" />
+            <rect x="468" y="240" width="7" height="60" />
+            <rect x="525" y="240" width="7" height="60" />
+          </g>
+
+          <!-- Right Wing Upper & Lower -->
+          <rect class="venue-window-pane" data-win="7" x="713" y="162" width="32" height="46" rx="14" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="8" x="773" y="162" width="32" height="46" rx="14" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="9" x="833" y="162" width="32" height="46" rx="14" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="7" x="713" y="226" width="32" height="48" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="8" x="773" y="226" width="32" height="48" fill="url(#win-crimson-glow)" />
+          <rect class="venue-window-pane" data-win="9" x="833" y="226" width="32" height="48" fill="url(#win-crimson-glow)" />
+
+          <!-- Courtyard Foliage & Warm Streetlamps -->
+          <circle cx="64" cy="265" r="38" fill="#050507" />
+          <circle cx="936" cy="265" r="38" fill="#050507" />
+          <line x1="78" y1="242" x2="78" y2="300" stroke="#18151a" stroke-width="3" />
+          <circle cx="78" cy="240" r="5" fill="#ffb86c" />
+          <circle cx="78" cy="240" r="16" fill="rgba(255,160,75,0.28)" />
+          <line x1="922" y1="242" x2="922" y2="300" stroke="#18151a" stroke-width="3" />
+          <circle cx="922" cy="240" r="5" fill="#ffb86c" />
+          <circle cx="922" cy="240" r="16" fill="rgba(255,160,75,0.28)" />
+        </svg>
+
+        <!-- Wet Reflective Courtyard (Flipped + SVG Turbulence Displaced + Raindrop Ripples) -->
+        <div class="venue-courtyard">
+          <svg class="venue-reflection-svg" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+            <use href="#venue-hall-upright" />
+          </svg>
+          <canvas id="courtyard-ripples-canvas" aria-hidden="true"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 7: OUR STORY (Flashlight Cursor Reveal)
+         ====================================================================== -->
+    <section id="sec-7" class="story-section flashlight-target" data-section-index="6">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="clouds-wrap clouds-far" aria-hidden="true">
+        <div class="cloud-blob cloud-crimson c-pos-1 drift-slow-l"></div>
+        <div class="cloud-blob cloud-dark c-pos-2 drift-slow-r"></div>
+      </div>
+      <div class="cloud-flash-detail" aria-hidden="true"></div>
+
+      <canvas class="skyline-canvas" data-seed="707" aria-hidden="true"></canvas>
+      <div class="section-fog" aria-hidden="true"></div>
+      <div class="section-vignette" aria-hidden="true"></div>
+      <div class="flashlight-veil" aria-hidden="true"></div>
+
+      <div class="section-content">
+        <h2 class="small-caps-stack anim-heading">
+          <span>Our</span>
+          <span style="font-size:clamp(1.65rem,3.8vw,2.75rem);letter-spacing:0.24em;">Story</span>
+        </h2>
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+
+        <p class="story-quote anim-support">
+          <span>Two paths…</span>
+          <span>One journey…</span>
+          <span>A lifetime together.</span>
+        </p>
+
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 8: JOIN US AS WE BEGIN OUR FOREVER (Interlocking Hands Scrub)
+         ====================================================================== -->
+    <section id="sec-8" class="story-section" data-section-index="7">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="clouds-wrap clouds-far" aria-hidden="true">
+        <div class="cloud-blob cloud-crimson c-pos-3 drift-slow-r"></div>
+        <div class="cloud-blob cloud-dark c-pos-1 drift-med-l"></div>
+      </div>
+      <div class="cloud-flash-detail" aria-hidden="true"></div>
+
+      <canvas class="skyline-canvas" data-seed="808" aria-hidden="true"></canvas>
+
+      <!-- SWAP: couple-hands-closeup.png -->
+      <div class="hands-stage" aria-hidden="true">
+        <svg class="hands-svg" viewBox="0 0 800 900" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="hands-bloom-grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff5a2a" stop-opacity="0.72" />
+              <stop offset="42%" stop-color="#d0141c" stop-opacity="0.44" />
+              <stop offset="100%" stop-color="#050507" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="crimson-gown-folds" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9e0e15" />
+              <stop offset="45%" stop-color="#5c070b" />
+              <stop offset="100%" stop-color="#1c0305" />
+            </linearGradient>
+          </defs>
+
+          <!-- Soft Crimson Light Bloom when Fingers Interlock -->
+          <circle id="hands-crimson-bloom" cx="402" cy="468" r="145" fill="url(#hands-bloom-grad)" opacity="0" />
+
+          <!-- Left Group: Groom's Tailored Suit Sleeve, Crisp Cuff & Hand -->
+          <g id="groom-hand-group">
+            <!-- Suit Torso Edge -->
+            <path d="M0 0 L145 0 L165 900 L0 900 Z" fill="#050507" />
+            <!-- Tailored Jacket Sleeve -->
+            <path d="M95 40 L265 40 L372 372 L302 414 L120 150 Z" fill="#0a090d" stroke="#1b1821" stroke-width="1.5" />
+            <!-- Crisp Ivory Shirt Cuff -->
+            <path d="M308 408 L374 368 L385 386 L320 426 Z" fill="#cfc3b6" opacity="0.75" />
+            <!-- Groom's Reaching Hand & Interlocking Fingers -->
+            <path
+              d="M324 422 L382 384 C404 406, 424 434, 434 458 C440 474, 428 494, 412 500 C392 508, 366 498, 348 476 Z"
+              fill="#171112"
+              stroke="rgba(239,230,220,0.22)"
+              stroke-width="1.2"
+            />
+          </g>
+
+          <!-- Right Group: Bride's Flowing Crimson Gown & Graceful Hand -->
+          <g id="bride-hand-group">
+            <!-- Flowing Crimson Silk/Velvet Gown Skirt & Bodice -->
+            <path
+              d="M665 60 L800 40 L800 900 L440 900 C512 710, 566 520, 622 290 Z"
+              fill="url(#crimson-gown-folds)"
+              stroke="rgba(208,20,28,0.35)"
+              stroke-width="1.2"
+            />
+            <!-- Pleated Gown Highlights -->
+            <path d="M645 320 C595 530, 545 720, 488 900" stroke="rgba(208,20,28,0.36)" stroke-width="2" />
+            <path d="M685 310 C642 540, 608 720, 565 900" stroke="rgba(255,90,42,0.18)" stroke-width="1.5" />
+            <!-- Bride's Forearm & Interlocking Hand -->
+            <path
+              d="M680 95 L735 128 L466 456 C444 484, 414 504, 388 498 C374 494, 370 476, 382 458 C396 436, 422 418, 444 414 Z"
+              fill="#1d1314"
+              stroke="rgba(239,230,220,0.24)"
+              stroke-width="1.2"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <div class="section-fog" aria-hidden="true"></div>
+      <div class="section-vignette" aria-hidden="true"></div>
+
+      <div class="section-content">
+        <h2 class="small-caps-stack anim-heading" style="font-size:clamp(1.1rem,2.4vw,1.65rem);">
+          <span>Join Us</span>
+          <span>As We Begin</span>
+          <span>Our Forever</span>
+        </h2>
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 9: KINDLY RSVP (Arched Frame, Scanner QR + Accessible Form)
+         ====================================================================== -->
+    <section id="sec-9" class="story-section flashlight-target" data-section-index="8">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="clouds-wrap clouds-far" aria-hidden="true">
+        <div class="cloud-blob cloud-crimson c-pos-4 drift-slow-r"></div>
+      </div>
+      <div class="cloud-flash-detail" aria-hidden="true"></div>
+
+      <canvas class="skyline-canvas" data-seed="909" aria-hidden="true"></canvas>
+      <div class="section-fog" aria-hidden="true"></div>
+      <div class="section-vignette" aria-hidden="true"></div>
+      <div class="flashlight-veil" aria-hidden="true"></div>
+
+      <!-- SWAP: rsvp-gothic-arch.png -->
+      <div class="rsvp-arch-card">
+        <h2 id="rsvp-heading" class="small-caps-stack anim-heading">
+          <span>Kindly</span>
+          <span style="font-size:clamp(1.65rem,3.6vw,2.5rem);letter-spacing:0.22em;">RSVP</span>
+        </h2>
+
+        <!-- Crisp Inline SVG QR Code with Crimson Corner Brackets & Sweeping Scanner -->
+        <div class="qr-scanner-box" aria-hidden="true">
+          <span class="qr-bracket tl"></span>
+          <span class="qr-bracket tr"></span>
+          <span class="qr-bracket bl"></span>
+          <span class="qr-bracket br"></span>
+          <svg class="qr-code-svg" viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true">
+            <rect width="29" height="29" fill="#efe6dc" />
+            <!-- Finder Patterns -->
+            <path fill="#050507" d="
+              M2,2 h7 v7 h-7 z M3,3 v5 h5 v-5 z M4,4 h3 v3 h-3 z
+              M20,2 h7 v7 h-7 z M21,3 v5 h5 v-5 z M22,4 h3 v3 h-3 z
+              M2,20 h7 v7 h-7 z M3,21 v5 h5 v-5 z M4,22 h3 v3 h-3 z
+              M11,2 h2 v1 h-2 z M15,2 h1 v2 h-1 z M17,3 h2 v1 h-2 z
+              M10,5 h2 v2 h-2 z M14,5 h3 v1 h-3 z M11,8 h1 v2 h-1 z
+              M14,7 h2 v2 h-2 z M18,7 h1 v3 h-1 z M2,11 h2 v2 h-2 z
+              M6,11 h3 v1 h-3 z M3,14 h2 v2 h-2 z M7,13 h2 v3 h-2 z
+              M11,11 h3 v2 h-3 z M16,11 h2 v1 h-2 z M13,14 h3 v3 h-3 z
+              M10,16 h2 v2 h-2 z M17,15 h2 v2 h-2 z M21,11 h2 v2 h-2 z
+              M25,11 h2 v3 h-2 z M20,14 h3 v2 h-3 z M24,16 h3 v2 h-3 z
+              M11,20 h2 v3 h-2 z M15,19 h3 v2 h-3 z M14,23 h2 v4 h-2 z
+              M18,21 h2 v2 h-2 z M20,20 h5 v5 h-5 z M21,21 v3 h3 v-3 z
+              M22,22 h1 v1 h-1 z M26,22 h1 v4 h-1 z M11,25 h2 v2 h-2 z
+              M18,26 h3 v1 h-3 z
+            " />
+          </svg>
+          <div class="qr-scan-line"></div>
+        </div>
+        <p class="qr-caption">Scan to confirm your presence</p>
+
+        <!-- Accessible Inline RSVP Form -->
+        <form id="rsvp-form" class="rsvp-form" aria-labelledby="rsvp-heading" action="#sec-9" method="POST" novalidate>
+          <div class="form-field">
+            <label for="rsvp-name" class="form-label">Full Name <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="rsvp-name"
+              name="name"
+              class="form-input"
+              autocomplete="name"
+              required
+              minlength="2"
+              maxlength="100"
+              data-error="rsvp-name-error"
+              placeholder="e.g. Vikramaditya Rao"
+            />
+            <div id="rsvp-name-error" class="error-msg">
+              <span role="img" aria-label="Error">✦</span> Please enter your full name (at least 2 characters).
+            </div>
+          </div>
+
+          <fieldset class="form-fieldset">
+            <legend class="form-legend">Attending <span aria-hidden="true">*</span></legend>
+            <div class="radio-row">
+              <label class="radio-option" for="attend-yes">
+                <input type="radio" id="attend-yes" name="attending" value="yes" checked required />
+                <span>Yes, joyfully</span>
+              </label>
+              <label class="radio-option" for="attend-no">
+                <input type="radio" id="attend-no" name="attending" value="no" required />
+                <span>Regretfully no</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="form-field">
+            <label for="rsvp-guests" class="form-label">Number of Guests</label>
+            <select id="rsvp-guests" name="guests" class="form-select">
+              <option value="1">1 Guest</option>
+              <option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+              <option value="5">5 Guests</option>
+              <option value="6">6 Guests</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="rsvp-message" class="form-label">Wishes for the Couple</label>
+            <textarea
+              id="rsvp-message"
+              name="message"
+              class="form-textarea"
+              maxlength="400"
+              placeholder="Share a note or blessing…"
+            ></textarea>
+          </div>
+
+          <button type="submit" id="rsvp-submit-btn" class="btn-crimson" style="width:100%;">
+            Confirm Presence
+          </button>
+        </form>
+
+        <div id="rsvp-confirmation" class="rsvp-thankyou" role="status" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 10: BLESSINGS ONLY (Parting Clouds, Bright Moon, Rooftop Ledge)
+         ====================================================================== -->
+    <section id="sec-10" class="story-section" data-section-index="9">
+      <div class="layer-sky" aria-hidden="true"></div>
+      <div class="layer-moon" id="moon-sec-10" aria-hidden="true"></div>
+
+      <div class="clouds-wrap clouds-far" id="blessings-clouds-l" aria-hidden="true">
+        <div class="cloud-blob cloud-dark c-pos-1"></div>
+        <div class="cloud-blob cloud-crimson c-pos-4"></div>
+      </div>
+      <div class="clouds-wrap clouds-near" id="blessings-clouds-r" aria-hidden="true">
+        <div class="cloud-blob cloud-crimson c-pos-2"></div>
+        <div class="cloud-blob cloud-dark c-pos-3"></div>
+      </div>
+
+      <canvas class="skyline-canvas" data-seed="1010" aria-hidden="true"></canvas>
+
+      <!-- SWAP: gothic-rooftop-gargoyle-ledge.png -->
+      <svg class="blessings-ledge-svg" viewBox="0 0 820 420" fill="none" aria-hidden="true">
+        <!-- Left Gothic Stone Cornice with Original Chimerical Stone Finial -->
+        <path d="M0 112 L176 154 L208 164 L188 182 L162 192 L152 380 L0 380 Z" fill="#050507" />
+        <!-- Sculpted Gothic Stone Grotesque / Winged Finial -->
+        <path
+          d="M156 148 C178 142, 206 148, 224 162 C214 168, 202 170, 194 176 L204 188 C186 190, 172 184, 158 178 Z"
+          fill="#0a080d"
+        />
+        <path d="M0 112 L176 154 L172 162 L0 122 Z" fill="#1d1518" />
+        <!-- Long Diagonal Rooftop Parapet Wall Stretching Across Foreground -->
+        <path d="M0 420 L0 356 L820 248 L820 420 Z" fill="#050507" />
+        <path d="M140 364 L820 248 L820 258 L140 374 Z" fill="#1e1316" />
+      </svg>
+
+      <div class="section-fog" aria-hidden="true"></div>
+      <div class="section-vignette" aria-hidden="true"></div>
+
+      <div class="section-content">
+        <h2 class="save-date-stack letter-reveal" data-letter-reveal>
+          <span class="sd-big" style="font-size:clamp(1.6rem,4.6vw,3.35rem);">Blessings</span>
+          <span class="sd-big" style="font-size:clamp(1.6rem,4.6vw,3.35rem);">Only</span>
+        </h2>
+        <div class="crimson-rule anim-rule" aria-hidden="true"></div>
+        <p class="closing-note anim-support">
+          Your presence and warm blessings are the greatest gift as Aarav &amp; Ananya begin their forever.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       CENTRAL CONFIGURATION OBJECT (All Tunable Counts, Speeds & Colours)
+       ========================================================================== */
+    const CONFIG = {
+      colors: {
+        night: '#050507',
+        charcoal: '#0d0c10',
+        crimson: '#d0141c',
+        blood: '#7a0a0e',
+        ember: '#ff5a2a',
+        ivory: '#efe6dc',
+        muted: '#b9aea3',
+        windowAmber: '#ffbe6b',
+        windowWarm: '#ff9642'
+      },
+      weddingTargetISO: '2027-02-14T19:00:00+05:30',
+      maxDpr: 2,
+      rain: {
+        desktopCount: 320,
+        mobileCount: 120,
+        lowPowerCount: 110,
+        baseAngleDeg: 12,
+        windMouseInfluenceDeg: 6,
+        sectionIntensity: [0.82, 0.88, 0.95, 1.0, 1.35, 1.48, 1.4, 1.34, 0.82, 0]
+      },
+      clouds: {
+        farParallaxRatio: 0.2,
+        nearParallaxRatio: 0.5,
+        partingOffsetPct: 28
+      },
+      lightning: {
+        minIntervalMs: 6500,
+        maxIntervalMs: 12000,
+        initialStrikeDelayMs: 1500,
+        minCooldownMs: 1200, // Guarantees < 3 flashes/sec WCAG 2.3.1 safety
+        flashDurationMs: 1200,
+        thunderDelayMs: 400
+      },
+      birds: {
+        minFlock: 5,
+        maxFlock: 11,
+        spawnMinMs: 10500,
+        spawnMaxMs: 18500,
+        baseSpeed: 2.3,
+        scatterMultiplier: 2.8
+      },
+      embers: {
+        desktopCount: 72,
+        mobileCount: 32
+      },
+      skyline: {
+        twinkleChance: 0.014,
+        parallaxStrength: 18
+      },
+      audio: {
+        fadeSeconds: 1.5,
+        masterGain: 0.26
+      }
+    };
+
+    /* Collected RSVPs stored in memory (connect backend / webhook in RSVPModule) */
+    window.WEDDING_RSVPS = [];
+
+    (() => {
+      'use strict';
+
+      const prefersReducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isLowPowerDevice = (navigator.hardwareConcurrency || 8) <= 4;
+      const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+
+      const STATE = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        dpr: Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr),
+        isMobile: window.innerWidth < 768,
+        reducedMotion: prefersReducedMotionQuery.matches,
+        userPausedMotion: false,
+        tabHidden: document.hidden,
+        mouseX: window.innerWidth * 0.5,
+        mouseY: window.innerHeight * 0.45,
+        normMouseX: 0, // -1 .. 1
+        normMouseY: 0, // -1 .. 1
+        scrollProgress: 0,
+        activeSection: 0,
+        rainIntensity: 0.82,
+        targetRainIntensity: 0.82,
+        lastFlashTs: 0
+      };
+
+      const isMotionStopped = () => STATE.reducedMotion || STATE.userPausedMotion || STATE.tabHidden;
+
+      /* ========================================================================
+         FILM GRAIN PROCEDURAL SVG DATA URI
+         ======================================================================== */
+      const initFilmGrain = () => {
+        const grainEl = document.getElementById('film-grain');
+        if (!grainEl) return;
+        const svgNoise = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/></filter><rect width="180" height="180" filter="url(#n)" opacity="1"/></svg>`;
+        grainEl.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svgNoise)}")`;
+      };
+
+      /* ========================================================================
+         MODULE: AUDIO (Web Audio API — Drone Pad, Filtered Rain, Thunder)
+         ======================================================================== */
+      const AudioModule = (() => {
+        let ctx = null;
+        let master = null;
+        let rainGain = null;
+        let enabled = false;
+
+        const createNoiseBuffer = (audioCtx, brown = false) => {
+          const length = audioCtx.sampleRate * 3;
+          const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            if (brown) {
+              data[i] = (lastOut + 0.02 * white) / 1.02;
+              lastOut = data[i];
+              data[i] *= 3.5;
+            } else {
+              data[i] = white;
+            }
+          }
+          return buffer;
+        };
+
+        const buildGraph = () => {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          ctx = new AudioCtx();
+
+          master = ctx.createGain();
+          master.gain.value = 0.0001;
+          master.connect(ctx.destination);
+
+          // 1. Low Detuned Gothic Drone Pad (D2 + A2 + detuned F2)
+          const droneFilter = ctx.createBiquadFilter();
+          droneFilter.type = 'lowpass';
+          droneFilter.frequency.value = 210;
+
+          const droneGain = ctx.createGain();
+          droneGain.gain.value = 0.24;
+          droneFilter.connect(droneGain);
+          droneGain.connect(master);
+
+          [
+            { freq: 73.42, detune: -7, type: 'sawtooth' },
+            { freq: 73.42, detune: 7, type: 'triangle' },
+            { freq: 110.0, detune: 4, type: 'sine' }
+          ].forEach((cfg) => {
+            const osc = ctx.createOscillator();
+            osc.type = cfg.type;
+            osc.frequency.value = cfg.freq;
+            osc.detune.value = cfg.detune;
+            osc.connect(droneFilter);
+            osc.start();
+          });
+
+          // 2. Filtered White-Noise Rain
+          const rainSource = ctx.createBufferSource();
+          rainSource.buffer = createNoiseBuffer(ctx, false);
+          rainSource.loop = true;
+
+          const rainBand = ctx.createBiquadFilter();
+          rainBand.type = 'bandpass';
+          rainBand.frequency.value = 1150;
+          rainBand.Q.value = 0.65;
+
+          rainGain = ctx.createGain();
+          rainGain.gain.value = 0.14;
+
+          rainSource.connect(rainBand);
+          rainBand.connect(rainGain);
+          rainGain.connect(master);
+          rainSource.start();
+        };
+
+        const toggle = () => {
+          if (!ctx) buildGraph();
+          if (!ctx || !master) return false;
+
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+
+          enabled = !enabled;
+          const now = ctx.currentTime;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+          if (enabled) {
+            master.gain.linearRampToValueAtTime(CONFIG.audio.masterGain, now + CONFIG.audio.fadeSeconds);
+          } else {
+            master.gain.linearRampToValueAtTime(0.0001, now + CONFIG.audio.fadeSeconds);
+          }
+          return enabled;
+        };
+
+        const setRainLevel = (intensity) => {
+          if (!ctx || !rainGain || !enabled) return;
+          const target = Math.max(0.02, Math.min(0.3, intensity * 0.16));
+          rainGain.gain.setTargetAtTime(target, ctx.currentTime, 0.35);
+        };
+
+        const triggerThunder = () => {
+          if (!ctx || !master || !enabled) return;
+          const src = ctx.createBufferSource();
+          src.buffer = createNoiseBuffer(ctx, true);
+
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(165, ctx.currentTime);
+          lp.frequency.exponentialRampToValueAtTime(48, ctx.currentTime + 2.6);
+
+          const g = ctx.createGain();
+          const now = ctx.currentTime;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.85, now + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.32, now + 0.45);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.9);
+
+          src.connect(lp);
+          lp.connect(g);
+          g.connect(master);
+          src.start(now);
+          src.stop(now + 3.0);
+        };
+
+        return { toggle, setRainLevel, triggerThunder, isEnabled: () => enabled };
+      })();
+
+      /* ========================================================================
+         MODULE: RAIN (3 Depth Layers, City Red Under-Glow, Ledge & Edge Splashes)
+         ======================================================================== */
+      const RainModule = (() => {
+        const canvas = document.getElementById('rain-canvas');
+        const ctx = canvas.getContext('2d');
+        let drops = [];
+        let splashes = [];
+
+        const resize = () => {
+          canvas.width = Math.floor(STATE.width * STATE.dpr);
+          canvas.height = Math.floor(STATE.height * STATE.dpr);
+          ctx.setTransform(STATE.dpr, 0, 0, STATE.dpr, 0, 0);
+
+          const count = STATE.isMobile
+            ? CONFIG.rain.mobileCount
+            : isLowPowerDevice
+              ? CONFIG.rain.lowPowerCount
+              : CONFIG.rain.desktopCount;
+
+          drops = Array.from({ length: count }, (_, i) => {
+            const layer = i % 3; // 0: far, 1: mid, 2: near
+            return {
+              x: Math.random() * (STATE.width + 200) - 100,
+              y: Math.random() * STATE.height,
+              layer,
+              len: layer === 0 ? 11 : layer === 1 ? 19 : 29,
+              speed: layer === 0 ? 9 : layer === 1 ? 14.5 : 21,
+              alpha: layer === 0 ? 0.14 : layer === 1 ? 0.24 : 0.38,
+              width: layer === 0 ? 0.8 : layer === 1 ? 1.1 : 1.5
+            };
+          });
+        };
+
+        const spawnSplash = (x, y, isRed) => {
+          if (splashes.length > 90) return;
+          const count = 2 + Math.floor(Math.random() * 2);
+          for (let i = 0; i < count; i++) {
+            splashes.push({
+              x,
+              y,
+              vx: (Math.random() - 0.5) * 2.6,
+              vy: -1.2 - Math.random() * 2.2,
+              life: 1,
+              isRed
+            });
+          }
+        };
+
+        const render = (dt, staticMode = false) => {
+          ctx.clearRect(0, 0, STATE.width, STATE.height);
+          if (!staticMode) {
+            STATE.rainIntensity += (STATE.targetRainIntensity - STATE.rainIntensity) * Math.min(1, dt * 3.2);
+          } else {
+            STATE.rainIntensity = STATE.targetRainIntensity;
+          }
+          const intensity = STATE.rainIntensity;
+          if (intensity <= 0.015) return;
+
+          const activeDrops = Math.floor(drops.length * Math.min(1, intensity / 1.15));
+          const angleDeg = CONFIG.rain.baseAngleDeg + STATE.normMouseX * CONFIG.rain.windMouseInfluenceDeg;
+          const rad = (angleDeg * Math.PI) / 180;
+          const sinA = Math.sin(rad);
+          const cosA = Math.cos(rad);
+          const redThresholdY = STATE.height * 0.66;
+
+          // Approximate stone ledge collision shelf on sections 1, 5, 10
+          const hasLeftLedge = STATE.activeSection === 0 || STATE.activeSection === 9;
+          const hasRightLedge = STATE.activeSection === 4;
+
+          ctx.lineCap = 'round';
+
+          for (let i = 0; i < activeDrops; i++) {
+            const d = drops[i];
+            if (!staticMode) {
+              const step = d.speed * (0.75 + intensity * 0.35) * (dt * 60);
+              d.x -= sinA * step;
+              d.y += cosA * step;
+
+              let hitY = STATE.height - 2;
+              if (hasLeftLedge && d.x < STATE.width * 0.26) {
+                hitY = STATE.height * 0.64 + (d.x / (STATE.width * 0.26)) * 38;
+              } else if (hasRightLedge && d.x > STATE.width * 0.68) {
+                hitY = STATE.height * 0.72;
+              }
+
+              if (d.y >= hitY) {
+                if (d.layer === 2 && Math.random() < 0.38) {
+                  spawnSplash(d.x, hitY, hitY > redThresholdY);
+                }
+                d.y = -30 - Math.random() * 60;
+                d.x = Math.random() * (STATE.width + 240) - 60;
+              }
+            }
+
+            const isLowerThird = d.y > redThresholdY;
+            const a = d.alpha * Math.min(1.15, intensity);
+            ctx.strokeStyle = isLowerThird
+              ? `rgba(226, 56, 52, ${(a * 1.1).toFixed(3)})`
+              : `rgba(239, 230, 220, ${a.toFixed(3)})`;
+            ctx.lineWidth = d.width;
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x - sinA * d.len, d.y + cosA * d.len);
+            ctx.stroke();
+          }
+
+          if (!staticMode) {
+            for (let i = splashes.length - 1; i >= 0; i--) {
+              const s = splashes[i];
+              s.x += s.vx * (dt * 60);
+              s.y += s.vy * (dt * 60);
+              s.vy += 0.18 * (dt * 60);
+              s.life -= 0.065 * (dt * 60);
+              if (s.life <= 0) {
+                splashes.splice(i, 1);
+                continue;
+              }
+              ctx.fillStyle = s.isRed
+                ? `rgba(228, 60, 56, ${(s.life * 0.55).toFixed(2)})`
+                : `rgba(239, 230, 220, ${(s.life * 0.45).toFixed(2)})`;
+              ctx.fillRect(s.x, s.y, 1.8, 1.8);
+            }
+          }
+        };
+
+        return { resize, render };
+      })();
+
+      /* ========================================================================
+         MODULE: LIGHTNING + FLASH (Recursive Midpoint Displacement + Screen Flash)
+         ======================================================================== */
+      const LightningModule = (() => {
+        const canvas = document.getElementById('bolt-canvas');
+        const ctx = canvas.getContext('2d');
+        const flashOverlay = document.getElementById('lightning-flash-overlay');
+        let activeBolt = null;
+        let nextStrikeAt = performance.now() + CONFIG.lightning.initialStrikeDelayMs;
+
+        const resize = () => {
+          canvas.width = Math.floor(STATE.width * STATE.dpr);
+          canvas.height = Math.floor(STATE.height * STATE.dpr);
+          ctx.setTransform(STATE.dpr, 0, 0, STATE.dpr, 0, 0);
+        };
+
+        const buildSegments = (x1, y1, x2, y2, displace, depth, out, width) => {
+          if (depth <= 0 || displace < 4) {
+            out.push({ x1, y1, x2, y2, width });
+            return;
+          }
+          const mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * displace;
+          const my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * (displace * 0.28);
+          buildSegments(x1, y1, mx, my, displace * 0.54, depth - 1, out, width);
+          buildSegments(mx, my, x2, y2, displace * 0.54, depth - 1, out, width);
+
+          // Recursive side branch
+          if (depth >= 3 && Math.random() < 0.42) {
+            const angle = Math.atan2(y2 - y1, x2 - x1) + (Math.random() < 0.5 ? -0.55 : 0.55);
+            const len = Math.hypot(x2 - x1, y2 - y1) * 0.58;
+            buildSegments(
+              mx,
+              my,
+              mx + Math.cos(angle) * len,
+              my + Math.sin(angle) * len,
+              displace * 0.45,
+              depth - 2,
+              out,
+              width * 0.55
+            );
+          }
+        };
+
+        const triggerStrike = (customX) => {
+          if (STATE.reducedMotion || STATE.userPausedMotion || STATE.tabHidden) return;
+          const now = performance.now();
+          if (now - STATE.lastFlashTs < CONFIG.lightning.minCooldownMs) return;
+          STATE.lastFlashTs = now;
+
+          const startX = typeof customX === 'number'
+            ? customX
+            : STATE.width * (0.18 + Math.random() * 0.64);
+          const endX = startX + (Math.random() - 0.5) * 180;
+          const endY = STATE.height * (0.58 + Math.random() * 0.24);
+
+          const segments = [];
+          buildSegments(startX, -10, endX, endY, 135, 5, segments, 2.4);
+
+          activeBolt = {
+            segments,
+            startTs: now,
+            duration: CONFIG.lightning.flashDurationMs
+          };
+
+          const pctX = ((startX / Math.max(1, STATE.width)) * 100).toFixed(1) + '%';
+          flashOverlay.style.setProperty('--bolt-x', pctX);
+
+          // Subtle 2px page shake for 250ms
+          document.body.classList.add('is-shaking');
+          window.setTimeout(() => document.body.classList.remove('is-shaking'), 250);
+
+          // Scatter nearby birds & schedule thunder 400ms later
+          BirdsModule.scatterAll();
+          window.setTimeout(() => AudioModule.triggerThunder(), CONFIG.lightning.thunderDelayMs);
+
+          nextStrikeAt =
+            now +
+            CONFIG.lightning.minIntervalMs +
+            Math.random() * (CONFIG.lightning.maxIntervalMs - CONFIG.lightning.minIntervalMs);
+        };
+
+        // Envelope matching [0.9, 0.1, 0.75, 0.2, 0] over 1.2s (only 2 smooth peaks -> well below 3/s limit)
+        const sampleFlashCurve = (p) => {
+          const kf = [
+            [0.0, 0.0],
+            [0.08, 0.9],
+            [0.24, 0.1],
+            [0.42, 0.75],
+            [0.66, 0.2],
+            [1.0, 0.0]
+          ];
+          for (let i = 0; i < kf.length - 1; i++) {
+            const [t0, v0] = kf[i];
+            const [t1, v1] = kf[i + 1];
+            if (p >= t0 && p <= t1) {
+              const local = (p - t0) / (t1 - t0);
+              return v0 + (v1 - v0) * local;
+            }
+          }
+          return 0;
+        };
+
+        const render = (now) => {
+          ctx.clearRect(0, 0, STATE.width, STATE.height);
+
+          if (!isMotionStopped() && now >= nextStrikeAt) {
+            triggerStrike();
+          }
+
+          if (!activeBolt) return;
+          const p = (now - activeBolt.startTs) / activeBolt.duration;
+          if (p >= 1 || STATE.reducedMotion) {
+            activeBolt = null;
+            flashOverlay.style.opacity = '0';
+            document.documentElement.style.setProperty('--flash', '0');
+            return;
+          }
+
+          const alpha = sampleFlashCurve(p);
+          flashOverlay.style.opacity = (alpha * 0.58).toFixed(3);
+          document.documentElement.style.setProperty('--flash', alpha.toFixed(3));
+
+          if (alpha > 0.06) {
+            ctx.save();
+            ctx.shadowColor = CONFIG.colors.crimson;
+            ctx.shadowBlur = 22;
+            ctx.lineCap = 'round';
+            for (const seg of activeBolt.segments) {
+              ctx.strokeStyle = `rgba(255, 236, 228, ${(alpha * 0.95).toFixed(3)})`;
+              ctx.lineWidth = seg.width;
+              ctx.beginPath();
+              ctx.moveTo(seg.x1, seg.y1);
+              ctx.lineTo(seg.x2, seg.y2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        };
+
+        return { resize, render, triggerStrike };
+      })();
+
+      /* ========================================================================
+         MODULE: BIRDS IN FLIGHT (Boids Flocking + Moon Crossing + Scatter)
+         ======================================================================== */
+      const BirdsModule = (() => {
+        const canvas = document.getElementById('birds-canvas');
+        const ctx = canvas.getContext('2d');
+        let birds = [];
+        let nextSpawnAt = performance.now() + 2600;
+
+        const resize = () => {
+          canvas.width = Math.floor(STATE.width * STATE.dpr);
+          canvas.height = Math.floor(STATE.height * STATE.dpr);
+          ctx.setTransform(STATE.dpr, 0, 0, STATE.dpr, 0, 0);
+        };
+
+        const spawnFlock = (acrossMoon = false) => {
+          if (birds.length > 36) return;
+          const count = acrossMoon
+            ? 3 + Math.floor(Math.random() * 3)
+            : CONFIG.birds.minFlock +
+              Math.floor(Math.random() * (CONFIG.birds.maxFlock - CONFIG.birds.minFlock + 1));
+
+          const fromLeft = acrossMoon ? true : Math.random() < 0.5;
+          const baseY = acrossMoon
+            ? STATE.height * 0.13
+            : STATE.height * (0.07 + Math.random() * 0.31);
+          const startX = acrossMoon
+            ? STATE.width * 0.58
+            : fromLeft
+              ? -50
+              : STATE.width + 50;
+          const dir = fromLeft ? 1 : -1;
+
+          for (let i = 0; i < count; i++) {
+            birds.push({
+              x: startX + (Math.random() - 0.5) * 65,
+              y: baseY + (Math.random() - 0.5) * 42,
+              vx: dir * (CONFIG.birds.baseSpeed + Math.random() * 0.7),
+              vy: (Math.random() - 0.5) * 0.45,
+              dir,
+              size: acrossMoon ? 7.5 + Math.random() * 3 : 6 + Math.random() * 4.5,
+              phase: Math.random() * Math.PI * 2,
+              flapSpeed: 7.5 + Math.random() * 3.5,
+              scatterBoost: 1
+            });
+          }
+        };
+
+        const scatterAll = () => {
+          for (const b of birds) {
+            b.scatterBoost = CONFIG.birds.scatterMultiplier;
+            b.vy += (Math.random() - 0.5) * 2.6;
+          }
+        };
+
+        const render = (now, dt) => {
+          ctx.clearRect(0, 0, STATE.width, STATE.height);
+          if (isMotionStopped()) return;
+
+          if (now >= nextSpawnAt) {
+            const onMoonSection = STATE.activeSection === 0 || STATE.activeSection === 9;
+            spawnFlock(onMoonSection);
+            nextSpawnAt =
+              now +
+              CONFIG.birds.spawnMinMs +
+              Math.random() * (CONFIG.birds.spawnMaxMs - CONFIG.birds.spawnMinMs);
+          }
+
+          const stepScale = dt * 60;
+
+          for (let i = birds.length - 1; i >= 0; i--) {
+            const b = birds[i];
+            let sepX = 0, sepY = 0;
+            let aliX = 0, aliY = 0;
+            let cohX = 0, cohY = 0;
+            let count = 0;
+
+            for (let j = 0; j < birds.length; j++) {
+              if (i === j) continue;
+              const o = birds[j];
+              const dx = o.x - b.x;
+              const dy = o.y - b.y;
+              const d = Math.hypot(dx, dy);
+              if (d > 0 && d < 95) {
+                cohX += o.x;
+                cohY += o.y;
+                aliX += o.vx;
+                aliY += o.vy;
+                count++;
+                if (d < 28) {
+                  sepX -= dx / d;
+                  sepY -= dy / d;
+                }
+              }
+            }
+
+            if (count > 0) {
+              cohX = (cohX / count - b.x) * 0.004;
+              cohY = (cohY / count - b.y) * 0.004;
+              aliX = (aliX / count - b.vx) * 0.03;
+              aliY = (aliY / count - b.vy) * 0.03;
+            }
+
+            b.vx += (sepX * 0.06 + aliX + cohX) * stepScale;
+            b.vy += (sepY * 0.06 + aliY + cohY) * stepScale;
+
+            // Scatter away from cursor proximity
+            const cdx = b.x - STATE.mouseX;
+            const cdy = b.y - STATE.mouseY;
+            const cDist = Math.hypot(cdx, cdy);
+            if (cDist < 110 && cDist > 1) {
+              b.vx += (cdx / cDist) * 0.45 * stepScale;
+              b.vy += (cdy / cDist) * 0.45 * stepScale;
+              b.scatterBoost = Math.max(b.scatterBoost, 1.9);
+            }
+
+            // Keep horizontal forward momentum
+            const minForward = CONFIG.birds.baseSpeed * 0.85;
+            if (Math.abs(b.vx) < minForward) {
+              b.vx = b.dir * minForward;
+            }
+            b.vy = Math.max(-2.2, Math.min(2.2, b.vy));
+            b.scatterBoost = Math.max(1, b.scatterBoost - 0.025 * stepScale);
+
+            b.x += b.vx * b.scatterBoost * stepScale;
+            b.y += b.vy * b.scatterBoost * stepScale;
+            b.phase += b.flapSpeed * b.scatterBoost * dt;
+
+            if (b.x < -140 || b.x > STATE.width + 140 || b.y < -90 || b.y > STATE.height * 0.72) {
+              birds.splice(i, 1);
+              continue;
+            }
+
+            // Draw 2-segment flapping gothic crow/bat wing path
+            const s = b.size;
+            const flap = Math.sin(b.phase);
+            const midLift = -s * 0.45 * flap - s * 0.18;
+            const tipLift = -s * 0.95 * Math.sin(b.phase - 0.45);
+
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.rotate(Math.atan2(b.vy, Math.abs(b.vx)) * 0.35 * b.dir);
+            ctx.strokeStyle = '#040406';
+            ctx.lineWidth = Math.max(1.5, s * 0.22);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-s * 1.35, tipLift);
+            ctx.lineTo(-s * 0.55, midLift);
+            ctx.lineTo(0, 0);
+            ctx.lineTo(s * 0.55, midLift);
+            ctx.lineTo(s * 1.35, tipLift);
+            ctx.stroke();
+            ctx.restore();
+          }
+        };
+
+        return { resize, render, spawnFlock, scatterAll };
+      })();
+
+      /* ========================================================================
+         MODULE: EMBERS (Rising Flickering Crimson Particles Behind Text)
+         ======================================================================== */
+      const EmbersModule = (() => {
+        const canvas = document.getElementById('embers-canvas');
+        const ctx = canvas.getContext('2d');
+        let embers = [];
+
+        const resize = () => {
+          canvas.width = Math.floor(STATE.width * STATE.dpr);
+          canvas.height = Math.floor(STATE.height * STATE.dpr);
+          ctx.setTransform(STATE.dpr, 0, 0, STATE.dpr, 0, 0);
+
+          const count = STATE.isMobile || isLowPowerDevice
+            ? CONFIG.embers.mobileCount
+            : CONFIG.embers.desktopCount;
+
+          embers = Array.from({ length: count }, () => ({
+            x: Math.random() * STATE.width,
+            y: Math.random() * STATE.height,
+            r: 0.9 + Math.random() * 1.9,
+            vy: 0.28 + Math.random() * 0.65,
+            wobbleAmp: 0.35 + Math.random() * 0.8,
+            phase: Math.random() * Math.PI * 2,
+            isWarm: Math.random() < 0.35
+          }));
+        };
+
+        const render = (now, dt) => {
+          ctx.clearRect(0, 0, STATE.width, STATE.height);
+          const t = now * 0.001;
+          const step = dt * 60;
+
+          for (const e of embers) {
+            if (!isMotionStopped()) {
+              e.y -= e.vy * step;
+              e.x += Math.sin(t * 1.6 + e.phase) * e.wobbleAmp * 0.45 * step;
+              if (e.y < -12) {
+                e.y = STATE.height + 10;
+                e.x = Math.random() * STATE.width;
+              }
+            }
+
+            const flicker = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4.2 + e.phase));
+            const color = e.isWarm ? `rgba(255, 90, 42, ${flicker.toFixed(2)})` : `rgba(208, 20, 28, ${flicker.toFixed(2)})`;
+
+            ctx.beginPath();
+            ctx.fillStyle = color;
+            ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.fillStyle = `rgba(208, 20, 28, ${(flicker * 0.22).toFixed(2)})`;
+            ctx.arc(e.x, e.y, e.r * 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        };
+
+        return { resize, render };
+      })();
+
+      /* ========================================================================
+         MODULE: LIVING CITY SKYLINE (Seeded Procedural 3-Layer Buildings + Beacons)
+         ======================================================================== */
+      const SkylineModule = (() => {
+        const instances = [];
+
+        const mulberry32 = (seed) => () => {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+
+        const buildSkylineData = (seed, width, height) => {
+          const rand = mulberry32(seed);
+          const layers = [
+            { parallax: 0.25, fill: '#12090d', minH: 0.32, maxH: 0.72, minW: 36, maxW: 76, winAlpha: 0.26 },
+            { parallax: 0.55, fill: '#0b080c', minH: 0.24, maxH: 0.62, minW: 32, maxW: 68, winAlpha: 0.48 },
+            { parallax: 1.0,  fill: '#050507', minH: 0.16, maxH: 0.50, minW: 28, maxW: 64, winAlpha: 0.75 }
+          ];
+
+          return layers.map((cfg, lIdx) => {
+            const buildings = [];
+            let x = -60;
+            while (x < width + 80) {
+              const bw = cfg.minW + rand() * (cfg.maxW - cfg.minW);
+              const bh = height * (cfg.minH + rand() * (cfg.maxH - cfg.minH));
+              const hasSteppedTop = rand() < 0.55;
+              const hasSpire = hasSteppedTop && rand() < 0.48;
+              const spireH = hasSpire ? 18 + rand() * 34 : 0;
+
+              const windows = [];
+              const cols = Math.max(2, Math.floor((bw - 10) / 8));
+              const rows = Math.max(2, Math.floor((bh - 14) / 11));
+              for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                  if (rand() < 0.34) {
+                    windows.push({
+                      ox: 5 + c * ((bw - 10) / cols),
+                      oy: 8 + r * 11,
+                      lit: rand() < 0.72,
+                      isRed: rand() < 0.22,
+                      phase: rand() * Math.PI * 2
+                    });
+                  }
+                }
+              }
+
+              buildings.push({
+                x,
+                w: bw,
+                h: bh,
+                hasSteppedTop,
+                hasSpire,
+                spireH,
+                beaconOffset: rand() * Math.PI * 2,
+                windows
+              });
+              x += bw - (4 + rand() * 8);
+            }
+            return { ...cfg, layerIndex: lIdx, buildings };
+          });
+        };
+
+        const init = () => {
+          const canvases = document.querySelectorAll('.skyline-canvas');
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                const inst = instances.find((it) => it.canvas === entry.target);
+                if (inst) inst.visible = entry.isIntersecting;
+              });
+            },
+            { rootMargin: '120px 0px' }
+          );
+
+          canvases.forEach((canvas) => {
+            const seed = parseInt(canvas.dataset.seed || '101', 10);
+            const inst = {
+              canvas,
+              ctx: canvas.getContext('2d'),
+              seed,
+              visible: false,
+              w: 0,
+              h: 0,
+              layers: []
+            };
+            instances.push(inst);
+            io.observe(canvas);
+          });
+
+          resizeAll();
+        };
+
+        const resizeAll = () => {
+          for (const inst of instances) {
+            const rect = inst.canvas.getBoundingClientRect();
+            const w = Math.max(320, Math.floor(rect.width || STATE.width));
+            const h = Math.max(160, Math.floor(rect.height || STATE.height * 0.42));
+            inst.w = w;
+            inst.h = h;
+            inst.canvas.width = Math.floor(w * STATE.dpr);
+            inst.canvas.height = Math.floor(h * STATE.dpr);
+            inst.ctx.setTransform(STATE.dpr, 0, 0, STATE.dpr, 0, 0);
+            inst.layers = buildSkylineData(inst.seed, w, h);
+          }
+        };
+
+        const render = (now) => {
+          const t = now * 0.001;
+          const flashBoost = parseFloat(document.documentElement.style.getPropertyValue('--flash') || '0');
+
+          for (const inst of instances) {
+            if (!inst.visible) continue;
+            const { ctx, w, h, layers } = inst;
+            ctx.clearRect(0, 0, w, h);
+
+            for (const layer of layers) {
+              const pxShift = -STATE.normMouseX * CONFIG.skyline.parallaxStrength * layer.parallax;
+              ctx.save();
+              ctx.translate(pxShift, 0);
+
+              for (const b of layer.buildings) {
+                const topY = h - b.h;
+                ctx.fillStyle = layer.fill;
+                ctx.fillRect(b.x, topY, b.w, b.h);
+
+                if (b.hasSteppedTop) {
+                  const sw = b.w * 0.58;
+                  const sh = 12;
+                  ctx.fillRect(b.x + (b.w - sw) * 0.5, topY - sh, sw, sh);
+                }
+
+                if (b.hasSpire) {
+                  const cx = b.x + b.w * 0.5;
+                  const spireBaseY = topY - (b.hasSteppedTop ? 12 : 0);
+                  ctx.beginPath();
+                  ctx.moveTo(cx - 2.2, spireBaseY);
+                  ctx.lineTo(cx, spireBaseY - b.spireH);
+                  ctx.lineTo(cx + 2.2, spireBaseY);
+                  ctx.fill();
+
+                  // Blinking red aircraft warning beacon on tallest spires
+                  const blink = 0.5 + 0.5 * Math.sin(t * 3.1 + b.beaconOffset);
+                  if (blink > 0.55) {
+                    ctx.beginPath();
+                    ctx.fillStyle = `rgba(208, 20, 28, ${blink.toFixed(2)})`;
+                    ctx.arc(cx, spireBaseY - b.spireH, 1.9, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                }
+
+                // Subtle lightning rim on silhouette rooftops
+                if (flashBoost > 0.08) {
+                  ctx.fillStyle = `rgba(208, 20, 28, ${(flashBoost * 0.25).toFixed(2)})`;
+                  ctx.fillRect(b.x, topY, b.w, 1.5);
+                }
+
+                // Twinkling amber & crimson windows
+                for (const win of b.windows) {
+                  if (!isMotionStopped() && Math.random() < 0.0005) {
+                    win.lit = !win.lit;
+                  }
+                  if (!win.lit) continue;
+                  const twinkle = 0.65 + 0.35 * Math.sin(t * 1.8 + win.phase);
+                  const alpha = layer.winAlpha * twinkle;
+                  ctx.fillStyle = win.isRed
+                    ? `rgba(208, 20, 28, ${alpha.toFixed(2)})`
+                    : `rgba(255, 182, 98, ${alpha.toFixed(2)})`;
+                  ctx.fillRect(b.x + win.ox, topY + win.oy, 3.2, 5.2);
+                }
+              }
+
+              ctx.restore();
+            }
+          }
+        };
+
+        return { init, resizeAll, render };
+      })();
+
+      /* ========================================================================
+         MODULE: WET REFLECTIONS & COURTYARD RIPPLES (Section 6)
+         ======================================================================== */
+      const WetCourtyardModule = (() => {
+        const canvas = document.getElementById('courtyard-ripples-canvas');
+        const turb = document.getElementById('courtyard-turbulence');
+        const sec6 = document.getElementById('sec-6');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let visible = false;
+        let ripples = [];
+        let w = 0;
+        let h = 0;
+
+        const init = () => {
+          if (!canvas || !sec6) return;
+          const io = new IntersectionObserver(
+            ([entry]) => {
+              visible = entry.isIntersecting;
+            },
+            { rootMargin: '80px' }
+          );
+          io.observe(sec6);
+          resize();
+        };
+
+        const resize = () => {
+          if (!canvas || !ctx) return;
+          const rect = canvas.getBoundingClientRect();
+          w = Math.max(300, Math.floor(rect.width || STATE.width));
+          h = Math.max(90, Math.floor(rect.height || 140));
+          canvas.width = Math.floor(w * STATE.dpr);
+          canvas.height = Math.floor(h * STATE.dpr);
+          ctx.setTransform(STATE.dpr, 0, 0, STATE.dpr, 0, 0);
+        };
+
+        const render = (now, dt) => {
+          if (!visible || !ctx) return;
+          ctx.clearRect(0, 0, w, h);
+
+          if (!isMotionStopped()) {
+            if (turb) {
+              const bfY = 0.085 + Math.sin(now * 0.0018) * 0.014;
+              turb.setAttribute('baseFrequency', `0.015 ${bfY.toFixed(4)}`);
+            }
+            if (Math.random() < 0.28 && ripples.length < 28) {
+              ripples.push({
+                x: Math.random() * w,
+                y: 8 + Math.random() * (h - 14),
+                r: 2,
+                maxR: 18 + Math.random() * 24,
+                alpha: 0.55
+              });
+            }
+          }
+
+          const step = dt * 60;
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            if (!isMotionStopped()) {
+              rp.r += 0.55 * step;
+              rp.alpha = Math.max(0, 0.55 * (1 - rp.r / rp.maxR));
+              if (rp.r >= rp.maxR) {
+                ripples.splice(i, 1);
+                continue;
+              }
+            }
+            ctx.strokeStyle = `rgba(255, 125, 75, ${rp.alpha.toFixed(2)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        };
+
+        return { init, resize, render };
+      })();
+
+      /* ========================================================================
+         MODULE: SEARCHLIGHTS & CURSOR/MOON PARALLAX
+         ======================================================================== */
+      const SearchlightsModule = (() => {
+        const beam1 = document.getElementById('beam-1');
+        const beam2 = document.getElementById('beam-2');
+        const beam3 = document.getElementById('beam-3');
+        let scrollAngle = 0;
+
+        const setScrollProgress = (p) => {
+          scrollAngle = p;
+        };
+
+        const render = (now) => {
+          if (!beam1 || !beam2 || !beam3) return;
+          const sway = isMotionStopped() ? 0 : Math.sin(now * 0.0007) * 5.5;
+          const sway2 = isMotionStopped() ? 0 : Math.cos(now * 0.00055) * 6.5;
+
+          const a1 = -26 + scrollAngle * 54 + sway;
+          const a2 = 22 - scrollAngle * 52 + sway2;
+          const a3 = -18 + Math.sin(scrollAngle * Math.PI * 2) * 28 - sway * 0.8;
+
+          beam1.style.transform = `rotate(${a1.toFixed(2)}deg)`;
+          beam2.style.transform = `rotate(${a2.toFixed(2)}deg)`;
+          beam3.style.transform = `rotate(${a3.toFixed(2)}deg)`;
+
+          // Raise brightness slightly when searchlights sweep behind the moon / upper-right clouds
+          const nearMoon = Math.abs(a2 - 14) < 12 || Math.abs(a3 + 8) < 12 ? 1 : 0;
+          document.documentElement.style.setProperty('--beam-boost', String(nearMoon));
+        };
+
+        return { setScrollProgress, render };
+      })();
+
+      /* ========================================================================
+         MODULE: CLOUDS (Multi-Depth Scroll Parallax 0.2x / 0.5x & Section Pause)
+         ======================================================================== */
+      const CloudsModule = (() => {
+        const initOffscreenObserver = () => {
+          const sections = document.querySelectorAll('.story-section');
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+              });
+            },
+            { rootMargin: '120px 0px' }
+          );
+          sections.forEach((sec) => io.observe(sec));
+        };
+
+        const initParallax = (gsap, ScrollTrigger) => {
+          if (!gsap || !ScrollTrigger || STATE.reducedMotion) return;
+
+          document.querySelectorAll('.story-section').forEach((sec) => {
+            const farClouds = sec.querySelector('.clouds-far');
+            const nearClouds = sec.querySelector('.clouds-near');
+            if (farClouds) {
+              gsap.fromTo(
+                farClouds,
+                { y: () => -STATE.height * (CONFIG.clouds.farParallaxRatio * 0.5) },
+                {
+                  y: () => STATE.height * (CONFIG.clouds.farParallaxRatio * 0.5),
+                  ease: 'none',
+                  scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true }
+                }
+              );
+            }
+            if (nearClouds) {
+              gsap.fromTo(
+                nearClouds,
+                { y: () => -STATE.height * (CONFIG.clouds.nearParallaxRatio * 0.5) },
+                {
+                  y: () => STATE.height * (CONFIG.clouds.nearParallaxRatio * 0.5),
+                  ease: 'none',
+                  scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true }
+                }
+              );
+            }
+          });
+
+          // Section 10: Blessings Only — Clouds part, Moon brightens, final flock crosses Moon
+          const bCloudsL = document.getElementById('blessings-clouds-l');
+          const bCloudsR = document.getElementById('blessings-clouds-r');
+          const moon10 = document.getElementById('moon-sec-10');
+          if (bCloudsL && bCloudsR && moon10) {
+            gsap.to(bCloudsL, {
+              xPercent: -CONFIG.clouds.partingOffsetPct,
+              opacity: 0.22,
+              scrollTrigger: { trigger: '#sec-10', start: 'top 80%', end: 'center center', scrub: 0.6 }
+            });
+            gsap.to(bCloudsR, {
+              xPercent: CONFIG.clouds.partingOffsetPct,
+              opacity: 0.22,
+              scrollTrigger: {
+                trigger: '#sec-10',
+                start: 'top 80%',
+                end: 'center center',
+                scrub: 0.6,
+                onEnter: () => BirdsModule.spawnFlock(true)
+              }
+            });
+            gsap.fromTo(
+              moon10,
+              { scale: 0.92, filter: 'brightness(0.85)' },
+              {
+                scale: 1.08,
+                filter: 'brightness(1.22)',
+                scrollTrigger: { trigger: '#sec-10', start: 'top 80%', end: 'center center', scrub: 0.6 }
+              }
+            );
+          }
+        };
+
+        return { initOffscreenObserver, initParallax };
+      })();
+
+      /* ========================================================================
+         MODULE: COUNTDOWN (Counts up on view + Live IST Ticker to 2027-02-14T19:00+05:30)
+         ======================================================================== */
+      const CountdownModule = (() => {
+        const daysEl = document.getElementById('cd-days');
+        const hoursEl = document.getElementById('cd-hours');
+        const minsEl = document.getElementById('cd-mins');
+        const secsEl = document.getElementById('cd-secs');
+        const targetMs = new Date(CONFIG.weddingTargetISO).getTime();
+        let hasCountedUp = false;
+        let countUpAnimating = false;
+
+        const computeParts = () => {
+          const diff = Math.max(0, targetMs - Date.now());
+          const days = Math.floor(diff / 86400000);
+          const hours = Math.floor((diff % 86400000) / 3600000);
+          const mins = Math.floor((diff % 3600000) / 60000);
+          const secs = Math.floor((diff % 60000) / 1000);
+          return { days, hours, mins, secs };
+        };
+
+        const tick = () => {
+          const { days, hours, mins, secs } = computeParts();
+          if (hasCountedUp && !countUpAnimating && daysEl) {
+            daysEl.textContent = String(days);
+          }
+          if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+          if (minsEl) minsEl.textContent = String(mins).padStart(2, '0');
+          if (secsEl) secsEl.textContent = String(secs).padStart(2, '0');
+        };
+
+        const triggerCountUp = () => {
+          if (hasCountedUp || !daysEl) return;
+          hasCountedUp = true;
+          const { days } = computeParts();
+
+          if (STATE.reducedMotion || !window.gsap) {
+            daysEl.textContent = String(days);
+            daysEl.classList.add('is-pulsing');
+            return;
+          }
+
+          countUpAnimating = true;
+          const proxy = { val: 0 };
+          window.gsap.to(proxy, {
+            val: days,
+            duration: 1.8,
+            ease: 'power3.out',
+            onUpdate: () => {
+              daysEl.textContent = String(Math.round(proxy.val));
+            },
+            onComplete: () => {
+              countUpAnimating = false;
+              daysEl.textContent = String(days);
+              daysEl.classList.add('is-pulsing');
+            }
+          });
+        };
+
+        const init = () => {
+          tick();
+          window.setInterval(tick, 1000);
+        };
+
+        return { init, triggerCountUp };
+      })();
+
+      /* ========================================================================
+         MODULE: REVEAL & SCROLL CHOREOGRAPHY (GSAP 3 + ScrollTrigger + Nav)
+         ======================================================================== */
+      const RevealModule = (() => {
+        const splitLetters = () => {
+          document.querySelectorAll('[data-letter-reveal]').forEach((heading) => {
+            heading.querySelectorAll('span').forEach((lineSpan) => {
+              const text = lineSpan.textContent || '';
+              lineSpan.setAttribute('aria-label', text);
+              lineSpan.textContent = '';
+              for (const ch of text) {
+                const cSpan = document.createElement('span');
+                cSpan.className = 'char-letter';
+                cSpan.setAttribute('aria-hidden', 'true');
+                cSpan.textContent = ch === ' ' ? '\u00A0' : ch;
+                lineSpan.appendChild(cSpan);
+              }
+            });
+          });
+        };
+
+        const updateActiveNav = (index) => {
+          STATE.activeSection = index;
+          const targetRain = CONFIG.rain.sectionIntensity[index] ?? 0.82;
+          STATE.targetRainIntensity = targetRain;
+          AudioModule.setRainLevel(targetRain);
+
+          document.querySelectorAll('.diamond-btn').forEach((btn, idx) => {
+            if (idx === index) {
+              btn.setAttribute('aria-current', 'true');
+            } else {
+              btn.removeAttribute('aria-current');
+            }
+          });
+        };
+
+        const initNavClicks = () => {
+          document.querySelectorAll('.diamond-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-target');
+              const el = id ? document.getElementById(id) : null;
+              if (el) {
+                el.scrollIntoView({ behavior: STATE.reducedMotion ? 'auto' : 'smooth' });
+              }
+            });
+          });
+        };
+
+        const initGSAPChoreography = () => {
+          splitLetters();
+          initNavClicks();
+
+          const gsap = window.gsap;
+          const ScrollTrigger = window.ScrollTrigger;
+          if (!gsap || !ScrollTrigger) {
+            // Ensure everything stays visible even if CDN is blocked
+            document.querySelectorAll('.venue-window-pane').forEach((p) => p.classList.add('is-lit'));
+            CountdownModule.triggerCountUp();
+            return;
+          }
+
+          gsap.registerPlugin(ScrollTrigger);
+          CloudsModule.initParallax(gsap, ScrollTrigger);
+
+          if (STATE.reducedMotion) {
+            document.querySelectorAll('.venue-window-pane').forEach((p) => p.classList.add('is-lit'));
+            document.querySelectorAll('.flashlight-target').forEach((sec) => {
+              sec.style.setProperty('--spot-size', '200vmax');
+              sec.style.setProperty('--spot-ambient', '0.94');
+            });
+            CountdownModule.triggerCountUp();
+          }
+
+          // Global scroll progress for Searchlights
+          ScrollTrigger.create({
+            trigger: document.body,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.4,
+            onUpdate: (self) => {
+              STATE.scrollProgress = self.progress;
+              SearchlightsModule.setScrollProgress(self.progress);
+            }
+          });
+
+          const sections = document.querySelectorAll('.story-section');
+          sections.forEach((sec, idx) => {
+            ScrollTrigger.create({
+              trigger: sec,
+              start: 'top 55%',
+              end: 'bottom 45%',
+              onEnter: () => updateActiveNav(idx),
+              onEnterBack: () => updateActiveNav(idx)
+            });
+
+            if (STATE.reducedMotion) return;
+
+            // Standard Section Entrance: Headings, Rules & Supporting Text
+            const tl = gsap.timeline({
+              scrollTrigger: {
+                trigger: sec,
+                start: 'top 72%',
+                toggleActions: 'play none none none'
+              }
+            });
+
+            const letters = sec.querySelectorAll('.char-letter');
+            if (letters.length) {
+              tl.fromTo(
+                letters,
+                { opacity: 0, y: 18, filter: 'blur(8px)' },
+                { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.75, stagger: 0.045, ease: 'power3.out' },
+                0
+              );
+            }
+
+            const headings = sec.querySelectorAll('.anim-heading span');
+            if (headings.length) {
+              tl.fromTo(
+                headings,
+                { opacity: 0, y: 20, filter: 'blur(10px)' },
+                { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.85, stagger: 0.15, ease: 'power3.out' },
+                0
+              );
+            }
+
+            const rules = sec.querySelectorAll('.anim-rule');
+            if (rules.length) {
+              tl.fromTo(
+                rules,
+                { scaleX: 0, opacity: 0 },
+                { scaleX: 1, opacity: 1, duration: 0.75, stagger: 0.14, ease: 'power2.out' },
+                0.24
+              );
+            }
+
+            const supports = sec.querySelectorAll('.anim-support');
+            if (supports.length) {
+              tl.fromTo(
+                supports,
+                { opacity: 0, y: 16, filter: 'blur(6px)' },
+                { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.85, stagger: 0.14, ease: 'power2.out' },
+                0.36
+              );
+            }
+          });
+
+          if (STATE.reducedMotion) return;
+
+          // Section 3: Gothic Arch Window scales 0.92 -> 1, inner crimson sky brightens, couple rises 30px
+          const archStage = document.getElementById('wedding-arch-stage');
+          const archCouple = document.getElementById('arch-couple-group');
+          const archInnerSky = document.getElementById('arch-inner-sky');
+          if (archStage) {
+            gsap.fromTo(
+              archStage,
+              { scale: 0.92 },
+              {
+                scale: 1,
+                ease: 'power2.out',
+                scrollTrigger: { trigger: '#sec-3', start: 'top 80%', end: 'center center', scrub: 0.6 }
+              }
+            );
+          }
+          if (archCouple) {
+            gsap.fromTo(
+              archCouple,
+              { y: 30 },
+              {
+                y: 0,
+                ease: 'power2.out',
+                scrollTrigger: { trigger: '#sec-3', start: 'top 75%', end: 'center center', scrub: 0.6 }
+              }
+            );
+          }
+          if (archInnerSky) {
+            gsap.fromTo(
+              archInnerSky,
+              { opacity: 0.45 },
+              {
+                opacity: 1,
+                scrollTrigger: { trigger: '#sec-3', start: 'top 75%', end: 'center center', scrub: 0.6, onEnter: () => LightningModule.triggerStrike(STATE.width * 0.5) }
+              }
+            );
+          }
+
+          // Section 4: Line-up rows slide in sequentially from left
+          gsap.fromTo(
+            '#sec-4 .lineup-row',
+            { opacity: 0, x: -48 },
+            {
+              opacity: 1,
+              x: 0,
+              duration: 0.75,
+              stagger: 0.18,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: '#sec-4', start: 'top 68%' }
+            }
+          );
+
+          // Section 5: Countdown day count-up trigger
+          ScrollTrigger.create({
+            trigger: '#sec-5',
+            start: 'top 68%',
+            once: true,
+            onEnter: () => CountdownModule.triggerCountUp()
+          });
+
+          // Section 6: Venue Hall Windows switch on sequentially left-to-right
+          ScrollTrigger.create({
+            trigger: '#sec-6',
+            start: 'top 65%',
+            once: true,
+            onEnter: () => {
+              const panes = document.querySelectorAll('#sec-6 .venue-window-pane');
+              panes.forEach((pane) => {
+                const order = parseInt(pane.getAttribute('data-win') || '0', 10);
+                window.setTimeout(() => pane.classList.add('is-lit'), order * 110);
+              });
+            }
+          });
+
+          // Sections 7 & 9: Flashlight Reveal expands past 60% section scroll progress
+          ['#sec-7', '#sec-9'].forEach((sel) => {
+            const el = document.querySelector(sel);
+            if (!el) return;
+            ScrollTrigger.create({
+              trigger: el,
+              start: 'top 80%',
+              end: 'bottom 20%',
+              scrub: true,
+              onUpdate: (self) => {
+                const p = self.progress;
+                if (isCoarsePointer) {
+                  el.style.setProperty('--mx', (35 + Math.sin(p * Math.PI) * 30).toFixed(1) + '%');
+                  el.style.setProperty('--my', (25 + p * 50).toFixed(1) + '%');
+                }
+                if (p >= 0.6) {
+                  const expand = (p - 0.6) / 0.4; // 0 -> 1
+                  const r = 230 + expand * Math.max(STATE.width, STATE.height) * 1.25;
+                  el.style.setProperty('--spot-size', `${r.toFixed(0)}px`);
+                  el.style.setProperty('--spot-ambient', (0.14 + expand * 0.8).toFixed(2));
+                } else {
+                  el.style.setProperty('--spot-size', '230px');
+                  el.style.setProperty('--spot-ambient', '0.14');
+                }
+              }
+            });
+          });
+
+          // Section 8: Join Us — Two hands slide toward each other until interlocking at 50% progress, then crimson light blooms
+          const groomHand = document.getElementById('groom-hand-group');
+          const brideHand = document.getElementById('bride-hand-group');
+          const handsBloom = document.getElementById('hands-crimson-bloom');
+          if (groomHand && brideHand && handsBloom) {
+            const handsTl = gsap.timeline({
+              scrollTrigger: {
+                trigger: '#sec-8',
+                start: 'top 85%',
+                end: 'bottom 35%',
+                scrub: 0.5
+              }
+            });
+            handsTl
+              .fromTo(groomHand, { x: -115, y: -24 }, { x: 0, y: 0, duration: 0.5, ease: 'power2.out' }, 0)
+              .fromTo(brideHand, { x: 115, y: 24 }, { x: 0, y: 0, duration: 0.5, ease: 'power2.out' }, 0)
+              .fromTo(handsBloom, { opacity: 0, scale: 0.65, transformOrigin: 'center center' }, { opacity: 1, scale: 1.12, duration: 0.5, ease: 'power2.out' }, 0.48);
+          }
+        };
+
+        return { initGSAPChoreography };
+      })();
+
+      /* ========================================================================
+         MODULE: RSVP (Accessible :user-invalid Sync + Storage + Backend Hook)
+         ======================================================================== */
+      const RSVPModule = (() => {
+        const init = () => {
+          const form = document.getElementById('rsvp-form');
+          const confirmBox = document.getElementById('rsvp-confirmation');
+          const submitBtn = document.getElementById('rsvp-submit-btn');
+          if (!form || !confirmBox) return;
+
+          // Polite screen-reader error announcer for field blur validation
+          const announcer = document.createElement('div');
+          announcer.setAttribute('aria-live', 'polite');
+          announcer.className = 'visually-hidden';
+          document.body.appendChild(announcer);
+          let announceTimer = 0;
+
+          const linkError = (el, shown) => {
+            const errId = el.dataset.error;
+            if (!errId) return;
+            const ids = (el.getAttribute('aria-describedby') || '')
+              .split(/\s+/)
+              .filter((id) => id && id !== errId);
+            if (shown) ids.push(errId);
+            if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+            else el.removeAttribute('aria-describedby');
+          };
+
+          const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+          const touched = new WeakSet();
+
+          const syncFieldValidity = (el, announce = false) => {
+            if (!el.matches || !el.matches('input, select, textarea')) return;
+            const isInvalid = supportsUserInvalid
+              ? el.matches(':user-invalid')
+              : touched.has(el) && !el.validity.valid;
+
+            el.classList.toggle('user-invalid-fallback', !supportsUserInvalid && isInvalid);
+            el.setAttribute('aria-invalid', isInvalid ? 'true' : 'false');
+            linkError(el, isInvalid);
+
+            if (isInvalid && announce && el.dataset.error) {
+              const errNode = document.getElementById(el.dataset.error);
+              if (errNode) {
+                window.clearTimeout(announceTimer);
+                announcer.textContent = '';
+                announceTimer = window.setTimeout(() => {
+                  announcer.textContent = errNode.textContent.trim();
+                }, 450);
+              }
+            }
+          };
+
+          form.querySelectorAll('input, select, textarea').forEach((el) => {
+            el.setAttribute('aria-invalid', 'false');
+          });
+
+          form.addEventListener(
+            'blur',
+            (e) => {
+              if (e.target && e.target.matches && e.target.matches('input, select, textarea')) {
+                if (e.target.value !== '') touched.add(e.target);
+                syncFieldValidity(e.target, true);
+              }
+            },
+            true
+          );
+
+          form.addEventListener('input', (e) => {
+            if (e.target && e.target.matches && e.target.matches('input, select, textarea')) {
+              syncFieldValidity(e.target, false);
+            }
+          });
+
+          form.addEventListener(
+            'invalid',
+            (e) => {
+              touched.add(e.target);
+              syncFieldValidity(e.target, false);
+            },
+            true
+          );
+
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!form.checkValidity()) {
+              const firstInvalid = form.querySelector(':invalid');
+              if (firstInvalid) {
+                touched.add(firstInvalid);
+                syncFieldValidity(firstInvalid, false);
+                firstInvalid.focus();
+              }
+              return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+
+            const fd = new FormData(form);
+            const entry = {
+              name: String(fd.get('name') || '').trim(),
+              attending: String(fd.get('attending') || 'yes'),
+              guests: Number(fd.get('guests') || 1),
+              message: String(fd.get('message') || '').trim(),
+              submittedAt: new Date().toISOString()
+            };
+
+            window.WEDDING_RSVPS.push(entry);
+
+            /* ================================================================
+               BACKEND / GOOGLE FORM WEBHOOK HOOK:
+               Replace or uncomment below to send `entry` to your API endpoint
+               or Google Apps Script Web App URL:
+               fetch('https://your-endpoint.example.com/api/rsvp', {
+                 method: 'POST',
+                 headers: { 'Content-Type': 'application/json' },
+                 body: JSON.stringify(entry)
+               });
+               ================================================================ */
+
+            form.hidden = true;
+            confirmBox.innerHTML = '';
+            const h3 = document.createElement('h3');
+            h3.textContent = entry.attending === 'yes'
+              ? 'Your Presence Is Awaited'
+              : 'With Warmest Gratitude';
+            const p = document.createElement('p');
+            p.textContent = entry.attending === 'yes'
+              ? `Thank you, ${entry.name}. We have reserved ${entry.guests} ${entry.guests === 1 ? 'seat' : 'seats'} for you under the Pune night sky.`
+              : `Thank you, ${entry.name}. Your blessings mean the world to Aarav & Ananya.`;
+            confirmBox.appendChild(h3);
+            confirmBox.appendChild(p);
+            confirmBox.hidden = false;
+
+            // Celebratory lightning strike
+            LightningModule.triggerStrike(STATE.width * 0.5);
+          });
+        };
+
+        return { init };
+      })();
+
+      /* ========================================================================
+         SHARED MASTER REQUESTANIMATIONFRAME LOOP & EVENT WIRING
+         ======================================================================== */
+      let lastFrameTs = performance.now();
+
+      const tickFrame = (now) => {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) * 0.001));
+        lastFrameTs = now;
+
+        if (!STATE.tabHidden) {
+          if (STATE.reducedMotion || STATE.userPausedMotion) {
+            RainModule.render(dt, true);
+            SkylineModule.render(now);
+            EmbersModule.render(now, 0);
+          } else {
+            RainModule.render(dt, false);
+            LightningModule.render(now);
+            BirdsModule.render(now, dt);
+            EmbersModule.render(now, dt);
+            SkylineModule.render(now);
+            WetCourtyardModule.render(now, dt);
+            SearchlightsModule.render(now);
+          }
+        }
+
+        requestAnimationFrame(tickFrame);
+      };
+
+      // Pointer tracking for cursor glow, rain wind, moon opposite parallax & flashlight reveal
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          STATE.mouseX = e.clientX;
+          STATE.mouseY = e.clientY;
+          STATE.normMouseX = (e.clientX / Math.max(1, STATE.width)) * 2 - 1;
+          STATE.normMouseY = (e.clientY / Math.max(1, STATE.height)) * 2 - 1;
+
+          const rootStyle = document.documentElement.style;
+          rootStyle.setProperty('--mx-px', `${e.clientX.toFixed(1)}px`);
+          rootStyle.setProperty('--my-px', `${e.clientY.toFixed(1)}px`);
+          rootStyle.setProperty('--moon-ox', `${(-STATE.normMouseX * 20).toFixed(1)}px`);
+          rootStyle.setProperty('--moon-oy', `${(-STATE.normMouseY * 14).toFixed(1)}px`);
+
+          // Update local --mx / --my inside flashlight sections
+          document.querySelectorAll('.flashlight-target').forEach((sec) => {
+            const r = sec.getBoundingClientRect();
+            if (e.clientY >= r.top - 120 && e.clientY <= r.bottom + 120) {
+              const lx = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+              const ly = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+              sec.style.setProperty('--mx', `${lx.toFixed(1)}%`);
+              sec.style.setProperty('--my', `${ly.toFixed(1)}%`);
+            }
+          });
+        },
+        { passive: true }
+      );
+
+      // Double-click anywhere triggers a lightning strike
+      window.addEventListener('dblclick', (e) => {
+        LightningModule.triggerStrike(e.clientX);
+      });
+
+      // Debounced Resize Rebuild
+      let resizeTimer = 0;
+      window.addEventListener(
+        'resize',
+        () => {
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(() => {
+            STATE.width = window.innerWidth;
+            STATE.height = window.innerHeight;
+            STATE.dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
+            STATE.isMobile = STATE.width < 768;
+
+            RainModule.resize();
+            LightningModule.resize();
+            BirdsModule.resize();
+            EmbersModule.resize();
+            SkylineModule.resizeAll();
+            WetCourtyardModule.resize();
+            if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+          }, 160);
+        },
+        { passive: true }
+      );
+
+      // Pause when browser tab is hidden
+      document.addEventListener('visibilitychange', () => {
+        STATE.tabHidden = document.hidden;
+        document.body.classList.toggle('tab-hidden', STATE.tabHidden);
+      });
+
+      prefersReducedMotionQuery.addEventListener('change', (e) => {
+        STATE.reducedMotion = e.matches;
+      });
+
+      // HUD Controls Wiring
+      const audioBtn = document.getElementById('audio-toggle');
+      if (audioBtn) {
+        audioBtn.addEventListener('click', () => {
+          const on = AudioModule.toggle();
+          audioBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          audioBtn.textContent = on ? '♪ Ambience On' : '♪ Ambience';
+        });
+      }
+
+      const motionBtn = document.getElementById('motion-toggle');
+      if (motionBtn) {
+        motionBtn.addEventListener('click', () => {
+          STATE.userPausedMotion = !STATE.userPausedMotion;
+          motionBtn.textContent = STATE.userPausedMotion ? 'Play Motion' : 'Pause Motion';
+          document.body.classList.toggle('motion-paused', STATE.userPausedMotion);
+        });
+      }
+
+      // Bootstrap on DOMContentLoaded + load (so deferred GSAP scripts are ready)
+      const boot = () => {
+        initFilmGrain();
+        CloudsModule.initOffscreenObserver();
+        RainModule.resize();
+        LightningModule.resize();
+        BirdsModule.resize();
+        EmbersModule.resize();
+        SkylineModule.init();
+        WetCourtyardModule.init();
+        CountdownModule.init();
+        RSVPModule.init();
+        RevealModule.initGSAPChoreography();
+
+        // Static paint once for reduced motion, then start master RAF loop
+        RainModule.render(0.016, true);
+        SkylineModule.render(performance.now());
+        requestAnimationFrame(tickFrame);
+      };
+
+      if (document.readyState === 'complete') {
+        boot();
+      } else {
+        window.addEventListener('load', boot, { once: true });
+      }
+    })();
+  </script>
+</body>
+</html>
