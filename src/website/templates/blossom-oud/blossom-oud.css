@@ -1,0 +1,1100 @@
+/* ==========================================================================
+   Blossom & Oud — 100% Replica of https://webgencyinvitations.com/blossomoud
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Webgency';
+  src: url('/website-templates/blossom-oud/fonts/SourceSans3-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Webgency';
+  src: url('/website-templates/blossom-oud/fonts/Rufina-Regular.woff') format('woff');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Webgency';
+  src: url('/website-templates/blossom-oud/fonts/Rufina-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Webgency';
+  src: url('/website-templates/blossom-oud/fonts/BeauRivage-Regular.woff') format('woff');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NewFonts';
+  src: url('/website-templates/blossom-oud/fonts/GT_Super_Display_Lig.woff') format('woff');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NewFonts';
+  src: url('/website-templates/blossom-oud/fonts/Amiri-Bold.woff') format('woff');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NewFonts';
+  src: url('/website-templates/blossom-oud/fonts/ImperialScript-Regul.woff') format('woff');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NewFonts';
+  src: url('/website-templates/blossom-oud/fonts/ArticaPro.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NewFonts';
+  src: url('/website-templates/blossom-oud/fonts/TheSilverEditorial-R.woff') format('woff');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NewFonts';
+  src: url('/website-templates/blossom-oud/fonts/Ovo-Regular.woff2') format('woff2'),
+       url('/website-templates/blossom-oud/fonts/Vazir_Regular.woff') format('woff');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NewFonts';
+  src: url('/website-templates/blossom-oud/fonts/Canela-Light-Trial.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NewFonts';
+  src: url('/website-templates/blossom-oud/fonts/decotype-thuluth-reg.woff') format('woff');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NewFonts';
+  src: url('/website-templates/blossom-oud/fonts/ReemKufi-Regular.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ovo';
+  src: url('/website-templates/blossom-oud/fonts/Ovo-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.blossom-oud-root {
+  --t-headline-font: 'Webgency', Arial, sans-serif;
+  --t-text-font: 'Webgency', Arial, sans-serif;
+  font-family: 'Webgency', Arial, sans-serif;
+  background-color: #f9e6d4;
+  color: #2a2a2a;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+.blossom-oud-root.bo-locked {
+  height: 100vh;
+  max-height: 850px;
+  overflow: hidden;
+}
+
+/* Base Tilda Zero-Block primitives */
+.blossom-oud-root .t396 {
+  -webkit-text-size-adjust: 100%;
+  position: relative;
+}
+
+.blossom-oud-root .t396__artboard {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: #f9e6d4;
+}
+
+.blossom-oud-root .t396__carrier {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.blossom-oud-root .t396__filter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.blossom-oud-root .tn-elem {
+  position: absolute;
+  box-sizing: border-box;
+  display: table;
+}
+
+.blossom-oud-root .tn-atom {
+  display: table-cell;
+  vertical-align: middle;
+  width: 100%;
+  box-sizing: border-box;
+  -webkit-text-size-adjust: 100%;
+}
+
+.blossom-oud-root .tn-atom__img {
+  width: 100%;
+  display: block;
+}
+
+
+
+/* Right Flap (1773848137949) */
+
+/* Left Flap (1780755508216000001) */
+
+/* Bottom Flap (1773847988093) */
+
+/* Top Flap (1773847892509) */
+
+/* Wax Seal Button (.popup-enter, 1773847037346) */
+
+/* "Appuyez pour ouvrir" Prompt Text (1777183175514000001) */
+
+/* Line flower under prompt (1779615926470000001) */
+
+
+/* ==========================================================================
+   Record 2 (#rec2443433703) — Floating Audio Control Button
+   ========================================================================== */
+.bo-audio-control {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  background-color: #747B54;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 9999;
+  border: none;
+  transition: transform 0.25s ease, opacity 0.4s ease;
+}
+.bo-audio-control:hover {
+  transform: scale(1.06);
+}
+.bo-audio-control svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* ==========================================================================
+   Record 3 (#rec2443433723) — Animated Video Hero with Canvas Bottom-Fade
+   ========================================================================== */
+#rec2443433723 .t396__artboard {
+  height: 782px;
+  background-color: #f9e6d4;
+}
+#rec2443433723 .tn-elem[data-elem-id="1776948113983"] {
+  z-index: 3;
+  top: 0px;
+  left: calc(50% - 220px);
+  width: 440px;
+  height: 782px;
+}
+#rec2443433723 .tn-elem[data-elem-id="1779566247730000001"] {
+  color: #866739;
+  text-align: center;
+  z-index: 4;
+  top: 334px;
+  left: calc(50% - 280px);
+  width: 560px;
+  height: auto;
+}
+#rec2443433723 .tn-elem[data-elem-id="1779566247730000001"] .tn-atom {
+  vertical-align: middle;
+  color: #866739;
+  font-size: 59px;
+  font-family: 'NewFonts', Arial, sans-serif;
+  line-height: 0.42;
+  font-weight: 300;
+}
+#rec2443433723 .tn-elem[data-elem-id="1779566247730000004"] {
+  color: #866739;
+  text-align: center;
+  z-index: 4;
+  top: 368px;
+  left: calc(50% - 27px);
+  width: 55px;
+  height: auto;
+}
+#rec2443433723 .tn-elem[data-elem-id="1779566247730000004"] .tn-atom {
+  vertical-align: middle;
+  color: #866739;
+  font-size: 28px;
+  font-family: 'NewFonts', Arial, sans-serif;
+  line-height: 1.1;
+  font-weight: 300;
+}
+#rec2443433723 .tn-elem[data-elem-id="1779566247730000003"] {
+  color: #866739;
+  text-align: center;
+  z-index: 4;
+  top: 466px;
+  left: calc(50% - 280px);
+  width: 560px;
+  height: 37px;
+}
+#rec2443433723 .tn-elem[data-elem-id="1779566247730000003"] .tn-atom {
+  vertical-align: middle;
+  color: #866739;
+  font-size: 19px;
+  font-family: 'NewFonts', Arial, sans-serif;
+  line-height: 0.5;
+  font-weight: 600;
+}
+#rec2443433723 .tn-elem[data-elem-id="1779626065755000001"] {
+  color: #866739;
+  text-align: center;
+  z-index: 4;
+  top: 491px;
+  left: calc(50% - 280px);
+  width: 560px;
+  height: 37px;
+}
+#rec2443433723 .tn-elem[data-elem-id="1779626065755000001"] .tn-atom {
+  vertical-align: middle;
+  color: #866739;
+  font-size: 19px;
+  font-family: 'NewFonts', Arial, sans-serif;
+  line-height: 0.5;
+  font-weight: 600;
+}
+
+@keyframes boEmblemPulse {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.16); }
+  55% { transform: scale(1); }
+  80% { transform: scale(1.08); }
+}
+
+/* ==========================================================================
+   Record 5 (#rec2443433753) — Countdown ("Ceremony")
+   ========================================================================== */
+#rec2443433753 .t396__artboard {
+  height: 248px;
+  background-color: #f9e6d4;
+}
+#rec2443433753 .tn-elem[data-elem-id="1771277026942000001"] {
+  color: #866739;
+  text-align: center;
+  z-index: 3;
+  top: 45px;
+  left: calc(50% - 280px);
+  width: 560px;
+  height: auto;
+}
+#rec2443433753 .tn-elem[data-elem-id="1771277026942000001"] .tn-atom {
+  vertical-align: middle;
+  color: #866739;
+  font-size: 41px;
+  font-family: 'NewFonts', Arial, sans-serif;
+  line-height: 1.55;
+  font-weight: 300;
+}
+#rec2443433753 .tn-elem[data-elem-id="1779543504626"] {
+  z-index: 3;
+  top: 110px;
+  left: calc(50% - 69px);
+  width: 139px;
+  height: auto;
+}
+#rec2443433753 .tn-elem[data-elem-id="1771277551711000001"] {
+  z-index: 3;
+  top: 73px;
+  left: calc(50% - 265px);
+  width: 531px;
+  height: 170px;
+}
+.blossom-oud-root #countdownContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 80px 20px;
+}
+.blossom-oud-root .time-block {
+  text-align: center;
+}
+.blossom-oud-root .time-block .number {
+  font-size: 45px;
+  color: #866739;
+  font-family: 'Ovo', 'NewFonts', serif;
+  line-height: 1.1;
+}
+.blossom-oud-root .time-block .label {
+  font-size: 19px;
+  margin-top: 8px;
+  font-weight: 400;
+  color: #866739;
+  font-family: 'Ovo', 'NewFonts', serif;
+}
+.blossom-oud-root .separator {
+  font-size: 52px;
+  margin-top: -40px;
+  color: #866739;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   Scroll-Reveal Animations (Matching Tilda SBS / FadeInUp / ZoomIn)
+   ========================================================================== */
+.bo-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bo-reveal.bo-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.bo-reveal-zoom {
+  opacity: 0;
+  transform: scale(0.84);
+  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bo-reveal-zoom.bo-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+.bo-reveal-left {
+  opacity: 0;
+  transform: translate3d(-26px, 0, 0);
+  transition: opacity 1.3s cubic-bezier(0.22, 1, 0.36, 1), transform 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bo-reveal-left.bo-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.bo-reveal-right {
+  opacity: 0;
+  transform: translate3d(26px, 0, 0);
+  transition: opacity 1.3s cubic-bezier(0.22, 1, 0.36, 1), transform 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bo-reveal-right.bo-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+
+/* ==========================================================================
+   Opening — pearl clutch (replaces the envelope)
+   Landscape screens: the film covers the screen.
+   Portrait screens: the film is enlarged so the clutch stays big, its top
+   and bottom fade into a blurred copy of the same scene.
+   ========================================================================== */
+.bo-pearl {
+  position: fixed;
+  inset: 0;
+  z-index: 990;
+  overflow: hidden;
+  background: #f4ede3;
+  transition: opacity 800ms ease;
+}
+.bo-pearl.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bo-pearl__backdrop {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(26px) saturate(1.05);
+  transform: scale(1.1);
+}
+
+/* warm light that swells with the burst inside the clutch */
+.bo-pearl__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 55% at 50% 52%, rgba(255, 214, 120, 0.75), rgba(255, 214, 120, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.bo-pearl.is-playing .bo-pearl__glow {
+  animation: bo-pearl-glow 3s ease-in forwards;
+}
+@keyframes bo-pearl-glow {
+  0%, 40% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.bo-pearl__stage {
+  position: absolute;
+  inset: 0;
+}
+.bo-pearl__film {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* portrait and near-square screens */
+@media (max-aspect-ratio: 1/1) {
+  .bo-pearl__stage {
+    inset: auto;
+    left: 50%;
+    top: 47%;
+    width: min(170vw, 177.78vh);
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+  }
+}
+
+.bo-pearl__tap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 16px max(7vh, 36px);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bo-pearl__tap:disabled {
+  cursor: default;
+}
+.bo-pearl__tap:focus-visible .bo-pearl__hint {
+  outline: 2px solid #a8823a;
+  outline-offset: 3px;
+}
+
+.bo-pearl__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(168, 130, 58, 0.55);
+  background: rgba(255, 251, 244, 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 22px rgba(120, 90, 40, 0.18);
+  color: #6b4f1d;
+  font-family: 'Webgency', 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(14px, 1.3vw + 8px, 18px);
+  letter-spacing: 0.08em;
+  animation: bo-pearl-breathe 2.6s ease-in-out infinite;
+  transition: opacity 400ms ease;
+}
+.bo-pearl.is-playing .bo-pearl__hint {
+  opacity: 0;
+  animation: none;
+}
+
+.bo-pearl__hint-pearl {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0, #f3ece2 45%, #cbbba3 100%);
+  box-shadow: 0 0 0 1px rgba(168, 130, 58, 0.5), 0 0 10px rgba(255, 236, 190, 0.9);
+}
+
+@keyframes bo-pearl-breathe {
+  0%, 100% { transform: translateY(0); box-shadow: 0 6px 22px rgba(120, 90, 40, 0.18); }
+  50% { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(168, 130, 58, 0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bo-pearl__hint { animation: none; }
+}
+
+/* ==========================================================================
+   Hero — the pearl balloon stage (initialframe GIF as a looping video).
+   The names keep their places over the drapes; a soft ivory glow keeps
+   them readable over the lights.
+   ========================================================================== */
+#rec2443433723 .t396__artboard {
+  background-color: #f4ede2;
+}
+.blossom-oud-root .bo-hero-backdrop {
+  position: absolute;
+  inset: -40px;
+  z-index: 1;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) brightness(1.02);
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 90%);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent 90%);
+}
+.blossom-oud-root .bo-hero-frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+}
+#rec2443433723 .tn-elem[data-elem-id="1779566247730000001"] .tn-atom,
+#rec2443433723 .tn-elem[data-elem-id="1779566247730000004"] .tn-atom,
+#rec2443433723 .tn-elem[data-elem-id="1779566247730000003"] .tn-atom,
+#rec2443433723 .tn-elem[data-elem-id="1779626065755000001"] .tn-atom {
+  color: #5e4219;
+  text-shadow: 0 0 6px rgba(255, 251, 242, 1), 0 0 14px rgba(255, 248, 234, 1), 0 0 30px rgba(255, 244, 226, 0.95);
+}
+/* soft ivory veil behind the names so they read over the bright stage */
+#rec2443433723 .t396__artboard::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 300px;
+  z-index: 3;
+  width: 340px;
+  height: 260px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(255, 250, 240, 0.78) 0%, rgba(255, 250, 240, 0.45) 45%, rgba(255, 250, 240, 0) 72%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Families on the pearl frame
+   ========================================================================== */
+.bo-family {
+  padding: 40px 16px 24px;
+  background: linear-gradient(to bottom, #f4f1ec, #f9e6d4);
+}
+.bo-family__card {
+  position: relative;
+  width: min(92vw, 440px);
+  margin: 0 auto;
+  container-type: inline-size;
+}
+.bo-family__frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 28px rgba(120, 92, 52, 0.18));
+}
+.bo-family__content {
+  position: absolute;
+  inset: 13% 15% 13%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqw;
+  text-align: center;
+  color: #866739;
+}
+.bo-family__content p,
+.bo-family__content h3 {
+  margin: 0;
+}
+.bo-family__eyebrow,
+.bo-family__closing {
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 3.1cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9b7d4c;
+}
+.bo-family__eyebrow { margin-bottom: 3cqw !important; }
+.bo-family__closing { margin-top: 3cqw !important; }
+.bo-family__message {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  margin: 24px auto 0;
+  padding: 18px 24px;
+  border-radius: 14px;
+  background: rgba(255, 252, 245, 0.86);
+  box-shadow: 0 10px 28px rgba(120, 92, 52, 0.12);
+  text-align: center;
+  font-family: 'Ovo', Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #6f5530;
+  white-space: pre-line;
+}
+.bo-family__person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqw;
+}
+.bo-family__name {
+  font-family: 'NewFonts', Georgia, serif;
+  font-weight: 300;
+  font-size: 11.5cqw;
+  line-height: 1.1;
+  color: #866739;
+}
+.bo-family__rel {
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 3cqw;
+  font-style: italic;
+  color: #a68a5b;
+}
+.bo-family__parents {
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 4.3cqw;
+  line-height: 1.35;
+  color: #6f5530;
+}
+.bo-family__amp {
+  font-family: 'NewFonts', Georgia, serif;
+  font-size: 7cqw;
+  line-height: 1;
+  color: #b39463;
+  margin: 1.5cqw 0 !important;
+}
+
+/* ==========================================================================
+   Reveal date — pearls over the date on the card
+   ========================================================================== */
+.bo-sdate {
+  padding: 32px 16px 48px;
+  text-align: center;
+  background: #f9e6d4;
+}
+.bo-sdate__title {
+  margin: 0 0 18px;
+  font-family: 'NewFonts', Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(36px, 9vw, 52px);
+  color: #866739;
+}
+.bo-sdate__wrap {
+  width: min(92vw, 520px);
+  margin: 0 auto;
+}
+.bo-sdate__card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 736 / 734;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(120, 80, 60, 0.22);
+  container-type: inline-size;
+}
+.bo-sdate__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bo-sdate__date {
+  position: absolute;
+  left: 47.4%;
+  top: 45.5%;
+  width: 36%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #866739;
+  text-align: center;
+  transition: text-shadow 900ms ease, transform 900ms ease;
+}
+.bo-sdate__weekday {
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 3cqw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.bo-sdate__day {
+  font-family: 'NewFonts', Georgia, serif;
+  font-weight: 300;
+  font-size: 13cqw;
+  line-height: 1.05;
+}
+.bo-sdate__month {
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 3.6cqw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.bo-sdate__card.is-revealed .bo-sdate__date {
+  text-shadow: 0 0 14px rgba(255, 226, 160, 0.95);
+  transform: translate(-50%, -50%) scale(1.04);
+}
+.bo-sdate__pearls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.bo-sdate__hint {
+  margin: 16px 0 0;
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: #9b7d4c;
+}
+
+/* the pearl sections keep their own layer above the page background, which
+   keeps their frames and cards crisp */
+.bo-family,
+.bo-sdate,
+#rec2443433753,
+.bo-road,
+.bo-cer,
+.bo-rsvp-band {
+  position: relative;
+  z-index: 21;
+}
+
+/* ==========================================================================
+   Shared section heading
+   ========================================================================== */
+.bo-section-title {
+  margin: 0;
+  text-align: center;
+  font-family: 'NewFonts', Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(36px, 9vw, 44px);
+  line-height: 1.4;
+  color: #866739;
+}
+.bo-section-divider {
+  display: block;
+  width: 139px;
+  margin: 4px auto 0;
+}
+
+/* ==========================================================================
+   Road map — ceremonies on the gold spine, in date order
+   ========================================================================== */
+.bo-road {
+  padding: 40px 16px 56px;
+  background: #f9e6d4;
+}
+.bo-road__list {
+  position: relative;
+  width: min(100%, 420px);
+  margin: 36px auto 0;
+}
+.bo-road__spine {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #af9b6a;
+  opacity: 0.7;
+}
+.bo-road__flower {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  width: 46px;
+  height: auto;
+  pointer-events: none;
+  transition: top 0.12s linear;
+}
+.bo-road__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+.bo-road__row {
+  display: grid;
+  grid-template-columns: 1fr 44px 1fr;
+  align-items: center;
+}
+.bo-road__when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-right: 14px;
+  text-align: right;
+}
+.bo-road__date {
+  font-family: 'NewFonts', Georgia, serif;
+  font-weight: 600;
+  font-size: 27px;
+  line-height: 1.2;
+  color: #2a2a2a;
+}
+.bo-road__time {
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: #866739;
+}
+.bo-road__node {
+  justify-self: center;
+  width: 14px;
+  height: auto;
+  position: relative;
+  z-index: 1;
+}
+.bo-road__what {
+  padding-left: 14px;
+  font-family: 'NewFonts', Georgia, serif;
+  font-weight: 300;
+  font-size: 26px;
+  line-height: 1.15;
+  color: #2a2a2a;
+}
+
+/* ==========================================================================
+   Ceremony details — one pearl frame per ceremony
+   ========================================================================== */
+.bo-cer {
+  padding: 40px 16px 24px;
+  background: linear-gradient(to bottom, #f9e6d4, #f4ede2 30%, #f4ede2 70%, #f9e6d4);
+}
+.bo-cer__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  margin-top: 28px;
+}
+.bo-cer__card {
+  position: relative;
+  /* same width as the RSVP card below, so the column lines up */
+  width: min(100%, 560px);
+  container-type: inline-size;
+}
+.bo-cer__frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 16px 36px rgba(120, 92, 52, 0.16);
+}
+.bo-cer__content {
+  position: absolute;
+  /* inside the wavy gold border, clear of the corner jewels */
+  inset: 17% 18% 16% 19%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2cqw;
+  text-align: center;
+  color: #6f5530;
+}
+.bo-cer__content p,
+.bo-cer__content h3 {
+  margin: 0;
+}
+.bo-cer__name {
+  font-family: 'NewFonts', Georgia, serif;
+  font-weight: 300;
+  font-size: 13cqw;
+  line-height: 1.1;
+  color: #866739;
+}
+.bo-cer__date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 4.6cqw;
+  color: #6f5530;
+}
+.bo-cer__time {
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 3.8cqw;
+  color: #866739;
+}
+.bo-cer__rule {
+  width: 18cqw;
+  height: 1px;
+  margin: 1.2cqw 0;
+  background: linear-gradient(90deg, transparent, #c5a059, transparent);
+}
+.bo-cer__venue {
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 3.9cqw;
+  line-height: 1.4;
+  color: #6f5530;
+}
+.bo-cer__map {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1.5cqw;
+  padding: 7px 16px;
+  border: 1px solid rgba(168, 130, 58, 0.6);
+  border-radius: 999px;
+  background: rgba(255, 252, 246, 0.85);
+  color: #7a5a2c;
+  font-family: 'Ovo', Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+.bo-cer__map:hover {
+  background: #fff;
+  border-color: #a8823a;
+}
+.bo-cer__map:focus-visible {
+  outline: 2px solid #a8823a;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   RSVP + thank you (Royal Sanctuary form)
+   ========================================================================== */
+.bo-rsvp-band {
+  padding: clamp(40px, 8vw, 80px) 16px clamp(48px, 10vw, 96px);
+  background: #f9e6d4;
+  scroll-margin-top: 24px;
+}
+.bo-rsvp-inner {
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+.bo-rsvp-inner [class*="rsvpSection"] {
+  margin-top: 0;
+}
+.bo-rsvp-thanks {
+  padding: clamp(1.75rem, 5vw, 2.5rem) clamp(1.25rem, 4vw, 2rem);
+  border: 1.5px solid rgba(197, 160, 89, 0.35);
+  border-radius: 28px;
+  background: rgba(255, 252, 246, 0.9);
+  box-shadow: 0 16px 36px rgba(120, 92, 52, 0.14);
+}
+.bo-rsvp-preview-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  font-style: italic;
+  color: #7a6858;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Page background — lilies and pearls on silk-grey (inviteBackground)
+   Every section after the opening is see-through so it shows behind them.
+   ========================================================================== */
+.blossom-oud-root {
+  background-color: #e5e6e0;
+  isolation: isolate;
+}
+.bo-page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  /* InviteBackground_B&O1: ivory calla-lily silk with pearls, filling the screen */
+  background-color: #ecebe6;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.blossom-oud-root .t396__artboard,
+#rec2443433723 .t396__artboard,
+#rec2443433753 .t396__artboard,
+.bo-family,
+.bo-sdate,
+.bo-road,
+.bo-cer,
+.bo-rsvp-band {
+  background: transparent;
+}
+
+/* loose pearls scattered over the silk background */
+.bo-bg-pearl {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #ffffff 0,
+    #fffdf8 10%,
+    #f4efe6 30%,
+    #e2dbcf 55%,
+    #c9bfb0 80%,
+    #b3a898 100%
+  );
+  box-shadow:
+    calc(var(--s) * 0.12) calc(var(--s) * 0.22) calc(var(--s) * 0.32) rgba(95, 82, 62, 0.3),
+    inset calc(var(--s) * -0.08) calc(var(--s) * -0.12) calc(var(--s) * 0.2) rgba(130, 115, 92, 0.25),
+    inset 0 0 calc(var(--s) * 0.08) rgba(255, 255, 255, 0.6);
+}
+/* a soft glint drifts across some of the pearls */
+.bo-bg-pearl::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  top: 18%;
+  width: 26%;
+  height: 22%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  filter: blur(0.6px);
+  opacity: 0.55;
+  animation: bo-pearl-glint 9s ease-in-out infinite;
+  animation-delay: inherit;
+}
+@keyframes bo-pearl-glint {
+  0%, 80%, 100% { opacity: 0.55; }
+  88% { opacity: 1; transform: scale(1.35); }
+}
+@media (max-width: 640px) {
+  .bo-bg-pearl { width: calc(var(--s) * 0.6); height: calc(var(--s) * 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bo-bg-pearl::after { animation: none; }
+}
+
+/* headings stay readable over the silk background */
+.bo-sdate__title,
+.bo-section-title,
+#rec2443433753 .tn-atom {
+  text-shadow: 0 0 14px rgba(255, 252, 245, 0.95), 0 0 4px rgba(255, 252, 245, 0.9);
+}
