@@ -24,6 +24,7 @@ const NAV_LINKS = [
     { name: 'Home', href: '/' },
     { name: 'Wedding Websites', href: '/websites' },
     { name: 'Invitation Cards', href: '/themes' },
+    { name: 'Other Products', href: '/other-products' },
 ];
 
 export const Navbar = () => {

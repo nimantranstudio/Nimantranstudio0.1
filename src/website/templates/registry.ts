@@ -7,6 +7,17 @@ import type { WebsiteTemplate } from './types';
  */
 export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     {
+        id: 'ram-mandir',
+        name: 'Ram Mandir — A Divine Wedding Theme',
+        tagline: 'Sacred temple architecture, swinging bells, waving saffron flag & peacock gardens',
+        description:
+            'A divine wedding invitation inspired by the sacred beauty of Ram Mandir with interactive temple bells, waving flag, flocking birds, arched ceremony pillars, rotating couple gallery, venue maps, countdown and WhatsApp RSVP.',
+        thumbnail: '/website-templates/ram-mandir/thumb.webp',
+        price: 999,
+        status: 'active',
+        load: () => import('./ram-mandir'),
+    },
+    {
         id: 'royal-sanctuary',
         name: 'Royal Sanctuary',
         tagline: 'A golden lotus seal that opens into your celebration',
