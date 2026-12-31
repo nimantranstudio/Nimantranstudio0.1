@@ -1,10 +1,14 @@
 'use client';
 
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, Heart, Send } from 'lucide-react';
+import rs from '@/app/rsvp/[id]/rsvp.module.css';
 import type { WebsiteTemplateProps } from '../types';
 import { WebsiteTemplateFonts } from '../shared/fonts';
 import { useWeddingTemplateData } from '../shared/useWeddingTemplateData';
+import { formatDisplayTime, parseWeddingDate } from '@/lib/format-date';
+import { readSiteOptions, sortEventsByDate } from '@/app/rsvp/[id]/components/EventCard';
 import './saat-phere.css';
 
 /* ==========================================================================
@@ -14,44 +18,6 @@ import './saat-phere.css';
 const ART_BASE = '/website-templates/modern-romance/saat-phere/art';
 const GALLERY_BASE = '/website-templates/modern-romance/saat-phere/gallery';
 const DEFAULT_AUDIO_SRC = '/website-templates/modern-romance/saat-phere/saat-phere-audio.mp3';
-
-const ARCH_RATIO = 1024 / 1536;
-const PARDA_APERTURE = {
-    left: 14.5,
-    right: 85,
-    top: 27.5,
-    bottom: 89.5,
-};
-
-const PARDA_CLASSES = {
-    root: 'parda_root__ok3qQ',
-    rootFixed: 'parda_rootFixed__Kk3eR',
-    stage: 'parda_stage__db_BC',
-    aperture: 'parda_aperture__4uSW0',
-    half: 'parda_half__8i7uT',
-    halfLeft: 'parda_halfLeft__uV4DR',
-    halfRight: 'parda_halfRight__XlWeI',
-    sheet: 'parda_sheet__f1Ceh',
-    pardaDrawLeft: 'parda_pardaDrawLeft__E73EU',
-    pardaDrawRight: 'parda_pardaDrawRight__poeWa',
-    pardaSwayLeft: 'parda_pardaSwayLeft__vU2Dn',
-    pardaSwayRight: 'parda_pardaSwayRight__wdM9g',
-    arch: 'parda_arch___6iLR',
-    petals: 'parda_petals__RL1jn',
-    rope: 'parda_rope__UmTe3',
-    ropeLine: 'parda_ropeLine__jLWdi',
-    pardaRopeSway: 'parda_pardaRopeSway__9QG1t',
-    cord: 'parda_cord__SOwW_',
-    tassel: 'parda_tassel__jEoLi',
-    tasselArt: 'parda_tasselArt__nEfYt',
-    tap: 'parda_tap__rnw3u',
-    plate: 'parda_plate__ZVTBG',
-    toLine: 'parda_toLine__QrSUP parda_plate__ZVTBG',
-    hint: 'parda_hint__2rVRH parda_plate__ZVTBG',
-    hintLine: 'parda_hintLine__EfNAp',
-    pardaHintPulse: 'parda_pardaHintPulse__YI3ca',
-    bloom: 'parda_bloom__CuGAG',
-} as const;
 
 const SP_CLASSES = {
     site: 'styles_site__6nk_f',
@@ -194,101 +160,15 @@ const MOTION_CLASSES = {
     preloaderFill: 'motion_preloaderFill__XiLwt',
 } as const;
 
-const TRIVIA_CLASSES = {
-    card: 'TriviaSection_card__BL_e6',
-    sheet: 'TriviaSection_sheet__rwFQE',
-    cardBare: 'TriviaSection_cardBare__Yh6pM',
-    corner: 'TriviaSection_corner__lxePC',
-    cornerTL: 'TriviaSection_cornerTL__ijAni',
-    cornerTR: 'TriviaSection_cornerTR__Lf2DX',
-    cornerBL: 'TriviaSection_cornerBL__VVg5P',
-    cornerBR: 'TriviaSection_cornerBR___7U7Z',
-    toran: 'TriviaSection_toran__p5p4_',
-    eyebrow: 'TriviaSection_eyebrow__G4_6K',
-    heading: 'TriviaSection_heading__42Icp',
-    subline: 'TriviaSection_subline__VY4mf',
-    sides: 'TriviaSection_sides__TjZE8',
-    vs: 'TriviaSection_vs__JzJ5R',
-    side: 'TriviaSection_side__Jr5Nh',
-    sideOne: 'TriviaSection_sideOne__pwRco',
-    sidePip: 'TriviaSection_sidePip__XVAR9',
-    sideTwo: 'TriviaSection_sideTwo__7dWQ2',
-    sideName: 'TriviaSection_sideName__ChIwK',
-    sideFor: 'TriviaSection_sideFor__1Ii4_',
-    teaser: 'TriviaSection_teaser__39Ttz',
-    teaserSlot: 'TriviaSection_teaserSlot__qlqUh',
-    challenge: 'TriviaSection_challenge__IgKYC',
-    standings: 'TriviaSection_standings__x94fL',
-    bar: 'TriviaSection_bar__wiCfu',
-    barOne: 'TriviaSection_barOne__8_YJN',
-    barTwo: 'TriviaSection_barTwo__DTuJH',
-    barLabels: 'TriviaSection_barLabels__xtuTt',
-    barLabelTwo: 'TriviaSection_barLabelTwo__4b74_',
-    plays: 'TriviaSection_plays__qiH1y',
-    panel: 'TriviaSection_panel__oJrf5',
-    body: 'TriviaSection_body__yZVue',
-    topBar: 'TriviaSection_topBar__UUKZb',
-    topLines: 'TriviaSection_topLines__EnoKf',
-    sheetName: 'TriviaSection_sheetName__AFYkR',
-    progress: 'TriviaSection_progress__XYfG_',
-    close: 'TriviaSection_close__k24NN',
-    dots: 'TriviaSection_dots__1RI1h',
-    dot: 'TriviaSection_dot__IMhCJ',
-    dotRight: 'TriviaSection_dotRight__ZhyUz',
-    dotWrong: 'TriviaSection_dotWrong__ABdFB',
-    prompt: 'TriviaSection_prompt__dya3P',
-    options: 'TriviaSection_options__Rps0X',
-    option: 'TriviaSection_option__1ZYxo',
-    pip: 'TriviaSection_pip__Uhxdj',
-    optionText: 'TriviaSection_optionText__XOmAO',
-    optionRight: 'TriviaSection_optionRight__kVrqU',
-    optionWrong: 'TriviaSection_optionWrong__sOdvw',
-    optionPulse: 'TriviaSection_optionPulse__uBnp0',
-    verdictLine: 'TriviaSection_verdictLine__OE07C',
-    verdictRight: 'TriviaSection_verdictRight__ZHpR3',
-    verdictWrong: 'TriviaSection_verdictWrong__CCQBT',
-    result: 'TriviaSection_result__OOvUA',
-    resultTitle: 'TriviaSection_resultTitle__liCeZ',
-    score: 'TriviaSection_score__eDzd4',
-    scoreTotal: 'TriviaSection_scoreTotal__tikF1',
-    verdict: 'TriviaSection_verdict__XBbfU',
-    tally: 'TriviaSection_tally__bDf8p',
-    bodyResult: 'TriviaSection_bodyResult__aFlKd',
-    nameRow: 'TriviaSection_nameRow__vueof',
-    nameLabel: 'TriviaSection_nameLabel__7GFDO',
-    nameField: 'TriviaSection_nameField__ywCKd',
-    nameInput: 'TriviaSection_nameInput__6gz_d',
-    nameSave: 'TriviaSection_nameSave__M_TjK',
-    nameDone: 'TriviaSection_nameDone__t5Lf9',
-    previewNote: 'TriviaSection_previewNote__PjisW',
-    actions: 'TriviaSection_actions__CVruD',
-    primary: 'TriviaSection_primary__rjW9B',
-    ghost: 'TriviaSection_ghost__dmGuH',
-    next: 'TriviaSection_next__Gal3f',
-    indic: 'TriviaSection_indic__Ij73v',
-} as const;
-
-const REGARDS_CLASSES = {
-    regards: 'RegardsSection_regards__s_woQ',
-    rule: 'RegardsSection_rule__3XduN',
-    eyebrow: 'RegardsSection_eyebrow__wL0B9',
-    note: 'RegardsSection_note__C38gH',
-    list: 'RegardsSection_list__r3feI',
-    person: 'RegardsSection_person__l8z0L',
-    name: 'RegardsSection_name__9_8w8',
-    phone: 'RegardsSection_phone__tba0B',
-    phoneIcon: 'RegardsSection_phoneIcon__4fc5e',
-    indic: 'RegardsSection_indic__dfW2b',
-} as const;
-
 /* ==========================================================================
    SAAT PHERE THEME VARIABLES (Module 51930 + Module 44365)
    ========================================================================== */
 
 const SAAT_PHERE_THEME_VARS: React.CSSProperties = {
-    '--wed-page-bg': '#FBF3E4',
-    '--wed-surface': '#FFFAF1',
-    '--wed-surface-alt': '#FCE4E4',
+    '--wed-page-bg': '#FBF0D6',
+    '--wed-surface': '#FFFAEE',
+    '--wed-surface-alt': '#F7E7C2',
+    '--sp-blush': '#F3DDAA',
     '--wed-ink': '#47161F',
     '--wed-ink-soft': '#6E4A50',
     '--wed-accent': '#A8325B',
@@ -337,41 +217,6 @@ const SAAT_PHERE_THEME_VARS: React.CSSProperties = {
    SHAGUN STUDIO SAAT PHERE PREVIEW DEFAULTS
    ========================================================================== */
 
-const DEFAULT_SAAT_PHERE_EVENTS = [
-    {
-        name: 'Mehendi',
-        date: '2027-05-12',
-        time: '16:00',
-        venue: 'The Garden Terrace',
-        desc: 'An afternoon of henna, cold drinks and quiet celebration.',
-        dressCodeColors: ['#7A8450', '#E9A227'],
-    },
-    {
-        name: 'Sangeet',
-        date: '2027-05-13',
-        time: '19:30',
-        venue: 'The Banquet Lawn',
-        desc: 'An evening of songs and dancing with everyone we love.',
-        dressCodeColors: ['#1F6B70', '#C9A24B'],
-    },
-    {
-        name: 'The Pheras',
-        date: '2027-05-14',
-        time: '08:00',
-        venue: 'The Rose Courtyard',
-        desc: 'Seven steps around the fire, at first light, with our families beside us.',
-        dressCodeColors: ['#7A1F2B', '#C9A24B'],
-    },
-    {
-        name: 'Reception',
-        date: '2027-05-14',
-        time: '20:00',
-        venue: 'The Banquet Lawn',
-        desc: 'Dinner, music and a very long evening of celebrating together.',
-        dressCodeColors: ['#D98995', '#F1E8D7'],
-    },
-];
-
 const DEFAULT_SAAT_PHERE_GALLERY = [
     `${GALLERY_BASE}/engagement.webp`,
     `${GALLERY_BASE}/palace.webp`,
@@ -379,133 +224,26 @@ const DEFAULT_SAAT_PHERE_GALLERY = [
     `${GALLERY_BASE}/golden-hour.webp`,
 ];
 
-const DEFAULT_TRIVIA_QUESTIONS = (p1: string, p2: string) => [
-    {
-        id: 'pehli-mulaqat',
-        prompt: 'Where did they first meet?',
-        options: [
-            'At home, in front of both families',
-            'At college or at work',
-            "At a friend's party",
-            'Online — with one message',
-        ],
-        answer: 1,
-    },
-    {
-        id: 'rishta-kaise',
-        prompt: 'How did it happen — friends, family or fate?',
-        options: [
-            'The families introduced them',
-            'Friends set them up',
-            'They met on their own',
-            'Through work',
-        ],
-        answer: 2,
-    },
-    {
-        id: 'alarm-snooze',
-        prompt: 'Who snoozes the morning alarm five times?',
-        options: [
-            p1,
-            p2,
-            'Both of them',
-            'Neither — they are both early risers',
-        ],
-        answer: 0,
-    },
-    {
-        id: 'chai-kaun',
-        prompt: 'Who makes the morning tea?',
-        options: [
-            p1,
-            p2,
-            'They take turns',
-            'Neither — they both drink coffee',
-        ],
-        answer: 1,
-    },
-    {
-        id: 'zyada-filmy',
-        prompt: 'Who is more dramatic?',
-        options: [
-            p1,
-            p2,
-            'Equally both',
-            "That's a secret 🤫",
-        ],
-        answer: 0,
-    },
-    {
-        id: 'hamesha-late',
-        prompt: 'Who is always running late?',
-        options: [
-            p1,
-            p2,
-            'Both of them',
-            'Neither — they are always on time',
-        ],
-        answer: 1,
-    },
-    {
-        id: 'dance-floor',
-        prompt: 'Who gets to the dance floor first?',
-        options: [
-            p1,
-            p2,
-            'Both together',
-            'Both will need a push',
-        ],
-        answer: 3,
-    },
-];
-
 /* ==========================================================================
    DATE, CALENDAR, & HELPER FUNCTIONS (Modules 99126, 76668, 29111)
    ========================================================================== */
 
 function parseLocalDate(str?: string): Date | null {
-    if (!str) return null;
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
-    if (m) {
-        const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-        return Number.isNaN(d.getTime()) ? null : d;
+    return parseWeddingDate(str);
+}
+
+/** Local calendar date as YYYY-MM-DD. */
+function toIsoDate(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Event map: the couple's own map link when given, otherwise a search for the venue (as Royal Sanctuary). */
+function buildEventMapHref(mapLink?: string, venue?: string): string {
+    const link = (mapLink || '').trim();
+    if (link && !/^(null|undefined|venue details to follow)$/i.test(link)) {
+        return /^https?:\/\//i.test(link) ? link : `https://${link}`;
     }
-    const d = new Date(str);
-    return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function formatLongDate(str?: string): string {
-    const d = parseLocalDate(str);
-    return d
-        ? d.toLocaleDateString('en-IN', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-          })
-        : str || '';
-}
-
-function formatShortDate(str?: string): string {
-    const d = parseLocalDate(str);
-    return d
-        ? d.toLocaleDateString('en-IN', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-          })
-        : str || '';
-}
-
-function formatTime12h(str?: string): string {
-    if (!str) return '';
-    const m = /^(\d{1,2}):(\d{2})$/.exec(str.trim());
-    if (!m) return str;
-    const h = Number(m[1]);
-    const mins = m[2];
-    if (Number.isNaN(h) || h < 0 || h > 23) return str;
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    return `${h % 12 || 12}:${mins} ${ampm}`;
+    return venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue)}` : '';
 }
 
 function parseDateParts(str?: string) {
@@ -564,49 +302,6 @@ function buildGoogleCalendarHref({
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-function buildIcsHref({
-    title,
-    date,
-    time,
-    location,
-    description,
-    durationHours = 3,
-}: {
-    title: string;
-    date?: string;
-    time?: string;
-    location?: string;
-    description?: string;
-    durationHours?: number;
-}): string {
-    const start = parseEventDateTime(date, time);
-    if (!start) return '#';
-    const end = new Date(start.getTime() + durationHours * 3600000);
-    const esc = (s = '') => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, '\\$&');
-    const lines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Nimantran Studio//Wedding//EN',
-        'BEGIN:VEVENT',
-        `UID:${start.getTime()}@nimantran.studio`,
-        `DTSTAMP:${toIcsUtcStamp(new Date())}`,
-        `DTSTART:${toIcsUtcStamp(start)}`,
-        `DTEND:${toIcsUtcStamp(end)}`,
-        `SUMMARY:${esc(title)}`,
-        location ? `LOCATION:${esc(location)}` : '',
-        description ? `DESCRIPTION:${esc(description)}` : '',
-        'END:VEVENT',
-        'END:VCALENDAR',
-    ]
-        .filter(Boolean)
-        .join('\r\n');
-    return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines)}`;
-}
-
-function buildGoogleMapsHref(query?: string): string {
-    return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : '#';
-}
-
 function findScrollContainer(el: HTMLElement | null): HTMLElement | null {
     let cur = el?.parentElement ?? null;
     while (cur && cur !== document.body && cur !== document.documentElement) {
@@ -620,109 +315,9 @@ function findScrollContainer(el: HTMLElement | null): HTMLElement | null {
     return null;
 }
 
-const DEFAULT_DRESS_SWATCHES: Record<string, string> = {
-    '#7a1f2b': 'Maroon',
-    '#8b1e24': 'Crimson',
-    '#a23b2a': 'Sindoor',
-    '#c65d3b': 'Terracotta',
-    '#d97b29': 'Marigold',
-    '#e9a227': 'Haldi yellow',
-    '#c9a24b': 'Champagne gold',
-    '#e5d3b3': 'Ivory gold',
-    '#f6efe2': 'Ivory',
-    '#f1e8d7': 'Cream',
-    '#f5d6d0': 'Blush pink',
-    '#e4a6b0': 'Rose pink',
-    '#c94a6a': 'Rani pink',
-    '#7a8450': 'Mehndi green',
-    '#2f5d3a': 'Emerald',
-    '#9bb09a': 'Sage',
-    '#1d3557': 'Royal blue',
-    '#0f1e36': 'Midnight navy',
-    '#8fa6c9': 'Powder blue',
-    '#1f6b70': 'Peacock teal',
-    '#5a2a5e': 'Wine plum',
-    '#b8a9c9': 'Lavender',
-    '#2b2623': 'Charcoal',
-};
-
-function getSwatchLabel(item: string | { color: string; label?: string }): { color: string; label: string } {
-    if (typeof item === 'string') {
-        const c = item.trim();
-        return {
-            color: c,
-            label: DEFAULT_DRESS_SWATCHES[c.toLowerCase()] || c,
-        };
-    }
-    const c = item.color.trim();
-    return {
-        color: c,
-        label: item.label?.trim() || DEFAULT_DRESS_SWATCHES[c.toLowerCase()] || c,
-    };
-}
-
-function resolveCeremonyMotif(eventName: string): string {
-    const lower = eventName.toLowerCase();
-    if (/mehendi|mehndi|henna|sangeet|music|dance|cocktail|reception|dinner|party|nikah|walima/.test(lower)) {
-        return `${ART_BASE}/motif-diya.webp`;
-    }
-    return `${ART_BASE}/motif-kalash.webp`;
-}
-
 /* ==========================================================================
    DECORATIVE & MOTION PRIMITIVES (Modules 23778, 31582, 53014, 21569, 35165, 79002)
    ========================================================================== */
-
-function SectionDivider({
-    src,
-    height = 'clamp(28px, 8cqw, 52px)',
-    width = '100%',
-    flip = false,
-    opacity = 1,
-    className,
-    style,
-}: {
-    src: string;
-    height?: string;
-    width?: string;
-    flip?: boolean;
-    opacity?: number;
-    className?: string;
-    style?: React.CSSProperties;
-}) {
-    const fallbackHeight = useMemo(() => {
-        const m = /^clamp\(\s*([^,]+),\s*([0-9.]+)cqw\s*,\s*([^)]+)\)$/.exec(height.trim());
-        if (!m) return undefined;
-        const min = parseFloat(m[1]);
-        const cqw = parseFloat(m[2]);
-        const max = parseFloat(m[3]);
-        if (Number.isNaN(min) || Number.isNaN(cqw) || Number.isNaN(max)) return undefined;
-        const px = Math.min(max, Math.max(min, (cqw * 390) / 100));
-        return `${Math.round(px * 100) / 100}px`;
-    }, [height]);
-
-    return (
-        <div
-            aria-hidden="true"
-            className={[DECOR_CLASSES.divider, className].filter(Boolean).join(' ')}
-            style={{
-                width,
-                height: 'var(--sd-height)',
-                backgroundImage: `url(${src})`,
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'center',
-                backgroundSize: '100% 100%',
-                transform: flip ? 'scaleY(-1)' : undefined,
-                opacity,
-                pointerEvents: 'none',
-                userSelect: 'none',
-                '--sd-height': height,
-                '--sd-height-fb': fallbackHeight ?? height,
-                ...style,
-            } as React.CSSProperties}
-        />
-    );
-}
 
 function OrnateFrame({
     borderImage,
@@ -820,6 +415,7 @@ function CornerSprig({
     offsetPx = 0,
     zIndex = 1,
     rotateDeg = 0,
+    mirror = true,
     className,
     style,
 }: {
@@ -830,6 +426,8 @@ function CornerSprig({
     offsetPx?: number;
     zIndex?: number;
     rotateDeg?: number;
+    /** Flip the art for right/bottom corners; false when the art is already drawn for that corner. */
+    mirror?: boolean;
     className?: string;
     style?: React.CSSProperties;
 }) {
@@ -847,9 +445,11 @@ function CornerSprig({
     if (corner.endsWith('left')) pos.left = offsetPx;
     else pos.right = offsetPx;
 
-    if (corner === 'top-right') transforms.push('scaleX(-1)');
-    else if (corner === 'bottom-left') transforms.push('scaleY(-1)');
-    else if (corner === 'bottom-right') transforms.push('scale(-1, -1)');
+    if (mirror) {
+        if (corner === 'top-right') transforms.push('scaleX(-1)');
+        else if (corner === 'bottom-left') transforms.push('scaleY(-1)');
+        else if (corner === 'bottom-right') transforms.push('scale(-1, -1)');
+    }
     if (rotateDeg) transforms.push(`rotate(${rotateDeg}deg)`);
     if (transforms.length) pos.transform = transforms.join(' ');
 
@@ -1236,53 +836,45 @@ function PreloaderOverlay({
 }
 
 /* ==========================================================================
-   INTERACTIVE PARDA CURTAIN-PULL OPENING OVERLAY (Module 92427 `k` + 74627)
+   OPENING COVER OVERLAY
+   - Shows the opening still (curtained stage) full-screen.
+   - Tap anywhere → calls onOpen() inside the tap (so the hero film may start
+     with sound) and fades away, revealing the hero film underneath.
    ========================================================================== */
 
-const PULL_THRESHOLD_PX = 72;
-const PULL_MAX_PX = 140;
+const OPENING_BASE = '/website-templates/modern-romance/saat-phere/opening';
+const OPENING_POSTER = `${OPENING_BASE}/opening-poster.webp`;
+const OPENING_FILM = `${OPENING_BASE}/opening.mp4`;
+const OPENING_MELT_MS = 700;
+/** Seconds into the film when the curtains have fully parted → reveal names. */
+const NAMES_REVEAL_AT_SEC = 5.5;
+/** Set on <html> while the hero film plays with sound, so music waits. */
+const FILM_PLAYING_ATTR = 'data-mr-film-playing';
 
-function PardaOpening({
-    greeting,
-    onOpened,
+function OpeningCover({
+    poster,
+    onOpen,
+    toLine = 'To our dearest guests',
 }: {
-    greeting?: { toLabel?: string } | null;
-    onOpened?: () => void;
+    poster: string;
+    onOpen: () => void;
+    toLine?: string;
 }) {
     const rootRef = useRef<HTMLDivElement | null>(null);
-    const tasselRef = useRef<HTMLButtonElement | null>(null);
-    const dragRef = useRef({
-        id: -1,
-        startY: 0,
-        dy: 0,
-        moved: false,
-    });
-    const bounceTimerRef = useRef<number | null>(null);
-    const openedCalledRef = useRef(false);
-
-    const [phase, setPhase] = useState<'sealed' | 'opening' | 'leaving' | 'hidden'>('sealed');
+    const tapRef = useRef<HTMLButtonElement | null>(null);
+    const [phase, setPhase] = useState<'closed' | 'leaving' | 'hidden'>('closed');
     const [fixed, setFixed] = useState(false);
-    const [pullState, setPullState] = useState<'idle' | 'drag' | 'commit' | 'bounce'>('idle');
-    const [escapeExit, setEscapeExit] = useState(false);
-    const [showPetals, setShowPetals] = useState(false);
 
     useEffect(() => {
-        document.documentElement.setAttribute('data-parda-armed', '');
         const el = rootRef.current;
-        if (!el) return;
-        const sc = findScrollContainer(el);
-        setFixed(!sc);
+        if (el) setFixed(!findScrollContainer(el));
     }, []);
 
+    // Lock page scroll until the cover is tapped.
     useEffect(() => {
-        if (phase === 'hidden') {
-            document.documentElement.removeAttribute('data-parda-armed');
-            return;
-        }
+        if (phase !== 'closed') return;
         const el = rootRef.current;
         if (!el) return;
-        if (phase === 'leaving') return;
-
         const sc = findScrollContainer(el);
         if (sc) {
             const prev = sc.style.overflowY;
@@ -1299,252 +891,69 @@ function PardaOpening({
     }, [phase]);
 
     useEffect(() => {
-        if (phase === 'sealed') {
-            const id = requestAnimationFrame(() => {
-                tasselRef.current?.focus({ preventScroll: true });
-            });
-            return () => cancelAnimationFrame(id);
-        }
-        if (phase === 'opening' && !openedCalledRef.current) {
-            openedCalledRef.current = true;
-            onOpened?.();
-        }
-    }, [phase, onOpened]);
+        if (phase !== 'closed') return;
+        const id = requestAnimationFrame(() => tapRef.current?.focus({ preventScroll: true }));
+        return () => cancelAnimationFrame(id);
+    }, [phase]);
+
+    const open = useCallback(() => {
+        if (phase !== 'closed') return;
+        onOpen();
+        setPhase('leaving');
+    }, [phase, onOpen]);
 
     useEffect(() => {
-        if (phase !== 'opening' || escapeExit) return;
-        const t = window.setTimeout(() => setShowPetals(true), 400);
-        return () => window.clearTimeout(t);
-    }, [phase, escapeExit]);
+        if (phase !== 'leaving') return;
+        const id = window.setTimeout(() => setPhase('hidden'), OPENING_MELT_MS);
+        return () => window.clearTimeout(id);
+    }, [phase]);
 
     useEffect(() => {
-        return () => {
-            if (bounceTimerRef.current !== null) {
-                window.clearTimeout(bounceTimerRef.current);
-            }
+        if (phase !== 'closed') return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') open();
         };
-    }, []);
-
-    const setPullCss = (px: number) => {
-        rootRef.current?.style.setProperty('--parda-pull', `${Math.round(px)}px`);
-    };
-
-    const triggerOpen = (viaEscape = false, pullPx = PULL_MAX_PX) => {
-        if (phase !== 'sealed') return;
-        if (bounceTimerRef.current !== null) {
-            window.clearTimeout(bounceTimerRef.current);
-            bounceTimerRef.current = null;
-        }
-        window.dispatchEvent(new CustomEvent('wed:music-play'));
-
-        if (viaEscape) {
-            setEscapeExit(true);
-            setPullCss(0);
-            setPullState('idle');
-            setPhase('leaving');
-            window.setTimeout(() => setPhase('hidden'), 380);
-            return;
-        }
-
-        setPullCss(pullPx);
-        setPullState('idle');
-        setPhase('opening');
-        window.setTimeout(() => setPhase('leaving'), 1400);
-        window.setTimeout(() => setPhase('hidden'), 2100);
-    };
-
-    const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-        if (phase !== 'sealed') return;
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (bounceTimerRef.current !== null) {
-            window.clearTimeout(bounceTimerRef.current);
-            bounceTimerRef.current = null;
-        }
-        dragRef.current = {
-            id: e.pointerId,
-            startY: e.clientY,
-            dy: 0,
-            moved: false,
-        };
-        setPullState('drag');
-        try {
-            e.currentTarget.setPointerCapture(e.pointerId);
-        } catch {
-            /* ignore */
-        }
-    };
-
-    const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-        const d = dragRef.current;
-        if (d.id !== e.pointerId || phase !== 'sealed') return;
-        const rawDy = Math.max(0, e.clientY - d.startY);
-        const clampedDy =
-            rawDy <= PULL_THRESHOLD_PX
-                ? rawDy
-                : Math.min(PULL_MAX_PX, PULL_THRESHOLD_PX + 0.42 * (rawDy - PULL_THRESHOLD_PX));
-        d.dy = clampedDy;
-        if (clampedDy > 6) d.moved = true;
-        setPullCss(clampedDy);
-        const nextState = clampedDy >= PULL_THRESHOLD_PX ? 'commit' : 'drag';
-        if (nextState !== pullState) setPullState(nextState);
-    };
-
-    const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLButtonElement>, cancelled: boolean) => {
-        const d = dragRef.current;
-        if (d.id !== e.pointerId) return;
-        dragRef.current = { id: -1, startY: 0, dy: 0, moved: false };
-        try {
-            e.currentTarget.releasePointerCapture(e.pointerId);
-        } catch {
-            /* ignore */
-        }
-        if (phase !== 'sealed') return;
-
-        if (!cancelled && (!d.moved || d.dy >= PULL_THRESHOLD_PX)) {
-            triggerOpen(false, d.moved ? Math.max(d.dy, 93.6) : 112);
-            return;
-        }
-
-        setPullCss(0);
-        setPullState('bounce');
-        bounceTimerRef.current = window.setTimeout(() => {
-            setPullState('idle');
-            bounceTimerRef.current = null;
-        }, 520);
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (phase !== 'sealed') return;
-        if (e.key === 'Escape') {
-            e.preventDefault();
-            triggerOpen(true);
-        } else if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            triggerOpen(false, 112);
-        }
-    };
-
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-        if (phase === 'sealed' && e.detail === 0) {
-            triggerOpen(false, 112);
-        }
-    };
-
-    // Tapping anywhere on the curtain opens it (not just the small tassel), so a
-    // guest who taps the cover rather than the rope still gets in.
-    const handleCoverClick = () => {
-        if (phase === 'sealed') triggerOpen(false, 112);
-    };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [phase, open]);
 
     if (phase === 'hidden') return null;
-
-    const toLineText = greeting?.toLabel || 'To our dearest guests';
-    const rootClass = [PARDA_CLASSES.root, fixed ? PARDA_CLASSES.rootFixed : ''].filter(Boolean).join(' ');
 
     return (
         <div
             ref={rootRef}
-            className={rootClass}
-            data-parda=""
+            className={`mr-opening${fixed ? ' mr-opening--fixed' : ''}`}
+            data-mr-opening=""
             data-phase={phase}
-            data-pull={pullState !== 'idle' ? pullState : undefined}
-            data-exit={escapeExit ? 'escape' : undefined}
             role="dialog"
             aria-modal="true"
             aria-label="Open wedding invitation"
-            onKeyDown={handleKeyDown}
-            onClick={handleCoverClick}
-            style={{
-                backgroundColor: '#D8496B',
-                cursor: phase === 'sealed' ? 'pointer' : undefined,
-                '--parda-ratio': String(ARCH_RATIO),
-                '--parda-ap-x0': `${PARDA_APERTURE.left}%`,
-                '--parda-ap-x1': `${PARDA_APERTURE.right}%`,
-                '--parda-ap-y0': `${PARDA_APERTURE.top}%`,
-                '--parda-ap-y1': `${PARDA_APERTURE.bottom}%`,
-            } as React.CSSProperties}
         >
-            <div className={PARDA_CLASSES.stage} style={{ aspectRatio: `${ARCH_RATIO}` }}>
-                <div className={PARDA_CLASSES.aperture} aria-hidden="true">
-                    <div className={`${PARDA_CLASSES.half} ${PARDA_CLASSES.halfLeft}`}>
-                        <div
-                            className={PARDA_CLASSES.sheet}
-                            style={{ backgroundImage: `url(${ART_BASE}/parda-curtain.webp)` }}
-                        />
-                    </div>
-                    <div className={`${PARDA_CLASSES.half} ${PARDA_CLASSES.halfRight}`}>
-                        <div
-                            className={PARDA_CLASSES.sheet}
-                            style={{ backgroundImage: `url(${ART_BASE}/parda-curtain.webp)` }}
-                        />
-                    </div>
-                </div>
-
+            <button
+                ref={tapRef}
+                type="button"
+                className="mr-opening__tap"
+                onClick={open}
+                disabled={phase !== 'closed'}
+                aria-label={`${toLine}. Tap to open the invitation`}
+            >
                 <img
-                    className={PARDA_CLASSES.arch}
-                    src={`${ART_BASE}/parda-arch.webp`}
+                    className="mr-opening__media"
+                    src={poster}
                     alt=""
                     aria-hidden="true"
+                    fetchPriority="high"
                     decoding="async"
+                    draggable={false}
                 />
-
-                {showPetals && (
-                    <AmbientPetalCanvas
-                        count={22}
-                        colors={['#F08C1A', '#F2B33D', '#D14D7E', '#F7CDD3']}
-                        speed={1.25}
-                        wind={0.22}
-                        sizeRange={[7, 15]}
-                        opacityRange={[0.55, 0.95]}
-                        zIndex={3}
-                        className={PARDA_CLASSES.petals}
-                    />
-                )}
-
-                <div className={PARDA_CLASSES.rope}>
-                    <div className={PARDA_CLASSES.ropeLine}>
-                        <div
-                            className={PARDA_CLASSES.cord}
-                            style={{ backgroundImage: `url(${ART_BASE}/parda-rope-cord.webp)` }}
-                            aria-hidden="true"
-                        />
-                        <button
-                            ref={tasselRef}
-                            type="button"
-                            className={PARDA_CLASSES.tassel}
-                            aria-label={`${toLineText}. Pull or tap the tassel to open the invitation`}
-                            onPointerDown={handlePointerDown}
-                            onPointerMove={handlePointerMove}
-                            onPointerUp={(e) => handlePointerUpOrCancel(e, false)}
-                            onPointerCancel={(e) => handlePointerUpOrCancel(e, true)}
-                            onClick={handleClick}
-                        >
-                            <img
-                                className={PARDA_CLASSES.tasselArt}
-                                src={`${ART_BASE}/parda-rope-tassel.webp`}
-                                alt=""
-                                aria-hidden="true"
-                                draggable={false}
-                                decoding="async"
-                            />
-                        </button>
-                    </div>
-                </div>
-
-                <div className={PARDA_CLASSES.tap} aria-hidden="true">
-                    {toLineText && <p className={PARDA_CLASSES.toLine}>{toLineText}</p>}
-                    <p className={PARDA_CLASSES.hint}>
-                        <span className={PARDA_CLASSES.hintLine}>
-                            रस्सी खींचिए · pull the rope to part the curtain
-                        </span>
-                        <span className={PARDA_CLASSES.hintLine} data-release="">
-                            छोड़िए · let go to open
-                        </span>
-                    </p>
-                </div>
-            </div>
-
-            <div className={PARDA_CLASSES.bloom} aria-hidden="true" />
+                <span className="mr-opening__plate" aria-hidden="true">
+                    {toLine && <span className="mr-opening__to">{toLine}</span>}
+                    <span className="mr-opening__hint">
+                        <span className="mr-opening__deva">खोलिए</span>
+                        <span className="mr-opening__latin">Tap to open the invitation</span>
+                    </span>
+                </span>
+            </button>
         </div>
     );
 }
@@ -1814,498 +1223,8 @@ function CountdownTimer({ targetDate, className = '' }: { targetDate?: string; c
 }
 
 /* ==========================================================================
-   KITNA JAANTE HO? — TRIVIA QUIZ SECTION (Module 46231)
-   ========================================================================== */
-
-const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
-
-function TriviaSection({
-    partnerOne,
-    partnerTwo,
-    eyebrow = 'Kitna Jaante Ho?',
-    chrome = 'none',
-    className = '',
-}: {
-    partnerOne: string;
-    partnerTwo: string;
-    eyebrow?: string;
-    chrome?: 'default' | 'none';
-    className?: string;
-}) {
-    const questions = useMemo(
-        () => DEFAULT_TRIVIA_QUESTIONS(partnerOne, partnerTwo),
-        [partnerOne, partnerTwo]
-    );
-    const total = questions.length;
-    const sides = { one: 'Ladkiwale', two: 'Ladkewale' };
-
-    const cardRef = useRef<HTMLDivElement | null>(null);
-    const panelRef = useRef<HTMLDivElement | null>(null);
-    const timerRef = useRef<number | null>(null);
-    const headingId = useId();
-
-    const [portalHost, setPortalHost] = useState<{ host: HTMLElement; fixed: boolean } | null>(null);
-    const [activeSide, setActiveSide] = useState<'one' | 'two' | null>(null);
-    const [qIndex, setQIndex] = useState(0);
-    const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
-    const [answersLog, setAnswersLog] = useState<boolean[]>([]);
-    const [finished, setFinished] = useState(false);
-    const [copied, setCopied] = useState(false);
-    const [playerName, setPlayerName] = useState('');
-    const [nameSaved, setNameSaved] = useState(false);
-
-    useEffect(() => {
-        const el = cardRef.current;
-        if (!el) return;
-        const sc = findScrollContainer(el);
-        const host = el.closest('[class*="site"]') || sc || document.body;
-        setPortalHost({
-            host: host as HTMLElement,
-            fixed: host === document.body,
-        });
-    }, []);
-
-    useEffect(() => {
-        return () => {
-            if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-        };
-    }, []);
-
-    useEffect(() => {
-        if (activeSide === null) return;
-        const el = cardRef.current;
-        const sc = el ? findScrollContainer(el) : null;
-        if (sc) {
-            const prev = sc.style.overflowY;
-            sc.style.overflowY = 'hidden';
-            return () => {
-                sc.style.overflowY = prev;
-            };
-        }
-        const prev = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        return () => {
-            document.body.style.overflow = prev;
-        };
-    }, [activeSide]);
-
-    const currentQ = activeSide !== null && !finished ? questions[qIndex] : null;
-    const score = answersLog.filter(Boolean).length;
-
-    const advanceQuestion = () => {
-        if (timerRef.current !== null) {
-            window.clearTimeout(timerRef.current);
-            timerRef.current = null;
-        }
-        const nextIdx = qIndex + 1;
-        if (nextIdx >= total) {
-            setSelectedOpt(null);
-            setFinished(true);
-        } else {
-            setQIndex(nextIdx);
-            setSelectedOpt(null);
-        }
-    };
-
-    const startQuiz = (sideIdx: 0 | 1) => {
-        if (timerRef.current !== null) {
-            window.clearTimeout(timerRef.current);
-            timerRef.current = null;
-        }
-        setActiveSide(sideIdx === 0 ? 'one' : 'two');
-        setQIndex(0);
-        setSelectedOpt(null);
-        setAnswersLog([]);
-        setFinished(false);
-        setCopied(false);
-        setPlayerName('');
-        setNameSaved(false);
-        requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
-    };
-
-    const closeQuiz = () => {
-        if (timerRef.current !== null) {
-            window.clearTimeout(timerRef.current);
-            timerRef.current = null;
-        }
-        setActiveSide(null);
-    };
-
-    const selectOption = (optIdx: number) => {
-        if (selectedOpt !== null || !currentQ) return;
-        const isCorrect = optIdx === currentQ.answer;
-        setSelectedOpt(optIdx);
-        setAnswersLog((prev) => [...prev, isCorrect]);
-        timerRef.current = window.setTimeout(advanceQuestion, 750);
-    };
-
-    const verdictText = useMemo(() => {
-        const ratio = total > 0 ? score / total : 0;
-        if (ratio >= 1) return 'Have you been reading their diary?!';
-        if (ratio >= 0.7) return 'The family detective 🕵️';
-        if (ratio >= 0.4) return 'Distant-relative level — brush up!';
-        return 'Only here for the food? 😄';
-    }, [score, total]);
-
-    const handleShare = () => {
-        const sideLabel = activeSide === 'two' ? sides.two : sides.one;
-        const text = `I scored ${score}/${total} in ${partnerOne} & ${partnerTwo}'s "Kitna Jaante Ho" — playing for ${sideLabel}! How well do you know them? ${typeof window !== 'undefined' ? window.location.href : ''}`;
-        if (typeof navigator !== 'undefined' && navigator.share) {
-            navigator.share({ text }).catch(() => {});
-            return;
-        }
-        if (typeof navigator !== 'undefined' && navigator.clipboard) {
-            navigator.clipboard
-                .writeText(text)
-                .then(() => {
-                    setCopied(true);
-                    window.setTimeout(() => setCopied(false), 2000);
-                })
-                .catch(() => {});
-        }
-    };
-
-    const modalSheet =
-        activeSide !== null && portalHost
-            ? createPortal(
-                  <div
-                      className={TRIVIA_CLASSES.sheet}
-                      data-fixed={portalHost.fixed ? 'true' : undefined}
-                      role="dialog"
-                      aria-modal="true"
-                      aria-labelledby={headingId}
-                      onClick={(e) => {
-                          if (e.target === e.currentTarget) closeQuiz();
-                      }}
-                  >
-                      <div
-                          className={TRIVIA_CLASSES.panel}
-                          ref={panelRef}
-                          tabIndex={-1}
-                          data-side={activeSide}
-                      >
-                          <div className={TRIVIA_CLASSES.topBar}>
-                              <div className={TRIVIA_CLASSES.topLines}>
-                                  <span className={TRIVIA_CLASSES.sheetName}>
-                                      {activeSide === 'two' ? sides.two : sides.one}
-                                  </span>
-                                  {!finished && (
-                                      <span className={TRIVIA_CLASSES.progress}>
-                                          Question {qIndex + 1} / {total}
-                                      </span>
-                                  )}
-                              </div>
-                              <button
-                                  type="button"
-                                  className={TRIVIA_CLASSES.close}
-                                  onClick={closeQuiz}
-                                  aria-label="Close the game"
-                              >
-                                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                                      <path
-                                          d="M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5"
-                                          fill="none"
-                                          stroke="currentColor"
-                                          strokeWidth="1.5"
-                                          strokeLinecap="round"
-                                      />
-                                  </svg>
-                              </button>
-                          </div>
-
-                          <div className={TRIVIA_CLASSES.dots} aria-hidden="true">
-                              {questions.map((_, idx) => {
-                                  const ans = answersLog[idx];
-                                  const cls = [
-                                      TRIVIA_CLASSES.dot,
-                                      ans === true ? TRIVIA_CLASSES.dotRight : '',
-                                      ans === false ? TRIVIA_CLASSES.dotWrong : '',
-                                  ]
-                                      .filter(Boolean)
-                                      .join(' ');
-                                  return (
-                                      <span
-                                          key={idx}
-                                          className={cls}
-                                          data-current={!finished && idx === qIndex ? 'true' : undefined}
-                                      />
-                                  );
-                              })}
-                          </div>
-
-                          <div
-                              className={`${TRIVIA_CLASSES.body} ${finished ? TRIVIA_CLASSES.bodyResult : ''}`}
-                          >
-                              {finished ? (
-                                  <div className={TRIVIA_CLASSES.result}>
-                                      <p className={TRIVIA_CLASSES.resultTitle}>Your score</p>
-                                      <p className={TRIVIA_CLASSES.score}>
-                                          {score}
-                                          <span className={TRIVIA_CLASSES.scoreTotal}>/{total}</span>
-                                      </p>
-                                      <p className={TRIVIA_CLASSES.verdict}>{verdictText}</p>
-                                      <p className={TRIVIA_CLASSES.tally}>
-                                          +{score} for {activeSide === 'two' ? sides.two : sides.one}
-                                      </p>
-
-                                      {nameSaved ? (
-                                          <p className={TRIVIA_CLASSES.nameDone}>Name added ✨</p>
-                                      ) : (
-                                          <form
-                                              className={TRIVIA_CLASSES.nameRow}
-                                              onSubmit={(e) => {
-                                                  e.preventDefault();
-                                                  if (playerName.trim()) setNameSaved(true);
-                                              }}
-                                          >
-                                              <label className={TRIVIA_CLASSES.nameLabel} htmlFor="kj-sp-name">
-                                                  Name for the leaderboard (optional)
-                                              </label>
-                                              <div className={TRIVIA_CLASSES.nameField}>
-                                                  <input
-                                                      id="kj-sp-name"
-                                                      type="text"
-                                                      className={TRIVIA_CLASSES.nameInput}
-                                                      value={playerName}
-                                                      onChange={(e) => setPlayerName(e.target.value)}
-                                                      placeholder="Your name"
-                                                      maxLength={40}
-                                                  />
-                                                  <button
-                                                      type="submit"
-                                                      className={TRIVIA_CLASSES.nameSave}
-                                                      disabled={!playerName.trim()}
-                                                  >
-                                                      Add
-                                                  </button>
-                                              </div>
-                                          </form>
-                                      )}
-
-                                      <div className={TRIVIA_CLASSES.actions}>
-                                          <button
-                                              type="button"
-                                              className={TRIVIA_CLASSES.primary}
-                                              onClick={handleShare}
-                                          >
-                                              {copied ? 'Copied!' : 'Share on WhatsApp'}
-                                          </button>
-                                          <button
-                                              type="button"
-                                              className={TRIVIA_CLASSES.ghost}
-                                              onClick={closeQuiz}
-                                          >
-                                              Back to the invitation
-                                          </button>
-                                      </div>
-                                  </div>
-                              ) : currentQ ? (
-                                  <>
-                                      <p className={TRIVIA_CLASSES.prompt}>{currentQ.prompt}</p>
-                                      <div className={TRIVIA_CLASSES.options}>
-                                          {currentQ.options.map((opt, idx) => {
-                                              const hasSelected = selectedOpt !== null;
-                                              const isRight = idx === currentQ.answer;
-                                              const isWrong = hasSelected && selectedOpt === idx && !isRight;
-                                              const cls = [
-                                                  TRIVIA_CLASSES.option,
-                                                  hasSelected && isRight ? TRIVIA_CLASSES.optionRight : '',
-                                                  isWrong ? TRIVIA_CLASSES.optionWrong : '',
-                                                  hasSelected && selectedOpt === idx
-                                                      ? TRIVIA_CLASSES.optionPulse
-                                                      : '',
-                                              ]
-                                                  .filter(Boolean)
-                                                  .join(' ');
-                                              return (
-                                                  <button
-                                                      key={idx}
-                                                      type="button"
-                                                      className={cls}
-                                                      onClick={() => selectOption(idx)}
-                                                      disabled={hasSelected}
-                                                  >
-                                                      <span className={TRIVIA_CLASSES.pip} aria-hidden="true">
-                                                          {hasSelected && isRight ? (
-                                                              <svg viewBox="0 0 16 16" aria-hidden="true">
-                                                                  <path
-                                                                      d="M3.2 8.4 6.6 11.8 12.8 4.6"
-                                                                      fill="none"
-                                                                      stroke="currentColor"
-                                                                      strokeWidth="1.8"
-                                                                      strokeLinecap="round"
-                                                                      strokeLinejoin="round"
-                                                                  />
-                                                              </svg>
-                                                          ) : isWrong ? (
-                                                              <svg viewBox="0 0 16 16" aria-hidden="true">
-                                                                  <path
-                                                                      d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8"
-                                                                      fill="none"
-                                                                      stroke="currentColor"
-                                                                      strokeWidth="1.7"
-                                                                      strokeLinecap="round"
-                                                                  />
-                                                              </svg>
-                                                          ) : (
-                                                              OPTION_LETTERS[idx]
-                                                          )}
-                                                      </span>
-                                                      <span className={TRIVIA_CLASSES.optionText}>{opt}</span>
-                                                  </button>
-                                              );
-                                          })}
-                                      </div>
-                                      <p
-                                          className={`${TRIVIA_CLASSES.verdictLine} ${
-                                              selectedOpt === null
-                                                  ? ''
-                                                  : selectedOpt === currentQ.answer
-                                                    ? TRIVIA_CLASSES.verdictRight
-                                                    : TRIVIA_CLASSES.verdictWrong
-                                          }`}
-                                          role="status"
-                                      >
-                                          {selectedOpt === null
-                                              ? ''
-                                              : selectedOpt === currentQ.answer
-                                                ? 'Correct!'
-                                                : 'Not quite!'}
-                                      </p>
-                                  </>
-                              ) : null}
-                          </div>
-                      </div>
-                  </div>,
-                  portalHost.host
-              )
-            : null;
-
-    const isBare = chrome === 'none';
-
-    return (
-        <div
-            ref={cardRef}
-            className={`${TRIVIA_CLASSES.card} ${isBare ? TRIVIA_CLASSES.cardBare : ''} ${className}`.trim()}
-        >
-            <svg className={TRIVIA_CLASSES.toran} viewBox="0 0 240 20" aria-hidden="true">
-                <line
-                    x1="12"
-                    y1="2"
-                    x2="228"
-                    y2="2"
-                    stroke="currentColor"
-                    strokeWidth="0.7"
-                    opacity="0.45"
-                />
-                {[28, 64, 100, 140, 176, 212].map((cx) => (
-                    <g key={cx} transform={`translate(${cx} 2)`}>
-                        <path
-                            d="M-14 0 Q0 12 14 0"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="0.8"
-                            opacity="0.4"
-                        />
-                        <circle cx="0" cy="9" r="2.2" fill="currentColor" opacity="0.65" />
-                        <path d="M0 11.5 L-2 16 L0 15 L2 16 Z" fill="currentColor" opacity="0.5" />
-                    </g>
-                ))}
-                <g transform="translate(120 2)">
-                    <circle cx="0" cy="7" r="3" fill="currentColor" opacity="0.8" />
-                    <path d="M0 10.5 L-3 17 L0 15.5 L3 17 Z" fill="currentColor" opacity="0.65" />
-                </g>
-            </svg>
-
-            <p className={TRIVIA_CLASSES.eyebrow}>{eyebrow}</p>
-            <h2 className={TRIVIA_CLASSES.heading} id={headingId}>
-                {sides.one} vs {sides.two}
-            </h2>
-            <p className={TRIVIA_CLASSES.subline}>{total} questions. Two sides. One winner.</p>
-
-            <div className={TRIVIA_CLASSES.sides}>
-                <button
-                    type="button"
-                    className={`${TRIVIA_CLASSES.side} ${TRIVIA_CLASSES.sideOne}`}
-                    onClick={() => startQuiz(0)}
-                >
-                    <span className={TRIVIA_CLASSES.sidePip} aria-hidden="true" />
-                    <span className={TRIVIA_CLASSES.sideName}>{sides.one}</span>
-                    <span className={TRIVIA_CLASSES.sideFor}>Playing for {partnerOne}</span>
-                </button>
-                <span className={TRIVIA_CLASSES.vs} aria-hidden="true">
-                    vs
-                </span>
-                <button
-                    type="button"
-                    className={`${TRIVIA_CLASSES.side} ${TRIVIA_CLASSES.sideTwo}`}
-                    onClick={() => startQuiz(1)}
-                >
-                    <span className={TRIVIA_CLASSES.sidePip} aria-hidden="true" />
-                    <span className={TRIVIA_CLASSES.sideName}>{sides.two}</span>
-                    <span className={TRIVIA_CLASSES.sideFor}>Playing for {partnerTwo}</span>
-                </button>
-            </div>
-
-            <p className={TRIVIA_CLASSES.teaser}>Be the first to play ✨</p>
-            {modalSheet}
-        </div>
-    );
-}
-
-/* ==========================================================================
    WARM REGARDS SECTION (Module 14662)
    ========================================================================== */
-
-function RegardsSection({
-    note,
-    people,
-}: {
-    note: string;
-    people: Array<{ name: string; phone?: string }>;
-}) {
-    return (
-        <div className={REGARDS_CLASSES.regards}>
-            <span className={REGARDS_CLASSES.rule} aria-hidden="true" />
-            <p className={REGARDS_CLASSES.eyebrow}>With warm regards</p>
-            {note && <p className={REGARDS_CLASSES.note}>{note}</p>}
-            {people.length > 0 && (
-                <ul className={REGARDS_CLASSES.list}>
-                    {people.map((p, idx) => {
-                        const cleanDigits = (p.phone || '').replace(/[^\d+]/g, '');
-                        return (
-                            <li key={idx} className={REGARDS_CLASSES.person}>
-                                <span className={REGARDS_CLASSES.name}>{p.name}</span>
-                                {p.phone && cleanDigits.length >= 6 && (
-                                    <a
-                                        href={`tel:${cleanDigits}`}
-                                        className={REGARDS_CLASSES.phone}
-                                        aria-label={`Call ${p.name} at ${p.phone}`}
-                                    >
-                                        <svg
-                                            viewBox="0 0 16 16"
-                                            aria-hidden="true"
-                                            className={REGARDS_CLASSES.phoneIcon}
-                                        >
-                                            <path
-                                                d="M3.6 2.5h2.1l1 3-1.4 1.1a9.2 9.2 0 0 0 4.1 4.1l1.1-1.4 3 1v2.1a1.3 1.3 0 0 1-1.4 1.3A11.3 11.3 0 0 1 2.3 3.9 1.3 1.3 0 0 1 3.6 2.5Z"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.25"
-                                                strokeLinejoin="round"
-                                            />
-                                        </svg>
-                                        <span>{p.phone}</span>
-                                    </a>
-                                )}
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
-        </div>
-    );
-}
 
 /* ==========================================================================
    MUSIC TOGGLE BUTTON (Module 49963)
@@ -2334,7 +1253,8 @@ function MusicToggle({ src }: { src: string }) {
 
         const handleFirstGesture = (e: Event) => {
             const target = e.target;
-            if (target instanceof Element && target.closest('.we-music-toggle')) return;
+            if (target instanceof Element && target.closest('.we-music-toggle, [data-mr-opening]')) return;
+            if (document.documentElement.hasAttribute(FILM_PLAYING_ATTR)) return;
             playAudio();
         };
 
@@ -2413,86 +1333,76 @@ function MusicToggle({ src }: { src: string }) {
 export default function ModernRomance({ wedding, isPreview = false }: WebsiteTemplateProps) {
     const data = useWeddingTemplateData(wedding, isPreview);
 
-    // Resolve Partner Names (defaulting to Saat Phere's Meera & Kabir when sample/default)
-    const isDefaultSample =
-        data.groomName === 'Rahul' && data.brideName === 'Anjali';
-    const partnerOne = isDefaultSample ? 'Meera' : data.brideName || data.groomName || 'Meera';
-    const partnerTwo = isDefaultSample ? 'Kabir' : data.groomName || data.brideName || 'Kabir';
+    // ─── Field mapping: same sources & fallbacks as Royal Sanctuary (RSVPForm) ───
+    // Names in "Creating Invite For" order (Wedding.brideFirst).
+    const heroNameFirst = data.primaryName;
+    const heroNameSecond = data.secondaryName;
+    const coupleNames = data.orderedCoupleNames;
 
-    // Resolve Wedding Date (defaulting to 2027-05-14 when sample)
-    const weddingDateIso =
-        !data.primaryDateStr || data.primaryDateStr === '2027-02-05'
-            ? '2027-05-14'
-            : data.primaryDateStr;
+    // RSVP: preview / sample sites show the thank-you without saving anything.
+    const rsvpIsPreview =
+        isPreview || !wedding?.id || wedding.id === 'sample' || wedding.id === 'preview';
+    const handleRsvpSubmit = (e: React.FormEvent) => {
+        if (!rsvpIsPreview) {
+            void data.handleSubmit(e);
+            return;
+        }
+        e.preventDefault();
+        if (!data.guestName.trim()) {
+            data.setNameError(true);
+            document.getElementById('rsvp-guest-name')?.focus();
+            return;
+        }
+        data.setNameError(false);
+        data.setStep('SUCCESS');
+    };
+
+    // Main wedding date & time (wedding event → primaryDate → weddingDate → date). No made-up fallback.
+    const weddingDateObj = useMemo(() => parseWeddingDate(data.primaryDateStr), [data.primaryDateStr]);
+    const weddingDateIso = weddingDateObj ? toIsoDate(weddingDateObj) : '';
+    const countdownTarget = useMemo(() => {
+        const d = parseWeddingDate(data.primaryDateStr, data.primaryTimeStr);
+        if (!d) return '';
+        const hasTime = Boolean(data.primaryTimeStr && /\d{1,2}[:.]\d{2}/.test(data.primaryTimeStr));
+        const hh = String(hasTime ? d.getHours() : 11).padStart(2, '0');
+        const mm = String(hasTime ? d.getMinutes() : 0).padStart(2, '0');
+        return `${toIsoDate(d)}T${hh}:${mm}:00`;
+    }, [data.primaryDateStr, data.primaryTimeStr]);
     const dateParts = useMemo(() => parseDateParts(weddingDateIso), [weddingDateIso]);
-    const formattedDateLong = useMemo(() => formatLongDate(weddingDateIso), [weddingDateIso]);
-    const formattedDateShort = useMemo(() => formatShortDate(weddingDateIso), [weddingDateIso]);
+    const formattedDateLong = data.formattedPrimaryDate;
 
-    // Resolve Location & Venue
-    const locationTitle =
-        !data.venueLocation || data.venueLocation.includes('Rajputana') || data.venueLocation.includes('Oberoi')
-            ? 'The Palace Gardens'
-            : data.venueCity || data.venueLocation;
-    const venueTitle =
-        !data.venueLocation || data.venueLocation.includes('Rajputana') || data.venueLocation.includes('Oberoi')
-            ? 'The Grand Ballroom'
-            : data.venueLocation;
-    const fullVenueLine = [venueTitle, locationTitle]
-        .filter((v, idx, arr) => Boolean(v) && arr.indexOf(v) === idx)
-        .join(', ');
-
-    // Resolve Tagline & Invitation Message
-    const heroMessage = 'Two families, one courtyard, and seven steps taken together.';
+    // Personal invitation message (shown as entered); template copy only when none is set.
     const invitationMessage =
-        !wedding.invitationMessage ||
-        wedding.invitationMessage.includes('With the blessings of the divine')
-            ? 'Together with our families, we invite you to join us as we take our seven steps together. Your presence, your laughter and your blessings are all we could wish for on this day.'
-            : wedding.invitationMessage;
+        data.invitationMessage ||
+        'Together with our families, we invite you to join us as we take our seven steps together. Your presence, your laughter and your blessings are all we could wish for on this day.';
 
-    // Resolve Families
-    const partnerOneParents =
-        !wedding.brideParents || wedding.brideParents === 'Mr and Mrs Patel'
-            ? 'Mrs. Sunita & Mr. Rajesh Sharma'
-            : wedding.brideParents;
-    const partnerTwoParents =
-        !wedding.groomParents || wedding.groomParents === 'Mr and Mrs Bajaj'
-            ? 'Mrs. Kavita & Mr. Anil Verma'
-            : wedding.groomParents;
+    // Parents — only what was entered, "Mr. & Mrs." added to bare names, in display order.
+    const parentCards = [
+        {
+            role: data.brideFirst ? 'Daughter of' : 'Son of',
+            parents: data.primaryParentsFormatted,
+        },
+        {
+            role: data.brideFirst ? 'Son of' : 'Daughter of',
+            parents: data.secondaryParentsFormatted,
+        },
+    ].filter((p) => Boolean(p.parents));
     const familyBlessing = 'Seek your blessings and warm wishes as their children begin a new chapter together.';
 
-    // Resolve Events
-    const hasCustomEvents =
-        Array.isArray(wedding.events) &&
-        wedding.events.length > 0 &&
-        wedding.events[0]?.name !== 'Haldi Ceremony' &&
-        wedding.events[0]?.name !== 'Mehendi Ceremony';
-    const eventsList = useMemo(() => {
-        if (hasCustomEvents) {
-            return wedding.events.map((ev, idx) => ({
-                name: ev.name || `Celebration ${idx + 1}`,
-                date: ev.date || weddingDateIso,
-                time: ev.time || '18:00',
-                venue: ev.venue || locationTitle,
-                desc: ev.description || '',
-                dressCodeColors:
-                    DEFAULT_SAAT_PHERE_EVENTS[idx % DEFAULT_SAAT_PHERE_EVENTS.length].dressCodeColors,
-            }));
-        }
-        return DEFAULT_SAAT_PHERE_EVENTS;
-    }, [hasCustomEvents, wedding.events, weddingDateIso, locationTitle]);
+    // Events — every event the couple added (normalised by the shared hook exactly like
+    // Royal Sanctuary's EventCard), honouring the wedding's site options.
+    const siteOptions = useMemo(() => readSiteOptions(wedding.siteOptions), [wedding.siteOptions]);
+    const eventsList = useMemo(
+        () => (siteOptions.sortEventsByDate ? sortEventsByDate(data.events) : data.events),
+        [siteOptions.sortEventsByDate, data.events]
+    );
 
-    // Resolve Story
-    const storyText =
-        'We met through friends on an ordinary evening, and somewhere between long conversations and longer walks we stopped counting the days apart. With our families beside us, we are ready to begin — and we would love for you to be there when we do.';
-    const hashtag = `#${partnerOne}And${partnerTwo}`.replace(/\s+/g, '');
-
-    // Resolve Gallery
+    // Gallery — the couple's photos; sample photos only on the sample/preview couple.
+    const isSampleWedding = !wedding?.id || wedding.id === 'sample' || wedding.id === 'preview';
     const galleryPhotos = useMemo(() => {
-        if (data.customGalleryImages.length > 0) {
-            return data.customGalleryImages;
-        }
-        return DEFAULT_SAAT_PHERE_GALLERY;
-    }, [data.customGalleryImages]);
+        if (data.customGalleryImages.length > 0) return data.customGalleryImages;
+        return isSampleWedding ? DEFAULT_SAAT_PHERE_GALLERY : [];
+    }, [data.customGalleryImages, isSampleWedding]);
 
     // Resolve Audio
     const audioSrc =
@@ -2501,44 +1411,49 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
             : DEFAULT_AUDIO_SRC;
 
     // Interactive State
-    const heroCopyRef = useRef<HTMLDivElement | null>(null);
-    const heroStackRef = useRef<HTMLDivElement | null>(null);
+    const heroFilmRef = useRef<HTMLVideoElement | null>(null);
+    const [namesShown, setNamesShown] = useState(false);
     const coverRef = useRef<HTMLElement | null>(null);
     const rsvpSectionRef = useRef<HTMLElement | null>(null);
     const floatBtnRef = useRef<HTMLButtonElement | null>(null);
 
-    const [heroFit, setHeroFit] = useState<0 | 1 | 2 | 3>(0);
     const [scratchStarted, setScratchStarted] = useState(false);
     const [dateRevealed, setDateRevealed] = useState(false);
     const [showMuhuratPetals, setShowMuhuratPetals] = useState(false);
     const [zoomedGalleryIdx, setZoomedGalleryIdx] = useState<number | null>(null);
-    const [copiedAddr, setCopiedAddr] = useState(false);
     const [floatVisible, setFloatVisible] = useState(false);
     const [floatSticky, setFloatSticky] = useState(false);
 
-    // Auto-fit hero stack text inside arch (Module 92427 lines 302-322)
+    // Hero film: started from the opening-cover tap (so it can play with sound).
+    // Background music waits until the film finishes.
+    const musicStartedRef = useRef(false);
+    const startMusicAfterFilm = useCallback(() => {
+        document.documentElement.removeAttribute(FILM_PLAYING_ATTR);
+        setNamesShown(true);
+        if (musicStartedRef.current) return;
+        musicStartedRef.current = true;
+        window.dispatchEvent(new CustomEvent('wed:music-play'));
+    }, []);
+
+    const playHeroFilm = useCallback(() => {
+        const v = heroFilmRef.current;
+        if (!v) {
+            startMusicAfterFilm();
+            return;
+        }
+        document.documentElement.setAttribute(FILM_PLAYING_ATTR, '');
+        v.currentTime = 0;
+        v.muted = false;
+        v.play().catch(() => {
+            // Sound blocked → play silently rather than not at all.
+            v.muted = true;
+            v.play().catch(startMusicAfterFilm);
+        });
+    }, [startMusicAfterFilm]);
+
     useEffect(() => {
-        const copyEl = heroCopyRef.current;
-        const stackEl = heroStackRef.current;
-        if (!copyEl || !stackEl) return;
-
-        const checkFit = () => {
-            for (const level of [0, 1, 2, 3] as const) {
-                copyEl.dataset.fit = String(level);
-                if (stackEl.scrollHeight <= copyEl.clientHeight + 2) {
-                    setHeroFit(level);
-                    return;
-                }
-            }
-            setHeroFit(3);
-        };
-
-        checkFit();
-        document.fonts?.ready?.then(checkFit).catch(() => {});
-        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(checkFit) : null;
-        ro?.observe(copyEl);
-        return () => ro?.disconnect();
-    }, [partnerOne, partnerTwo, locationTitle, heroMessage]);
+        return () => document.documentElement.removeAttribute(FILM_PLAYING_ATTR);
+    }, []);
 
     // Muhurat petal burst timer on scratch card reveal (Module 92427 lines 323-328)
     useEffect(() => {
@@ -2577,129 +1492,66 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
         return () => io.disconnect();
     }, []);
 
-    const handleCopyAddress = () => {
-        if (!fullVenueLine || typeof navigator === 'undefined' || !navigator.clipboard) return;
-        navigator.clipboard
-            .writeText(fullVenueLine)
-            .then(() => {
-                setCopiedAddr(true);
-                window.setTimeout(() => setCopiedAddr(false), 1800);
-            })
-            .catch(() => {});
-    };
-
     const preloadUrls = useMemo(
         () => [
-            `${ART_BASE}/parda-arch.webp`,
-            `${ART_BASE}/parda-curtain.webp`,
-            `${ART_BASE}/parda-rope-tassel.webp`,
-            `${ART_BASE}/hero-scene.webp`,
-            `${ART_BASE}/toran-swag.webp`,
+            OPENING_POSTER,
         ],
         []
     );
 
-    const monogram = `${partnerOne.trim()[0] || ''} · ${partnerTwo.trim()[0] || ''}`.trim();
-
-    const mainCalendarArgs = {
-        title: `${partnerOne} & ${partnerTwo}'s Wedding`,
-        date: weddingDateIso,
-        location: fullVenueLine,
-        description: heroMessage,
-    };
+    const monogram = [data.primaryInitial, data.secondaryInitial].filter(Boolean).join(' · ');
 
     return (
         <main className="published-page template-preview-page saat-phere-root">
             <WebsiteTemplateFonts />
 
             <div className={SP_CLASSES.site} style={SAAT_PHERE_THEME_VARS}>
-                {/* 0. STICKY OVERLAYS: PRELOADER + INTERACTIVE PARDA CURTAIN PULL */}
+                {/* 0. STICKY OVERLAYS: PRELOADER + OPENING IMAGE (tap → hero film) */}
                 <div className={SP_CLASSES.overlays}>
                     <PreloaderOverlay
                         monogram={monogram}
                         WatchUrls={preloadUrls}
                         className={SP_CLASSES.preloader}
                     />
-                    <PardaOpening />
+                    <OpeningCover poster={OPENING_POSTER} onOpen={playHeroFilm} />
                 </div>
 
-                {/* 1. HERO SECTION (#cover) */}
+                {/* 1. HERO SECTION (#cover) — opening film */}
                 <section
                     ref={coverRef}
-                    className={SP_CLASSES.hero}
+                    className="mr-hero-film"
                     id="cover"
-                    style={{ position: 'relative', overflow: 'hidden' }}
+                    aria-label="Wedding invitation"
                 >
-                    <SectionDivider
-                        src={`${ART_BASE}/toran-swag.webp`}
-                        height="clamp(34px, 10cqw, 76px)"
-                        width="116%"
-                        className={SP_CLASSES.toran}
-                    />
-
-                    <CornerSprig
-                        src={`${ART_BASE}/corner-floral.webp`}
-                        corner="top-left"
-                        widthPct={32}
-                        zIndex={4}
-                        className={SP_CLASSES.cornerFloral}
-                    />
-                    <CornerSprig
-                        src={`${ART_BASE}/corner-floral.webp`}
-                        corner="top-right"
-                        widthPct={32}
-                        zIndex={4}
-                        className={SP_CLASSES.cornerFloral}
-                    />
-
-                    <AmbientPetalCanvas
-                        count={7}
-                        colors={['#F08C1A', '#F2B33D', '#D14D7E', '#F7CDD3']}
-                        speed={0.3}
-                        wind={0.14}
-                        sizeRange={[5, 11]}
-                        opacityRange={[0.35, 0.72]}
-                        zIndex={6}
-                        className={SP_CLASSES.petals}
-                    />
-
-                    <div className={SP_CLASSES.heroScene}>
-                        <img
-                            src={`${ART_BASE}/hero-scene.webp`}
-                            alt=""
-                            aria-hidden="true"
-                            className={SP_CLASSES.scene}
-                            decoding="async"
-                            fetchPriority="high"
-                        />
-
-                        <div
-                            ref={heroCopyRef}
-                            className={SP_CLASSES.heroCopy}
-                            data-fit={heroFit}
-                        >
-                            <div ref={heroStackRef} className={SP_CLASSES.heroStack}>
-                                <span className={SP_CLASSES.heroKicker}>An invitation</span>
-                                <h1 className={SP_CLASSES.names}>
-                                    <span className={SP_CLASSES.nameLine}>{partnerOne}</span>
-                                    <span className={SP_CLASSES.amp} aria-hidden="true">
-                                        &amp;
-                                    </span>
-                                    <span className={SP_CLASSES.nameLine}>{partnerTwo}</span>
-                                </h1>
-                                {locationTitle && (
-                                    <p className={SP_CLASSES.heroDate}>
-                                        <span className={SP_CLASSES.heroWhere}>{locationTitle}</span>
-                                    </p>
-                                )}
-                                {heroMessage && (
-                                    <p className={SP_CLASSES.heroTagline}>{heroMessage}</p>
-                                )}
-                            </div>
-                        </div>
+                    <video
+                        ref={heroFilmRef}
+                        className="mr-hero-film__video"
+                        poster={OPENING_POSTER}
+                        playsInline
+                        preload="auto"
+                        disablePictureInPicture
+                        onTimeUpdate={(e) => {
+                            if (e.currentTarget.currentTime >= NAMES_REVEAL_AT_SEC) setNamesShown(true);
+                        }}
+                        onEnded={startMusicAfterFilm}
+                        onError={startMusicAfterFilm}
+                        aria-hidden="true"
+                    >
+                        <source src={OPENING_FILM} type="video/mp4" />
+                    </video>
+                    <div className="mr-hero-film__names" data-shown={namesShown ? '' : undefined}>
+                        <h1 className="mr-hero-film__couple">
+                            <span className="mr-hero-film__name">{heroNameFirst}</span>
+                            <span className="mr-hero-film__amp" aria-hidden="true">
+                                &amp;
+                            </span>
+                            <span className="mr-hero-film__name">{heroNameSecond}</span>
+                        </h1>
+                        {formattedDateLong && (
+                            <p className="mr-hero-film__date">{formattedDateLong}</p>
+                        )}
                     </div>
-
-                    <span className={SP_CLASSES.scrollHint} aria-hidden="true">
+                    <span className="mr-hero-film__scroll" aria-hidden="true">
                         Scroll
                     </span>
                 </section>
@@ -2729,8 +1581,8 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                             )}
 
                             <OrnateFrame
-                                borderImage={`${ART_BASE}/frame-ornate.webp`}
-                                slice="84 86"
+                                borderImage={`${ART_BASE}/frame-mandap.webp`}
+                                slice="71"
                                 thickness="clamp(16px, 5.2cqw, 34px)"
                                 padding="clamp(18px, 5.5cqw, 34px) clamp(20px, 6cqw, 38px)"
                                 className={SP_CLASSES.plaquePanel}
@@ -2784,7 +1636,8 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                     </section>
                 )}
 
-                {/* 3. COUNTDOWN BAND ("Until the first phera") */}
+                {/* 3. COUNTDOWN BAND ("Until the first phera") — needs a wedding date */}
+                {countdownTarget && (
                 <section className={SP_CLASSES.countdownBand} aria-label="Countdown to the wedding">
                     <span className={SP_CLASSES.eyebrow}>Until the first phera</span>
                     <div
@@ -2803,9 +1656,10 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                             decoding="async"
                             className={SP_CLASSES.countdownRing}
                         />
-                        <CountdownTimer targetDate={weddingDateIso} className={SP_CLASSES.countdown} />
+                        <CountdownTimer targetDate={countdownTarget} className={SP_CLASSES.countdown} />
                     </div>
                 </section>
+                )}
 
                 {/* 4. THE INVITATION (#invite) */}
                 <section
@@ -2821,18 +1675,21 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                     />
                     <DecorEntrance from="left" distance={22} rotateFrom={-5}>
                         <CornerSprig
-                            src={`${ART_BASE}/corner-floral.webp`}
+                            src={`${ART_BASE}/drape-left.webp`}
                             corner="top-left"
-                            widthPct={24}
-                            className={SP_CLASSES.inviteFloral}
+                            widthPct={30}
+                            maxPx={260}
+                            className="mr-invite-drape"
                         />
                     </DecorEntrance>
                     <DecorEntrance from="right" distance={22} rotateFrom={5} delay={120}>
                         <CornerSprig
-                            src={`${ART_BASE}/corner-floral.webp`}
+                            src={`${ART_BASE}/drape-right.webp`}
                             corner="top-right"
-                            widthPct={24}
-                            className={SP_CLASSES.inviteFloral}
+                            widthPct={30}
+                            maxPx={260}
+                            mirror={false}
+                            className="mr-invite-drape"
                         />
                     </DecorEntrance>
 
@@ -2844,8 +1701,8 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                     </span>
 
                     <OrnateFrame
-                        borderImage={`${ART_BASE}/frame-ornate.webp`}
-                        slice="84 86"
+                        borderImage={`${ART_BASE}/frame-mandap.webp`}
+                        slice="71"
                         thickness="clamp(16px, 5.2cqw, 34px)"
                         padding="clamp(22px, 6.5cqw, 44px) clamp(18px, 5.5cqw, 38px)"
                         className={SP_CLASSES.panel}
@@ -2862,7 +1719,8 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                     </OrnateFrame>
                 </section>
 
-                {/* 5. WITH THE BLESSINGS OF OUR FAMILIES (#families) */}
+                {/* 5. WITH THE BLESSINGS OF OUR FAMILIES (#families) — only parents that were entered */}
+                {parentCards.length > 0 && (
                 <section
                     className={SP_CLASSES.families}
                     id="families"
@@ -2881,23 +1739,27 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                     <span className={SP_CLASSES.eyebrow}>With the blessings of our families</span>
 
                     <div className={SP_CLASSES.familyGrid}>
-                        <div className={SP_CLASSES.familyCard}>
-                            <span className={SP_CLASSES.familyRole}>Daughter of</span>
-                            <p className={SP_CLASSES.familyName}>{partnerOneParents}</p>
-                        </div>
-                        <span className={SP_CLASSES.familyKnot} aria-hidden="true">
-                            &amp;
-                        </span>
-                        <div className={SP_CLASSES.familyCard}>
-                            <span className={SP_CLASSES.familyRole}>Son of</span>
-                            <p className={SP_CLASSES.familyName}>{partnerTwoParents}</p>
-                        </div>
+                        {parentCards.map((card, idx) => (
+                            <React.Fragment key={card.role}>
+                                {idx > 0 && (
+                                    <span className={SP_CLASSES.familyKnot} aria-hidden="true">
+                                        &amp;
+                                    </span>
+                                )}
+                                <div className={SP_CLASSES.familyCard}>
+                                    <span className={SP_CLASSES.familyRole}>{card.role}</span>
+                                    <p className={SP_CLASSES.familyName}>{card.parents}</p>
+                                </div>
+                            </React.Fragment>
+                        ))}
                     </div>
 
                     <p className={SP_CLASSES.blessing}>{familyBlessing}</p>
                 </section>
+                )}
 
                 {/* 6. EVERY CELEBRATION — OUR EVENTS (#events) */}
+                {eventsList.length > 0 && (
                 <section
                     className={SP_CLASSES.events}
                     id="events"
@@ -2909,101 +1771,47 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                         opacity={0.45}
                         blend="multiply"
                     />
-                    <SectionDivider
-                        src={`${ART_BASE}/toran-swag.webp`}
-                        height="clamp(28px, 8cqw, 56px)"
-                        width="110%"
-                        className={SP_CLASSES.eventsToran}
-                    />
 
                     <span className={SP_CLASSES.eyebrow}>Every celebration</span>
                     <h2 className={SP_CLASSES.heading}>Our Events</h2>
 
                     <div className={SP_CLASSES.eventList}>
                         {eventsList.map((ev, idx) => {
-                            const formattedWhen = [formatLongDate(ev.date), formatTime12h(ev.time)]
+                            const timeLabel = ev.time ? formatDisplayTime(ev.time) : '';
+                            const formattedWhen = [ev.formattedDate, timeLabel ? `${timeLabel} onwards` : '']
                                 .filter(Boolean)
                                 .join(' · ');
+                            const eventStart = siteOptions.eventAddToCalendar
+                                ? parseWeddingDate(ev.date, ev.time)
+                                : null;
                             const calArgs = {
-                                title: `${partnerOne} & ${partnerTwo} — ${ev.name}`,
-                                date: ev.date || weddingDateIso,
+                                title: `${ev.displayTitle} — ${coupleNames}`,
+                                date: eventStart ? toIsoDate(eventStart) : '',
                                 time: ev.time,
-                                location: ev.venue || fullVenueLine,
-                                description: ev.desc,
+                                location: ev.hasVenueLocation ? ev.venueText : '',
+                                description: ev.description,
                             };
-                            const isFirst = idx === 0;
-                            const isLast = idx === eventsList.length - 1 && eventsList.length > 1;
-                            const swatches = (ev.dressCodeColors || []).map(getSwatchLabel);
+                            const mapHref = ev.hasVenueLocation ? buildEventMapHref(ev.mapLink, ev.venueText) : '';
 
                             return (
                                 <article
-                                    key={`${ev.name}-${idx}`}
-                                    className={SP_CLASSES.eventCard}
-                                    style={{ position: 'relative', overflow: 'hidden' }}
+                                    key={ev.id || `${ev.displayTitle}-${idx}`}
+                                    className={`${SP_CLASSES.eventCard} mr-event-card`}
+                                    style={{ '--mr-event-frame': `url(${ART_BASE}/event-frame.webp)` } as React.CSSProperties}
                                 >
-                                    {(isFirst || isLast) && (
-                                        <DecorEntrance
-                                            from={isFirst ? 'left' : 'right'}
-                                            distance={18}
-                                            rotateFrom={isFirst ? -4 : 4}
-                                        >
-                                            <CornerSprig
-                                                src={`${ART_BASE}/corner-floral.webp`}
-                                                corner={isFirst ? 'top-left' : 'bottom-right'}
-                                                widthPct={26}
-                                                className={SP_CLASSES.eventSprig}
-                                            />
-                                        </DecorEntrance>
-                                    )}
-
-                                    <OrnateFrame
-                                        borderImage={`${ART_BASE}/frame-ornate.webp`}
-                                        slice="84 86"
-                                        thickness="clamp(14px, 4.4cqw, 28px)"
-                                        padding="clamp(18px, 5cqw, 30px) clamp(16px, 4.6cqw, 28px)"
-                                        className={SP_CLASSES.eventFrame}
-                                    >
-                                        <img
-                                            src={resolveCeremonyMotif(ev.name)}
-                                            alt=""
-                                            aria-hidden="true"
-                                            loading="lazy"
-                                            decoding="async"
-                                            className={SP_CLASSES.eventMotif}
-                                        />
-                                        <h3 className={SP_CLASSES.eventName}>{ev.name}</h3>
+                                    <div className="mr-event-card__body">
+                                        <h3 className={SP_CLASSES.eventName}>{ev.displayTitle}</h3>
                                         {formattedWhen && (
                                             <p className={SP_CLASSES.eventWhen}>{formattedWhen}</p>
                                         )}
-                                        {ev.venue && (
-                                            <p className={SP_CLASSES.eventVenue}>{ev.venue}</p>
-                                        )}
-                                        {ev.desc && (
-                                            <p className={SP_CLASSES.eventDesc}>{ev.desc}</p>
+                                        <p className={SP_CLASSES.eventVenue}>{ev.venueText}</p>
+                                        {ev.description && (
+                                            <p className={SP_CLASSES.eventDesc}>{ev.description}</p>
                                         )}
 
-                                        {swatches.length > 0 && (
-                                            <div className={SP_CLASSES.dress} aria-label="Suggested colours">
-                                                <span className={SP_CLASSES.dressLabel}>Wear</span>
-                                                <ul className={SP_CLASSES.dressList}>
-                                                    {swatches.map((sw, sIdx) => (
-                                                        <li
-                                                            key={`${sw.color}-${sIdx}`}
-                                                            className={SP_CLASSES.dressChip}
-                                                        >
-                                                            <span
-                                                                className={SP_CLASSES.dressDot}
-                                                                style={{ background: sw.color }}
-                                                                aria-hidden="true"
-                                                            />
-                                                            <span>{sw.label}</span>
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                        )}
-
+                                        {(eventStart || mapHref) && (
                                         <div className={SP_CLASSES.eventActions}>
+                                            {eventStart && (
                                             <a
                                                 href={buildGoogleCalendarHref(calArgs)}
                                                 target="_blank"
@@ -3029,9 +1837,10 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                                                 </svg>
                                                 Add to calendar
                                             </a>
-                                            {ev.venue && (
+                                            )}
+                                            {mapHref && (
                                                 <a
-                                                    href={buildGoogleMapsHref(ev.venue)}
+                                                    href={mapHref}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                 >
@@ -3043,70 +1852,21 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                                                             strokeWidth="1.3"
                                                         />
                                                     </svg>
-                                                    Map
+                                                    {siteOptions.eventGetDirections ? 'Get Directions' : 'View Location on Maps'}
                                                 </a>
                                             )}
                                         </div>
-                                    </OrnateFrame>
+                                        )}
+                                    </div>
                                 </article>
                             );
                         })}
                     </div>
                 </section>
-
-                {/* 7. OUR STORY (#story) */}
-                <section
-                    className={SP_CLASSES.story}
-                    id="story"
-                    style={{ position: 'relative', overflow: 'hidden' }}
-                >
-                    <DecorEntrance from="bottom" distance={22} scaleFrom={0.9}>
-                        <CornerSprig
-                            src={`${ART_BASE}/couple-cutout.webp`}
-                            corner="bottom-left"
-                            widthPct={32}
-                            offsetPx={4}
-                            className={SP_CLASSES.storyCouple}
-                        />
-                    </DecorEntrance>
-
-                    <span className={SP_CLASSES.eyebrow}>Our Story</span>
-
-                    <OrnateFrame
-                        borderImage={`${ART_BASE}/frame-ornate.webp`}
-                        slice="84 86"
-                        thickness="clamp(16px, 5.2cqw, 34px)"
-                        padding="clamp(22px, 6.5cqw, 44px) clamp(18px, 5.5cqw, 38px)"
-                        className={SP_CLASSES.panel}
-                    >
-                        <p className={SP_CLASSES.storyText}>{storyText}</p>
-                        <p className={SP_CLASSES.storyHashtag}>{hashtag}</p>
-                    </OrnateFrame>
-                </section>
-
-                {/* 8. KITNA JAANTE HO? — TRIVIA QUIZ (#trivia) */}
-                <section
-                    className={SP_CLASSES.band}
-                    id="trivia"
-                    style={{ position: 'relative', overflow: 'hidden' }}
-                >
-                    <OrnateFrame
-                        borderImage={`${ART_BASE}/frame-ornate.webp`}
-                        slice="84 86"
-                        thickness="clamp(16px, 5.2cqw, 34px)"
-                        padding="clamp(22px, 6.5cqw, 44px) clamp(18px, 5.5cqw, 38px)"
-                        className={SP_CLASSES.panel}
-                    >
-                        <TriviaSection
-                            partnerOne={partnerOne}
-                            partnerTwo={partnerTwo}
-                            chrome="none"
-                            eyebrow="Kitna Jaante Ho?"
-                        />
-                    </OrnateFrame>
-                </section>
+                )}
 
                 {/* 9. A FEW FAVOURITES — OUR GALLERY (#gallery) */}
+                {galleryPhotos.length > 0 && (
                 <section className={SP_CLASSES.gallery} id="gallery">
                     <span className={SP_CLASSES.eyebrow}>A few favourites</span>
                     <h2 className={SP_CLASSES.heading}>Our Gallery</h2>
@@ -3145,7 +1905,7 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                                 >
                                     <img
                                         src={src}
-                                        alt={`${partnerOne} & ${partnerTwo}`}
+                                        alt={coupleNames ? `${coupleNames}` : "Couple photo"}
                                         loading="lazy"
                                     />
                                 </figure>
@@ -3153,291 +1913,249 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
                         })}
                     </div>
                 </section>
+                )}
 
-                {/* 10. BEFORE YOU SET OUT — THINGS TO KNOW (#travel) */}
-                <section className={SP_CLASSES.travel} id="travel">
-                    <span className={SP_CLASSES.eyebrow}>Before you set out</span>
-                    <h2 className={SP_CLASSES.heading}>Things to Know</h2>
+                {/* 11. RSVP — same design & behaviour as Royal Sanctuary ("Confirm Your Presence") */}
+                <section ref={rsvpSectionRef} className="mr-rsvp-band" id="rsvp">
+                    <div className="mr-rsvp-inner">
+                        <section id="rsvp-section" className={rs.rsvpSection}>
+                            {data.step === 'INVITE' ? (
+                                <>
+                                    <div className={rs.sectionHeaderWrap}>
+                                        <span className={rs.sectionSubHead}>JOIN THE CELEBRATION</span>
+                                        <h2 className={rs.sectionTitle}>Confirm Your Presence</h2>
+                                        <p className={rs.sectionSubtitle}>
+                                            Please let us know if you can join our celebration
+                                        </p>
+                                    </div>
 
-                    <div className={SP_CLASSES.infoGrid}>
-                        <div className={SP_CLASSES.infoCard}>
-                            <div className={SP_CLASSES.infoHead}>
-                                <svg viewBox="0 0 20 20" aria-hidden="true">
-                                    <path
-                                        d="M2.5 11.5 17 4l-4.5 13-2.6-5.1L2.5 11.5Z"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.4"
-                                        strokeLinejoin="round"
-                                    />
-                                </svg>
-                                <h3>Travel</h3>
-                            </div>
-                            <p>
-                                The venue is an easy drive from the main road, and cabs are simple to
-                                find. Tell us if you need help planning your journey.
-                            </p>
-                        </div>
-
-                        <div className={SP_CLASSES.infoCard}>
-                            <div className={SP_CLASSES.infoHead}>
-                                <svg viewBox="0 0 20 20" aria-hidden="true">
-                                    <path
-                                        d="M2.5 15.5v-8M17.5 15.5v-5.5a2 2 0 0 0-2-2H9v5M2.5 13h15M5.8 9.2a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.4"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                </svg>
-                                <h3>Where to stay</h3>
-                            </div>
-                            <p>
-                                We have held a block of rooms at a hotel close by — mention our names
-                                when you book for the group rate.
-                            </p>
-                        </div>
-
-                        <div className={SP_CLASSES.infoCard}>
-                            <div className={SP_CLASSES.infoHead}>
-                                <svg viewBox="0 0 20 20" aria-hidden="true">
-                                    <circle
-                                        cx="10"
-                                        cy="10"
-                                        r="7.4"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.4"
-                                    />
-                                    <path
-                                        d="M8.2 13.5v-7h2.6a2.1 2.1 0 0 1 0 4.2H8.2"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.4"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                </svg>
-                                <h3>Parking</h3>
-                            </div>
-                            <p>
-                                Parking is available at the gate and our team will guide you in when you
-                                arrive.
-                            </p>
-                        </div>
-                    </div>
-
-                    {fullVenueLine && (
-                        <div className={SP_CLASSES.venueRow}>
-                            <p className={SP_CLASSES.venueAddr}>{fullVenueLine}</p>
-                            <div className={SP_CLASSES.venueActions}>
-                                <button
-                                    type="button"
-                                    onClick={handleCopyAddress}
-                                    className={SP_CLASSES.ghostBtn}
-                                >
-                                    {copiedAddr ? 'Copied' : 'Copy address'}
-                                </button>
-                                <a
-                                    href={buildGoogleMapsHref(fullVenueLine)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className={SP_CLASSES.ghostBtn}
-                                >
-                                    Open map
-                                </a>
-                            </div>
-                        </div>
-                    )}
-                </section>
-
-                {/* 11. JOIN THE CELEBRATION — WILL YOU JOIN US? (#rsvp) */}
-                <section
-                    ref={rsvpSectionRef}
-                    className={SP_CLASSES.rsvp}
-                    id="rsvp"
-                    style={{ position: 'relative', overflow: 'hidden' }}
-                >
-                    <DecorEntrance from="bottom" distance={20} rotateFrom={-4}>
-                        <CornerSprig
-                            src={`${ART_BASE}/corner-floral.webp`}
-                            corner="bottom-left"
-                            widthPct={26}
-                            className={SP_CLASSES.rsvpFloral}
-                        />
-                    </DecorEntrance>
-
-                    <span className={SP_CLASSES.eyebrow}>Join the celebration</span>
-                    <h2 className={SP_CLASSES.heading}>Will you join us?</h2>
-
-                    <div className={SP_CLASSES.rsvpCard}>
-                        <p className={SP_CLASSES.rsvpIntro}>
-                            Nothing would fill this courtyard more completely than having you in it.
-                        </p>
-
-                        {data.step === 'SUCCESS' ? (
-                            <p className="rsvp-thanks" role="status">
-                                धन्यवाद! We can&apos;t wait to celebrate with you.
-                            </p>
-                        ) : (
-                            <form className="rsvp-form" onSubmit={data.handleSubmit}>
-                                <div className="rsvp-toggle" role="radiogroup" aria-label="Will you attend?">
-                                    <button
-                                        type="button"
-                                        className={data.status === 'attending' ? 'is-active' : ''}
-                                        onClick={() => data.setStatus('attending')}
-                                        aria-pressed={data.status === 'attending'}
-                                    >
-                                        Joyfully attending
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className={data.status === 'declined' ? 'is-active' : ''}
-                                        onClick={() => data.setStatus('declined')}
-                                        aria-pressed={data.status === 'declined'}
-                                    >
-                                        Sadly, can&apos;t make it
-                                    </button>
-                                </div>
-
-                                <label>
-                                    <span>Your name *</span>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={data.guestName}
-                                        onChange={(e) => data.setGuestName(e.target.value)}
-                                        placeholder="Full name"
-                                    />
-                                </label>
-
-                                <div className="rsvp-row">
-                                    <label>
-                                        <span>Phone</span>
-                                        <input
-                                            type="tel"
-                                            value={data.phone}
-                                            onChange={(e) => data.setPhone(e.target.value)}
-                                            placeholder="10-digit mobile"
-                                        />
-                                    </label>
-                                    {data.status === 'attending' && (
-                                        <label>
-                                            <span>Guests</span>
-                                            <select
-                                                value={data.adultCount}
-                                                onChange={(e) => {
-                                                    const next = Number(e.target.value);
-                                                    const diff = next - data.adultCount;
-                                                    if (diff > 0) {
-                                                        for (let i = 0; i < diff; i++) data.incrementGuests();
-                                                    } else if (diff < 0) {
-                                                        for (let i = 0; i < Math.abs(diff); i++) data.decrementGuests();
-                                                    }
-                                                }}
-                                            >
-                                                {[1, 2, 3, 4, 5, 6].map((n) => (
-                                                    <option key={n} value={n}>
-                                                        {n} {n === 1 ? 'guest' : 'guests'}
-                                                    </option>
+                                    <form id="rsvp-form" className={rs.form} onSubmit={handleRsvpSubmit} noValidate>
+                                        <div className={rs.field}>
+                                            <label className={rs.fieldLabel}>
+                                                <span>Will you be attending?</span>
+                                            </label>
+                                            <div className={rs.segmentedControl}>
+                                                {(
+                                                    [
+                                                        { id: 'attending', label: "I'll be there 🎉" },
+                                                        { id: 'maybe', label: 'Will try 🤞' },
+                                                        { id: 'declined', label: 'Sending wishes 💛' },
+                                                    ] as const
+                                                ).map((opt) => (
+                                                    <motion.button
+                                                        key={opt.id}
+                                                        type="button"
+                                                        className={rs.segmentedTab}
+                                                        data-active={data.status === opt.id}
+                                                        aria-pressed={data.status === opt.id}
+                                                        onClick={() => data.setStatus(opt.id)}
+                                                        whileTap={{ scale: 0.96 }}
+                                                    >
+                                                        {data.status === opt.id && (
+                                                            <motion.div
+                                                                layoutId="mr-active-pill"
+                                                                className={rs.segmentedPill}
+                                                                transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }}
+                                                            />
+                                                        )}
+                                                        <span className={rs.segmentedLabel}>{opt.label}</span>
+                                                    </motion.button>
                                                 ))}
-                                            </select>
-                                        </label>
+                                            </div>
+                                            <div className={rs.feedbackMessage}>
+                                                {data.status === 'attending' && "Can't wait to celebrate with you 🎉"}
+                                                {data.status === 'maybe' && 'Hope you can make it 🤍'}
+                                                {data.status === 'declined' && 'Your warm wishes mean so much 💛'}
+                                            </div>
+                                        </div>
+
+                                        <div className={rs.field}>
+                                            <label htmlFor="rsvp-guest-name" className={rs.fieldLabel}>
+                                                <span>Your Full Name</span>
+                                                {data.nameError && (
+                                                    <span className={rs.fieldErrorText}>Name is required</span>
+                                                )}
+                                            </label>
+                                            <input
+                                                id="rsvp-guest-name"
+                                                type="text"
+                                                autoComplete="name"
+                                                placeholder="e.g. Rahul Patil / The Sharma Family"
+                                                className={`${rs.input} ${data.nameError ? rs.inputError : ''}`}
+                                                value={data.guestName}
+                                                onChange={(e) => {
+                                                    data.setGuestName(e.target.value);
+                                                    if (e.target.value.trim()) data.setNameError(false);
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div className={rs.row}>
+                                            <div className={rs.field}>
+                                                <label className={rs.fieldLabel}>
+                                                    <span>Total Guests</span>
+                                                </label>
+                                                <div className={rs.stepperWrap}>
+                                                    <motion.button
+                                                        type="button"
+                                                        className={rs.stepperBtn}
+                                                        onClick={data.decrementGuests}
+                                                        disabled={data.adultCount <= 1}
+                                                        aria-label="Fewer guests"
+                                                        whileTap={{ scale: 0.92 }}
+                                                    >
+                                                        -
+                                                    </motion.button>
+                                                    <div className={rs.stepperValueBox}>
+                                                        <AnimatePresence mode="popLayout" initial={false}>
+                                                            <motion.span
+                                                                key={data.adultCount}
+                                                                className={rs.stepperValue}
+                                                                initial={{ y: data.stepperDir === 'up' ? 12 : -12, opacity: 0 }}
+                                                                animate={{ y: 0, opacity: 1 }}
+                                                                exit={{ y: data.stepperDir === 'up' ? -12 : 12, opacity: 0 }}
+                                                                transition={{ type: 'spring', bounce: 0, duration: 0.22 }}
+                                                            >
+                                                                {data.adultCount}
+                                                            </motion.span>
+                                                        </AnimatePresence>
+                                                    </div>
+                                                    <motion.button
+                                                        type="button"
+                                                        className={rs.stepperBtn}
+                                                        onClick={data.incrementGuests}
+                                                        aria-label="More guests"
+                                                        whileTap={{ scale: 0.92 }}
+                                                    >
+                                                        +
+                                                    </motion.button>
+                                                </div>
+                                            </div>
+
+                                            <div className={rs.field}>
+                                                <label htmlFor="rsvp-guest-phone" className={rs.fieldLabel}>
+                                                    <span>Phone Number</span>
+                                                </label>
+                                                <input
+                                                    id="rsvp-guest-phone"
+                                                    type="tel"
+                                                    autoComplete="tel"
+                                                    placeholder="e.g. 9876543210"
+                                                    className={rs.input}
+                                                    value={data.phone}
+                                                    onChange={(e) => data.setPhone(e.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {data.formattedRsvpDeadline && (
+                                            <p className={rs.deadlineNotice}>
+                                                Kindly confirm your attendance by{' '}
+                                                <strong>{data.formattedRsvpDeadline}</strong>
+                                            </p>
+                                        )}
+
+                                        {data.submitError && (
+                                            <div className={rs.errorMessage} role="alert">
+                                                {data.submitError}
+                                            </div>
+                                        )}
+
+                                        <motion.button
+                                            type="submit"
+                                            className={rs.submitButton}
+                                            disabled={data.isSubmitting}
+                                            whileTap={{ scale: 0.97 }}
+                                        >
+                                            {data.isSubmitting ? (
+                                                <span className={rs.submittingWrap}>
+                                                    <span className={rs.spinner} /> Sending Response…
+                                                </span>
+                                            ) : (
+                                                <>
+                                                    <Send size={18} /> Confirm My Presence
+                                                </>
+                                            )}
+                                        </motion.button>
+                                    </form>
+                                </>
+                            ) : (
+                                <div className={rs.successContent} role="status">
+                                    <div className={rs.successIcon}>
+                                        <Check size={42} strokeWidth={3} />
+                                    </div>
+                                    <h2 className={rs.successTitle}>
+                                        {data.step === 'ALREADY_REGISTERED'
+                                            ? 'You have already responded'
+                                            : `Thank You${data.guestName.trim() ? `, ${data.guestName.trim()}` : ''}!`}
+                                    </h2>
+                                    <p className={rs.successText}>
+                                        {data.step === 'ALREADY_REGISTERED'
+                                            ? 'We have your RSVP. Thank you for letting us know!'
+                                            : data.status === 'declined'
+                                              ? 'Thank you for your warm wishes. You will be missed, but your blessings mean the world to us.'
+                                              : data.status === 'maybe'
+                                                ? 'We hope you can make it — crossing our fingers to see you there!'
+                                                : 'Your presence has been confirmed. We cannot wait to celebrate these joyous moments with you!'}
+                                    </p>
+                                    {data.status !== 'declined' && data.formattedPrimaryDate && (
+                                        <div className={rs.seeYouBadge}>
+                                            <span>See you on {data.formattedPrimaryDate}!</span>
+                                        </div>
+                                    )}
+                                    {data.step === 'ALREADY_REGISTERED' && (
+                                        <button
+                                            type="button"
+                                            className={rs.actionBtn}
+                                            onClick={data.handleResetAndInvite}
+                                        >
+                                            Update my response
+                                        </button>
+                                    )}
+                                    {data.step === 'SUCCESS' && rsvpIsPreview && (
+                                        <p className="mr-rsvp-preview-note">
+                                            (Preview — responses are recorded once the site is live.)
+                                        </p>
                                     )}
                                 </div>
+                            )}
+                        </section>
 
-                                <label>
-                                    <span>A note or blessing</span>
-                                    <textarea
-                                        rows={2}
-                                        value={data.message}
-                                        onChange={(e) => data.setMessage(e.target.value)}
-                                        placeholder="Send your wishes to the couple"
-                                    />
-                                </label>
+                        <div className={rs.ornamentDivider} aria-hidden="true">
+                            <div className={rs.ornamentLine} />
+                            <span>✦ ❦ ✦</span>
+                            <div className={rs.ornamentLine} />
+                        </div>
 
-                                {data.submitError && (
-                                    <p className="rsvp-error" role="alert">
-                                        {data.submitError}
-                                    </p>
-                                )}
-
-                                <button
-                                    type="submit"
-                                    className="rsvp-submit"
-                                    disabled={data.isSubmitting}
-                                >
-                                    {data.isSubmitting ? 'Sending…' : 'Send RSVP'}
-                                </button>
-                            </form>
-                        )}
+                        {/* 12. THANK YOU FOOTER — same as Royal Sanctuary */}
+                        <footer className={rs.websiteFooter}>
+                            <div className={rs.thankYouSection}>
+                                <div className={rs.thankYouHeart}>
+                                    <Heart size={22} fill="#C5A059" color="#C5A059" />
+                                </div>
+                                <span className={rs.thankYouEyebrow}>WITH GRATEFUL HEARTS</span>
+                                <h2 className={rs.thankYouTitle}>Thank You</h2>
+                                <div className={rs.thankYouDivider} aria-hidden="true">
+                                    <div className={rs.thankYouDividerLine} />
+                                    <span>✦</span>
+                                    <div className={rs.thankYouDividerLine} />
+                                </div>
+                                <p className={rs.thankYouMessage}>
+                                    Your presence and blessings will make our celebration complete. We would be
+                                    honoured to share this beautiful beginning with you.
+                                </p>
+                                <p className={rs.thankYouSignoff}>
+                                    With love, {heroNameFirst} &amp; {heroNameSecond}
+                                </p>
+                                <p className={rs.welcomingText}>Our families look forward to welcoming you</p>
+                            </div>
+                            <a href="/" className={rs.poweredByCard}>
+                                crafted with love on
+                                <img src="/logo.png" alt="Nimantran Studio" className={rs.brandLogo} />
+                            </a>
+                        </footer>
                     </div>
                 </section>
-
-                {/* 12. WITH WARM REGARDS (#regards) */}
-                <section className={SP_CLASSES.band} id="regards">
-                    <RegardsSection
-                        note="Awaiting your gracious presence — the Sharma & Verma families"
-                        people={[
-                            { name: 'Mr. Rajesh Sharma', phone: '98100 00000' },
-                            { name: 'Mrs. Sunita Sharma', phone: '98200 00000' },
-                            { name: 'Mr. Anil Verma' },
-                        ]}
-                    />
-                </section>
-
-                {/* 13. FINALE FOOTER (footer.finale) */}
-                <footer
-                    className={SP_CLASSES.finale}
-                    style={{ position: 'relative', overflow: 'hidden' }}
-                >
-                    <SectionDivider
-                        src={`${ART_BASE}/toran-swag.webp`}
-                        height="clamp(26px, 7.5cqw, 52px)"
-                        width="110%"
-                        className={SP_CLASSES.finaleToran}
-                    />
-
-                    <div className={SP_CLASSES.diyaLamp} aria-hidden="true">
-                        <img
-                            src={`${ART_BASE}/motif-diya.webp`}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                        />
-                    </div>
-
-                    <p className={SP_CLASSES.hashtag}>{hashtag}</p>
-                    <p className={SP_CLASSES.finaleNames}>
-                        {partnerOne} &amp; {partnerTwo}
-                    </p>
-                    {formattedDateShort && (
-                        <p className={SP_CLASSES.finaleStamp}>{formattedDateShort}</p>
-                    )}
-
-                    <div className={SP_CLASSES.calRow}>
-                        <a
-                            href={buildGoogleCalendarHref(mainCalendarArgs)}
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            Google Calendar
-                        </a>
-                        <span aria-hidden="true">·</span>
-                        <a
-                            href={buildIcsHref(mainCalendarArgs)}
-                            download={`${partnerOne}-${partnerTwo}-wedding.ics`}
-                        >
-                            Apple / iCal
-                        </a>
-                    </div>
-
-                    <a href="/" className={SP_CLASSES.credit}>
-                        <span>Crafted with</span>
-                        <span className={SP_CLASSES.creditBrand}>Nimantran Studio</span>
-                    </a>
-                </footer>
 
                 {/* 14. FLOATING RSVP PILL BUTTON */}
                 <button

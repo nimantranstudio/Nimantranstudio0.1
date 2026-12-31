@@ -1,115 +1,224 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, Heart, MapPin, Send } from 'lucide-react';
+import rs from '@/app/rsvp/[id]/rsvp.module.css';
+import { sortEventsByDate } from '@/app/rsvp/[id]/components/EventCard';
 import type { WebsiteTemplateProps } from '../types';
-import { useWeddingTemplateData } from '../shared/useWeddingTemplateData';
+import { openMapsForVenue, useWeddingTemplateData } from '../shared/useWeddingTemplateData';
+import { parseWeddingDate } from '@/lib/format-date';
 import './blossom-oud.css';
 
 const ASSET_BASE = '/website-templates/blossom-oud/assets';
+/** How long the pearl overlay takes to fade into the invite. */
+const PEARL_FADE_MS = 800;
+/** Longest we wait for the opening film before showing the invite anyway. */
+const PEARL_MAX_MS = 7000;
 
-interface TimelineItem {
-  time: string;
-  title: string;
+/** Card / timeline title: just the event's own name ("Haldi Ceremony" -> "Haldi"). */
+function shortEventName(title: string, eventType?: string): string {
+  const filler = /\b(ceremony|ceremonies|night|function|celebrations?|party|grand|the)\b/gi;
+  const cleaned = (title || '').replace(filler, ' ').replace(/\s+/g, ' ').trim();
+  const name = cleaned || (eventType || '').replace(filler, ' ').trim() || 'Wedding';
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-const DEFAULT_TIMELINE: TimelineItem[] = [
-  { time: '16:00', title: 'Welcome Reception' },
-  { time: '17:00', title: 'Nikah Ceremony' },
-  { time: '19:00', title: 'Dinner' },
-  { time: '20:00', title: 'Party' },
+// Extra loose pearls scattered over the silk page background: [left %, top %, size px].
+const BG_PEARLS: Array<[number, number, number]> = [
+  [4, 6, 30],
+  [7, 9, 17],
+  [12, 4, 21],
+  [18, 14, 42],
+  [23, 10, 15],
+  [9, 22, 23],
+  [3, 33, 38],
+  [14, 30, 17],
+  [21, 38, 27],
+  [6, 47, 19],
+  [11, 55, 46],
+  [17, 52, 17],
+  [4, 63, 25],
+  [20, 66, 34],
+  [9, 74, 17],
+  [14, 82, 40],
+  [5, 90, 23],
+  [22, 88, 19],
+  [27, 95, 27],
+  [33, 3, 19],
+  [40, 8, 29],
+  [46, 2, 17],
+  [57, 6, 23],
+  [63, 3, 38],
+  [70, 9, 17],
+  [78, 4, 25],
+  [85, 8, 46],
+  [93, 5, 21],
+  [96, 14, 32],
+  [89, 18, 17],
+  [81, 22, 29],
+  [94, 28, 19],
+  [86, 35, 40],
+  [78, 42, 17],
+  [97, 45, 27],
+  [90, 52, 19],
+  [82, 58, 36],
+  [95, 62, 17],
+  [87, 70, 25],
+  [79, 76, 42],
+  [93, 80, 21],
+  [85, 88, 30],
+  [96, 94, 17],
+  [74, 93, 23],
+  [36, 92, 34],
+  [44, 97, 19],
+  [52, 93, 25],
+  [60, 98, 17],
+  [66, 91, 38],
+  [30, 24, 21],
+  [69, 27, 23],
+  [28, 60, 19],
+  [72, 64, 21],
 ];
 
 export default function BlossomOudTemplate({
   wedding,
   isPreview = false,
 }: WebsiteTemplateProps) {
+  const data = useWeddingTemplateData(wedding, isPreview);
   const {
     brideName,
     groomName,
     primaryDateStr,
-    venueLocation,
-    venueCity,
     events,
-    step,
-    status,
-    setStatus,
-    guestName,
-    setGuestName,
-    handleSubmit,
-  } = useWeddingTemplateData(wedding, isPreview);
+    brideFirst,
+    rawBrideParents,
+    rawGroomParents,
+    brideParentsFormatted,
+    groomParentsFormatted,
+  } = data;
 
-  // Determine whether we are showing sample/default preview data
-  const isDefaultSample = useMemo(() => {
-    const pair = `${brideName} ${groomName}`.toLowerCase();
-    return (
-      !wedding ||
-      pair.includes('anjali') ||
-      pair.includes('rahul') ||
-      pair.includes('aarav') ||
-      pair.includes('meera') ||
-      pair.includes('priya')
-    );
-  }, [wedding, brideName, groomName]);
+  // ─── Field mapping: same sources & fallbacks as Royal Sanctuary / Modern Romance ───
+  // Names come from the details form (the sample site uses the shared sample couple).
+  // First names on the stage, full names on the families card, both in
+  // "Creating Invite For" order (Wedding.brideFirst).
+  const displayBride = brideName.split(' ')[0] || brideName;
+  const displayGroom = groomName.split(' ')[0] || groomName;
+  const heroFirst = brideFirst ? displayBride : displayGroom;
+  const heroSecond = brideFirst ? displayGroom : displayBride;
 
-  const displayBride = isDefaultSample
-    ? 'Amira'
-    : brideName.split(' ')[0] || 'Amira';
-  const displayGroom = isDefaultSample
-    ? 'Yusuf'
-    : groomName.split(' ')[0] || 'Yusuf';
+  // Personal invitation message, shown as entered (hidden when none is set).
+  const invitationMessage = data.invitationMessage;
 
+  // Music: the couple's own track when they picked one, otherwise this template's.
+  const audioSrc =
+    data.audioUrl && data.audioUrl !== '/music/shubha-aagaman.m4a'
+      ? data.audioUrl
+      : `${ASSET_BASE}/moghram-audio.mp3`;
+
+  // First-screen date and time, in English, from the wedding itself.
   const displayDateLabel = useMemo(() => {
-    if (isDefaultSample || !primaryDateStr) return '20 Mai 2027';
-    try {
-      const d = new Date(primaryDateStr);
-      if (Number.isNaN(d.getTime())) return '20 Mai 2027';
-      return d.toLocaleDateString('fr-FR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      });
-    } catch {
-      return '20 Mai 2027';
-    }
-  }, [isDefaultSample, primaryDateStr]);
+    const d = parseWeddingDate(primaryDateStr);
+    return d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  }, [primaryDateStr]);
 
-  const displayTimeLabel = 'à partir de 16h';
-  const displayVenueName = isDefaultSample
-    ? 'Beldi Country Club'
-    : venueLocation || 'Beldi Country Club';
-  const displayVenueCity = isDefaultSample
-    ? 'Marrakech, Morocco'
-    : venueCity || 'Marrakech, Morocco';
+  const displayTimeLabel = data.formattedPrimaryTime ? `from ${data.formattedPrimaryTime}` : '';
 
-  const timelineItems: TimelineItem[] = useMemo(() => {
-    if (isDefaultSample || !events || events.length === 0) {
-      return DEFAULT_TIMELINE;
+  // Ceremonies, always in date order (Haldi, Mehendi, Sangeet, Wedding, Reception…)
+  const ceremonies = useMemo(
+    () =>
+      sortEventsByDate(events).map((ev) => ({
+        ...ev,
+        shortName: shortEventName(ev.displayTitle, ev.eventType),
+        timeLabel: ev.formattedTime.replace(/\s*onwards$/i, ''),
+        dateLabel: [ev.dayNumber, ev.monthShort].filter(Boolean).join(' '),
+      })),
+    [events]
+  );
+
+  // RSVP + thank-you (same as Royal Sanctuary); names follow "Creating Invite For".
+  const coupleFirst = brideFirst ? displayBride : displayGroom;
+  const coupleSecond = brideFirst ? displayGroom : displayBride;
+  const rsvpIsPreview =
+    isPreview || !wedding?.id || wedding.id === 'sample' || wedding.id === 'preview';
+  const handleRsvpSubmit = (e: React.FormEvent) => {
+    if (!rsvpIsPreview) {
+      void data.handleSubmit(e);
+      return;
     }
-    const mapped = events.slice(0, 4).map((ev, idx) => ({
-      time: ev.formattedTime || ev.time || DEFAULT_TIMELINE[idx]?.time || '16:00',
-      title: ev.displayTitle || ev.name || DEFAULT_TIMELINE[idx]?.title || 'Ceremony',
-    }));
-    while (mapped.length < 4) {
-      mapped.push(DEFAULT_TIMELINE[mapped.length]);
+    e.preventDefault();
+    if (!data.guestName.trim()) {
+      data.setNameError(true);
+      document.getElementById('rsvp-guest-name')?.focus();
+      return;
     }
-    return mapped;
-  }, [isDefaultSample, events]);
+    data.setNameError(false);
+    data.setStep('SUCCESS');
+  };
+
+  // Families, in the "Creating Invite For" order. Parents only as entered,
+  // with "Mr. & Mrs." added to bare names (same as the other templates).
+  const familyBlocks = useMemo(() => {
+    const bride = {
+      key: 'bride',
+      name: brideName,
+      rel: 'Daughter of',
+      parents: brideParentsFormatted || rawBrideParents || '',
+    };
+    const groom = {
+      key: 'groom',
+      name: groomName,
+      rel: 'Son of',
+      parents: groomParentsFormatted || rawGroomParents || '',
+    };
+    return brideFirst ? [bride, groom] : [groom, bride];
+  }, [
+    brideFirst,
+    brideName,
+    groomName,
+    rawBrideParents,
+    rawGroomParents,
+    brideParentsFormatted,
+    groomParentsFormatted,
+  ]);
+
+  // Date for the pearl reveal card; the section hides when there is no date.
+  const revealDate = useMemo(() => {
+    const d = parseWeddingDate(primaryDateStr);
+    if (!d) return null;
+    return {
+      weekday: d.toLocaleDateString('en-GB', { weekday: 'long' }),
+      day: String(d.getDate()),
+      monthYear: d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+      label: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    };
+  }, [primaryDateStr]);
 
   // Envelope state
   const [envelopeOpening, setEnvelopeOpening] = useState(false);
   const [envelopeDone, setEnvelopeDone] = useState(false);
+  // Pearl clutch opening: the film plays once, then the overlay fades away.
+  const [pearlLeaving, setPearlLeaving] = useState(false);
+  const pearlVideoRef = useRef<HTMLVideoElement | null>(null);
+  const pearlTimersRef = useRef<number[]>([]);
+  const inviteRevealed = pearlLeaving || envelopeDone;
+  // The pearl stage zooms in once when the invite is revealed, then holds its last frame.
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    const v = heroVideoRef.current;
+    if (!inviteRevealed || !v) return;
+    v.currentTime = 0;
+    v.play().catch(() => {});
+  }, [inviteRevealed]);
 
   // Audio state
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [showAudioControl, setShowAudioControl] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
-  // Hero canvas video ref
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
   // Timeline scroll-scrubbing flower state
   const timelineRecRef = useRef<HTMLDivElement | null>(null);
-  const [flowerOffset, setFlowerOffset] = useState({ y: 0, rot: 0 });
+  const [flowerOffset, setFlowerOffset] = useState({ p: 0, rot: 0 });
 
   // Countdown state
   const [countdown, setCountdown] = useState({
@@ -119,9 +228,14 @@ export default function BlossomOudTemplate({
     seconds: 15,
   });
 
-  // RSVP form local fields
-  const [guestCount, setGuestCount] = useState('');
-  const [localSubmitted, setLocalSubmitted] = useState(false);
+  const finishPearlOpening = useCallback(() => {
+    setPearlLeaving((already) => {
+      if (!already) {
+        pearlTimersRef.current.push(window.setTimeout(() => setEnvelopeDone(true), PEARL_FADE_MS));
+      }
+      return true;
+    });
+  }, []);
 
   const handleOpenEnvelope = () => {
     if (envelopeOpening) return;
@@ -137,10 +251,22 @@ export default function BlossomOudTemplate({
         .catch(() => setIsPlayingAudio(false));
     }
 
-    window.setTimeout(() => {
-      setEnvelopeDone(true);
-    }, 4100);
+    const film = pearlVideoRef.current;
+    if (film) {
+      film.muted = true;
+      film.currentTime = 0;
+      film.play().catch(() => finishPearlOpening());
+    } else {
+      finishPearlOpening();
+    }
+    // Safety net: never leave a guest stuck on the clutch.
+    pearlTimersRef.current.push(window.setTimeout(finishPearlOpening, PEARL_MAX_MS));
   };
+
+  useEffect(() => {
+    const timers = pearlTimersRef.current;
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
 
   const handleToggleAudio = () => {
     const audio = audioRef.current;
@@ -157,58 +283,9 @@ export default function BlossomOudTemplate({
     }
   };
 
-  // Hero Canvas Video with Bottom 20% Alpha Fade (Exact replica of inline-scripts.js)
+  // Countdown to the wedding's date and start time (midnight when no time is set)
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const video = document.createElement('video');
-    video.src = `${ASSET_BASE}/hero-video.mp4`;
-    video.autoplay = true;
-    video.loop = true;
-    video.muted = true;
-    video.playsInline = true;
-    video.crossOrigin = 'anonymous';
-
-    let animId = 0;
-    const drawFrame = () => {
-      if (video.readyState >= 2) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        const fadeHeight = canvas.height * 0.2;
-        const fadeStart = canvas.height - fadeHeight;
-        const gradient = ctx.createLinearGradient(0, fadeStart, 0, canvas.height);
-        gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-        gradient.addColorStop(1, 'rgba(0, 0, 0, 1)');
-
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, fadeStart, canvas.width, fadeHeight);
-        ctx.globalCompositeOperation = 'source-over';
-      }
-      animId = window.requestAnimationFrame(drawFrame);
-    };
-
-    video.play().catch(() => {});
-    animId = window.requestAnimationFrame(drawFrame);
-
-    return () => {
-      window.cancelAnimationFrame(animId);
-      video.pause();
-      video.src = '';
-    };
-  }, []);
-
-  // Countdown Timer (Target: 2027-05-20T00:00:00 or custom wedding date)
-  useEffect(() => {
-    const targetIso =
-      !isDefaultSample && primaryDateStr
-        ? primaryDateStr
-        : '2027-05-20T00:00:00';
-    const targetTime = new Date(targetIso).getTime();
+    const targetTime = parseWeddingDate(primaryDateStr, data.primaryTimeStr)?.getTime() ?? NaN;
 
     const updateTimer = () => {
       const now = Date.now();
@@ -228,7 +305,7 @@ export default function BlossomOudTemplate({
     updateTimer();
     const timer = window.setInterval(updateTimer, 1000);
     return () => window.clearInterval(timer);
-  }, [isDefaultSample, primaryDateStr]);
+  }, [primaryDateStr, data.primaryTimeStr]);
 
   // Scroll-scrubbing flower along Timeline (#rec2443433773)
   useEffect(() => {
@@ -240,13 +317,10 @@ export default function BlossomOudTemplate({
       // Start scrubbing when timeline top enters lower half of viewport
       const startY = vh * 0.68;
       const endY = vh * 0.18;
-      const rawProgress = (startY - rect.top) / (startY - endY + 180);
+      const rawProgress = (startY - rect.top) / (startY - endY + rect.height * 0.6);
       const progress = Math.max(0, Math.min(1, rawProgress));
       // Keyframes from Tilda SBS: my: 0 -> 80 -> 169 -> 247px, ro: 0 -> 44 -> 88 -> 134deg
-      setFlowerOffset({
-        y: progress * 247,
-        rot: progress * 134,
-      });
+      setFlowerOffset({ p: progress, rot: progress * 240 });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -274,26 +348,38 @@ export default function BlossomOudTemplate({
 
     nodes.forEach((n) => observer.observe(n));
     return () => observer.disconnect();
-  }, [envelopeOpening]);
-
-  const handleRsvpSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!guestName.trim()) return;
-    setLocalSubmitted(true);
-    try {
-      await handleSubmit(e);
-    } catch {
-      // Fallback handled by localSubmitted state
-    }
-  };
+  }, [inviteRevealed]);
 
   return (
-    <div className={`blossom-oud-root ${!envelopeOpening ? 'bo-locked' : ''}`}>
+    <div className={`blossom-oud-root ${!envelopeDone ? 'bo-locked' : ''}`}>
+      {/* Page background: lilies and pearls on soft silk-grey, the two
+          flower corners pinned to the screen corners at every size */}
+      <div
+        className="bo-page-bg"
+        style={{ backgroundImage: `url(${ASSET_BASE}/page-bg.webp)` }}
+        aria-hidden="true"
+      >
+        {BG_PEARLS.map(([x, y, s], i) => (
+          <span
+            key={i}
+            className="bo-bg-pearl"
+            style={
+              {
+                left: `${x}%`,
+                top: `${y}%`,
+                '--s': `${s}px`,
+                animationDelay: `${(i * 0.7) % 9}s`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+      </div>
+
       {/* Background Audio Track */}
       <audio
         ref={audioRef}
         id="invitation-audio"
-        src={`${ASSET_BASE}/moghram-audio.mp3`}
+        src={audioSrc}
         loop
         preload="auto"
       />
@@ -319,106 +405,55 @@ export default function BlossomOudTemplate({
       )}
 
       {/* ====================================================================
-          RECORD 1 (#rec2443433693) — 4-Flap Envelope & Wax Seal Overlay
+          OPENING — pearl clutch. A still of the closed clutch fills the
+          screen; a tap plays the opening film once, then it fades into the
+          invite below.
           ==================================================================== */}
-      <div
-        id="rec2443433693"
-        className={`r t-rec ${envelopeOpening ? 'bo-envelope-opening' : ''} ${
-          envelopeDone ? 'bo-envelope-done' : ''
-        }`}
-      >
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
-
-            {/* Right Flap */}
-            <div className="t396__elem tn-elem" data-elem-id="1773848137949">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/envelope-flap.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Left Flap */}
-            <div className="t396__elem tn-elem" data-elem-id="1780755508216000001">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/envelope-flap.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Bottom Flap */}
-            <div className="t396__elem tn-elem" data-elem-id="1773847988093">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/envelope-flap.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Top Flap */}
-            <div className="t396__elem tn-elem" data-elem-id="1773847892509">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/envelope-top.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Floral Line Under Prompt */}
-            <div className="t396__elem tn-elem" data-elem-id="1779615926470000001">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/line-flower.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Wax Seal Button (.popup-enter) */}
-            <div
-              className="t396__elem tn-elem popup-enter"
-              data-elem-id="1773847037346"
-              onClick={handleOpenEnvelope}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') handleOpenEnvelope();
+      {!envelopeDone && (
+        <div
+          className={`bo-pearl${envelopeOpening ? ' is-playing' : ''}${pearlLeaving ? ' is-leaving' : ''}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Wedding invitation"
+        >
+          <div
+            className="bo-pearl__backdrop"
+            style={{ backgroundImage: `url(${ASSET_BASE}/pearl-poster.webp)` }}
+            aria-hidden="true"
+          />
+          <div className="bo-pearl__glow" aria-hidden="true" />
+          <div className="bo-pearl__stage">
+            <video
+              ref={pearlVideoRef}
+              className="bo-pearl__film"
+              poster={`${ASSET_BASE}/pearl-poster.webp`}
+              muted
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              onEnded={finishPearlOpening}
+              onError={() => {
+                if (envelopeOpening) finishPearlOpening();
               }}
-              aria-label="Appuyez pour ouvrir"
             >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/wax-seal.png`}
-                  alt="Open Invitation Seal"
-                />
-              </div>
-            </div>
-
-            {/* Prompt Text: Appuyez pour ouvrir */}
-            <div
-              className="t396__elem tn-elem"
-              data-elem-id="1777183175514000001"
-              onClick={handleOpenEnvelope}
-            >
-              <div className="tn-atom">Appuyez pour ouvrir</div>
-            </div>
+              <source src={`${ASSET_BASE}/pearl-opening.webm`} type="video/webm" />
+              <source src={`${ASSET_BASE}/pearl-opening.mp4`} type="video/mp4" />
+            </video>
           </div>
+          <button
+            type="button"
+            className="bo-pearl__tap"
+            onClick={handleOpenEnvelope}
+            disabled={envelopeOpening}
+            aria-label="Tap to open the invitation"
+          >
+            <span className="bo-pearl__hint">
+              <span className="bo-pearl__hint-pearl" aria-hidden="true" />
+              Tap to open your invitation
+            </span>
+          </button>
         </div>
-      </div>
+      )}
 
       {/* ====================================================================
           RECORD 3 (#rec2443433723) — Animated Video Hero with Canvas Fade
@@ -429,47 +464,53 @@ export default function BlossomOudTemplate({
             <div className="t396__carrier" />
             <div className="t396__filter" />
 
-            {/* Canvas Video Container */}
+            {/* Pearl frame (blurred copy behind fills wide screens) */}
+            <div
+              className="bo-hero-backdrop"
+              style={{ backgroundImage: `url(${ASSET_BASE}/hero-stage-poster.webp)` }}
+              aria-hidden="true"
+            />
             <div className="t396__elem tn-elem" data-elem-id="1776948113983">
               <div className="tn-atom">
-                <canvas
-                  ref={canvasRef}
-                  id="fadeCanvas"
-                  width={440}
-                  height={782}
-                  style={{
-                    width: '100%',
-                    height: 'auto',
-                    display: 'block',
-                  }}
-                />
+                <video
+                  ref={heroVideoRef}
+                  className="bo-hero-frame"
+                  poster={`${ASSET_BASE}/hero-stage-poster.webp`}
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-hidden="true"
+                >
+                  <source src={`${ASSET_BASE}/hero-stage.webm`} type="video/webm" />
+                  <source src={`${ASSET_BASE}/hero-stage.mp4`} type="video/mp4" />
+                </video>
               </div>
             </div>
 
             {/* Couple Names */}
             <div
               className={`t396__elem tn-elem bo-reveal ${
-                envelopeOpening ? 'bo-visible' : ''
+                inviteRevealed ? 'bo-visible' : ''
               }`}
               data-elem-id="1779566247730000001"
-              style={{ transitionDelay: envelopeOpening ? '2.4s' : '0s' }}
+              style={{ transitionDelay: inviteRevealed ? '0.35s' : '0s' }}
             >
               <div className="tn-atom">
-                {displayBride}
+                {heroFirst}
                 <br />
                 <br />
                 <br />
-                {displayGroom}
+                {heroSecond}
               </div>
             </div>
 
             {/* Ampersand */}
             <div
               className={`t396__elem tn-elem bo-reveal ${
-                envelopeOpening ? 'bo-visible' : ''
+                inviteRevealed ? 'bo-visible' : ''
               }`}
               data-elem-id="1779566247730000004"
-              style={{ transitionDelay: envelopeOpening ? '2.5s' : '0s' }}
+              style={{ transitionDelay: inviteRevealed ? '0.5s' : '0s' }}
             >
               <div className="tn-atom">&amp;</div>
             </div>
@@ -477,10 +518,10 @@ export default function BlossomOudTemplate({
             {/* Wedding Date */}
             <div
               className={`t396__elem tn-elem bo-reveal ${
-                envelopeOpening ? 'bo-visible' : ''
+                inviteRevealed ? 'bo-visible' : ''
               }`}
               data-elem-id="1779566247730000003"
-              style={{ transitionDelay: envelopeOpening ? '2.6s' : '0s' }}
+              style={{ transitionDelay: inviteRevealed ? '0.65s' : '0s' }}
             >
               <div className="tn-atom">{displayDateLabel}</div>
             </div>
@@ -488,10 +529,10 @@ export default function BlossomOudTemplate({
             {/* Wedding Start Time */}
             <div
               className={`t396__elem tn-elem bo-reveal ${
-                envelopeOpening ? 'bo-visible' : ''
+                inviteRevealed ? 'bo-visible' : ''
               }`}
               data-elem-id="1779626065755000001"
-              style={{ transitionDelay: envelopeOpening ? '2.7s' : '0s' }}
+              style={{ transitionDelay: inviteRevealed ? '0.8s' : '0s' }}
             >
               <div className="tn-atom">{displayTimeLabel}</div>
             </div>
@@ -500,103 +541,54 @@ export default function BlossomOudTemplate({
       </div>
 
       {/* ====================================================================
-          RECORD 4 (#rec2443433743) — Ornate Botanical Arch Invitation Card
+          FAMILIES — both families on the pearl frame
           ==================================================================== */}
-      <div id="rec2443433743" className="r t-rec">
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
-
-            {/* Botanical Arch Frame */}
-            <div className="t396__elem tn-elem" data-elem-id="1779613840466">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/frame-arch.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* TopBismillah Calligraphy */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779471640878"
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/bismillah-calligraphy.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Pulsing Vector Emblem */}
-            <div className="t396__elem tn-elem" data-elem-id="1779542665396">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/emblem-vector.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Arabic Invitation Verse & Message */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779624381838000001"
-              style={{ transitionDelay: '0.15s' }}
-            >
-              <div className="tn-atom">
-                بارك الله لكما وبارك عليكما وجمع بينكما في خير
-                <br />
-                <br />
-                أميـرة و يوسـف
-                <br />
-                <br />
-                يسرّهما دعوتكم لحضور حفل زفافهما ومشاركتهما فرحة هذا اليوم المبارك
-                <br />
-                <br />
-                يوم 20 مايو 2027
-                <br />
-                ابتداءً من الساعة الرابعة مساءً
-                <br />
-                في
-              </div>
-            </div>
-
-            {/* Venue Script Name */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779472210551000005"
-              style={{ transitionDelay: '0.25s' }}
-            >
-              <div className="tn-atom">{displayVenueName}</div>
-            </div>
-
-            {/* Bottom Floral Line */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779471050704"
-              style={{ transitionDelay: '0.35s' }}
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/line-flower.png`}
-                  alt=""
-                />
-              </div>
-            </div>
+      <section className="bo-family" aria-label="Our families">
+        <div className="bo-family__card bo-reveal-zoom">
+          <img
+            className="bo-family__frame"
+            src={`${ASSET_BASE}/pearl-frame-parents.webp`}
+            alt=""
+            width={880}
+            height={1313}
+            loading="lazy"
+          />
+          <div className="bo-family__content">
+            <p className="bo-family__eyebrow">Together with their families</p>
+            {familyBlocks.map((f, i) => (
+              <React.Fragment key={f.key}>
+                {i === 1 && <p className="bo-family__amp">&amp;</p>}
+                <div className="bo-family__person">
+                  <h3 className="bo-family__name">{f.name}</h3>
+                  {f.parents && (
+                    <>
+                      <p className="bo-family__rel">{f.rel}</p>
+                      <p className="bo-family__parents">{f.parents}</p>
+                    </>
+                  )}
+                </div>
+              </React.Fragment>
+            ))}
+            <p className="bo-family__closing">request the pleasure of your company</p>
           </div>
         </div>
-      </div>
+        {invitationMessage && (
+          <p className="bo-family__message">&ldquo;{invitationMessage}&rdquo;</p>
+        )}
+      </section>
 
       {/* ====================================================================
-          RECORD 5 (#rec2443433753) — Countdown ("La Célébration Commence")
+          REVEAL DATE — brush the pearls aside to find the date
+          ==================================================================== */}
+      {revealDate && (
+        <section className="bo-sdate" aria-label="Save the date">
+          <p className="bo-sdate__title">Save the Date</p>
+          <PearlRevealCard date={revealDate} />
+        </section>
+      )}
+
+      {/* ====================================================================
+          RECORD 5 (#rec2443433753) — Countdown ("Ceremony")
           ==================================================================== */}
       <div id="rec2443433753" className="r t-rec">
         <div className="t396">
@@ -608,7 +600,7 @@ export default function BlossomOudTemplate({
               className="t396__elem tn-elem bo-reveal"
               data-elem-id="1771277026942000001"
             >
-              <div className="tn-atom">La Célébration Commence</div>
+              <div className="tn-atom">Ceremony</div>
             </div>
 
             <div
@@ -658,633 +650,600 @@ export default function BlossomOudTemplate({
       </div>
 
       {/* ====================================================================
-          RECORD 6 (#rec2443433773) — Event Timeline ("Chronologie de l'événement")
+          ROAD MAP — every ceremony in date order on the gold spine
           ==================================================================== */}
-      <div id="rec2443433773" className="r t-rec" ref={timelineRecRef}>
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
-
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1771277026942000001"
-            >
-              <div className="tn-atom">Chronologie de l&apos;événement</div>
-            </div>
-
-            <div
-              className="t396__elem tn-elem bo-reveal-zoom"
-              data-elem-id="1779543504626"
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/line-divider2.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Vertical Gold Spine */}
-            <div
-              className="t396__elem tn-elem"
-              data-elem-id="1780760554668000010"
-            >
-              <div className="tn-atom">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="2"
-                  height="258"
-                  viewBox="0 0 2 258"
-                  fill="none"
-                >
-                  <path d="M1 0V258" stroke="#af9b6a" strokeWidth="2" />
-                </svg>
-              </div>
-            </div>
-
-            {/* 4 Diamond Node Markers */}
-            <div
-              className="t396__elem tn-elem"
-              data-elem-id="1780760766910000019"
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/timeline-diamond.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-            <div className="t396__elem tn-elem" data-elem-id="1780760688963">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/timeline-diamond.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-            <div
-              className="t396__elem tn-elem"
-              data-elem-id="1780760716135000016"
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/timeline-diamond.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-            <div
-              className="t396__elem tn-elem"
-              data-elem-id="1780760740624000017"
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/timeline-diamond.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Scroll-Driven Rotating Flower */}
-            <div
-              className="t396__elem tn-elem"
-              data-elem-id="1780760554668000015"
+      {ceremonies.length > 0 && (
+        <section className="bo-road" aria-label="Wedding timeline">
+          <h2 className="bo-section-title bo-reveal">Wedding Timeline</h2>
+          <img className="bo-section-divider bo-reveal-zoom" src={`${ASSET_BASE}/line-divider2.png`} alt="" />
+          <div className="bo-road__list" ref={timelineRecRef}>
+            <span className="bo-road__spine" aria-hidden="true" />
+            <img
+              className="bo-road__flower"
+              src={`${ASSET_BASE}/flower-decor.png`}
+              alt=""
+              aria-hidden="true"
               style={{
-                transform: `translate3d(0, ${flowerOffset.y.toFixed(
-                  1
-                )}px, 0) rotate(${flowerOffset.rot.toFixed(1)}deg)`,
+                top: `${(flowerOffset.p * 100).toFixed(2)}%`,
+                transform: `translate(-50%, -50%) rotate(${flowerOffset.rot.toFixed(1)}deg)`,
               }}
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/flower-decor.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Row 1 (16:00 — Welcome Reception) */}
-            <div
-              className="t396__elem tn-elem bo-timeline-time bo-reveal-left"
-              style={{ top: '182px' }}
-            >
-              <div className="tn-atom">{timelineItems[0].time}</div>
-            </div>
-            <div
-              className="t396__elem tn-elem bo-timeline-label bo-reveal-right"
-              style={{ top: '184px' }}
-            >
-              <div className="tn-atom">{timelineItems[0].title}</div>
-            </div>
-
-            {/* Row 2 (17:00 — Nikah Ceremony) */}
-            <div
-              className="t396__elem tn-elem bo-timeline-time bo-reveal-left"
-              style={{ top: '264px', transitionDelay: '0.12s' }}
-            >
-              <div className="tn-atom">{timelineItems[1].time}</div>
-            </div>
-            <div
-              className="t396__elem tn-elem bo-timeline-label bo-reveal-right"
-              style={{ top: '266px', transitionDelay: '0.12s' }}
-            >
-              <div className="tn-atom">{timelineItems[1].title}</div>
-            </div>
-
-            {/* Row 3 (19:00 — Dinner) */}
-            <div
-              className="t396__elem tn-elem bo-timeline-time bo-reveal-left"
-              style={{ top: '352px', transitionDelay: '0.24s' }}
-            >
-              <div className="tn-atom">{timelineItems[2].time}</div>
-            </div>
-            <div
-              className="t396__elem tn-elem bo-timeline-label bo-reveal-right"
-              style={{ top: '365px', transitionDelay: '0.24s' }}
-            >
-              <div className="tn-atom">{timelineItems[2].title}</div>
-            </div>
-
-            {/* Row 4 (20:00 — Party) */}
-            <div
-              className="t396__elem tn-elem bo-timeline-time bo-reveal-left"
-              style={{ top: '429px', transitionDelay: '0.36s' }}
-            >
-              <div className="tn-atom">{timelineItems[3].time}</div>
-            </div>
-            <div
-              className="t396__elem tn-elem bo-timeline-label bo-reveal-right"
-              style={{ top: '442px', transitionDelay: '0.36s' }}
-            >
-              <div className="tn-atom">{timelineItems[3].title}</div>
-            </div>
+            />
+            <ol className="bo-road__rows">
+              {ceremonies.map((ev, i) => (
+                <li key={ev.id || i} className="bo-road__row">
+                  <div className="bo-road__when bo-reveal-left" style={{ transitionDelay: `${i * 0.1}s` }}>
+                    {ev.dateLabel && <span className="bo-road__date">{ev.dateLabel}</span>}
+                    {ev.timeLabel && <span className="bo-road__time">{ev.timeLabel}</span>}
+                  </div>
+                  <img className="bo-road__node" src={`${ASSET_BASE}/timeline-diamond.png`} alt="" />
+                  <div className="bo-road__what bo-reveal-right" style={{ transitionDelay: `${i * 0.1}s` }}>
+                    {ev.shortName}
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-      </div>
+        </section>
+      )}
 
       {/* ====================================================================
-          RECORD 7 (#rec2443433783) — Venue ("Lieu")
+          CEREMONY DETAILS — one pearl frame per ceremony
           ==================================================================== */}
-      <div id="rec2443433783" className="r t-rec">
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
-
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1771277026942000001"
-            >
-              <div className="tn-atom">Lieu</div>
-            </div>
-
-            <div
-              className="t396__elem tn-elem bo-reveal-zoom"
-              data-elem-id="1779543504626"
-            >
-              <div className="tn-atom">
+      {ceremonies.length > 0 && (
+        <section className="bo-cer" aria-label="Ceremony details">
+          <h2 className="bo-section-title bo-reveal">Ceremonies</h2>
+          <img className="bo-section-divider bo-reveal-zoom" src={`${ASSET_BASE}/line-divider2.png`} alt="" />
+          <div className="bo-cer__list">
+            {ceremonies.map((ev, i) => (
+              <article key={ev.id || i} className="bo-cer__card bo-reveal-zoom">
                 <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/line-divider2.png`}
+                  className="bo-cer__frame"
+                  src={`${ASSET_BASE}/pearl-frame-ceremony.webp`}
                   alt=""
+                  width={736}
+                  height={1288}
+                  loading="lazy"
                 />
-              </div>
-            </div>
-
-            {/* Floating Map Pin */}
-            <div className="t396__elem tn-elem" data-elem-id="1779544675299">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/map-pin.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Venue Title */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779544773135"
-            >
-              <div className="tn-atom">{displayVenueName}</div>
-            </div>
-
-            {/* Venue City */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779545032699000001"
-              style={{ transitionDelay: '0.15s' }}
-            >
-              <div className="tn-atom">{displayVenueCity}</div>
-            </div>
-
-            {/* Illustrated Venue Sketch */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1780761005554"
-              style={{ transitionDelay: '0.25s' }}
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/venue-sketch.png`}
-                  alt={displayVenueName}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ====================================================================
-          RECORD 8 (#rec2443433793) — Dress Code & Color Palette
-          ==================================================================== */}
-      <div id="rec2443433793" className="r t-rec">
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
-
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1771277026942000001"
-            >
-              <div className="tn-atom">Dress Code</div>
-            </div>
-
-            <div
-              className="t396__elem tn-elem bo-reveal-zoom"
-              data-elem-id="1779543504626"
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/line-divider2.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            {/* Illustrated Couple */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1780772300356"
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/dress-code-couple.png`}
-                  alt="Dress Code"
-                />
-              </div>
-            </div>
-
-            {/* Dress Code Description */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779544773135"
-              style={{ transitionDelay: '0.15s' }}
-            >
-              <div className="tn-atom">
-                We kindly invite you to dress in elegant attire that reflects the
-                style and spirit of our special day.
-              </div>
-            </div>
-
-            {/* Color Palette Subheading */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1780768374065000001"
-              style={{ transitionDelay: '0.25s' }}
-            >
-              <div className="tn-atom">Color palette</div>
-            </div>
-
-            {/* 4 Color Swatches: #60603b, #360c1a, #40312c, #efdfcd */}
-            {[
-              { color: '#60603b', offset: -132, delay: '0.15s' },
-              { color: '#360c1a', offset: -63, delay: '0.3s' },
-              { color: '#40312c', offset: 6, delay: '0.45s' },
-              { color: '#efdfcd', offset: 75, delay: '0.6s' },
-            ].map((swatch) => (
-              <React.Fragment key={swatch.color}>
-                <div
-                  className="t396__elem tn-elem bo-swatch-ring bo-reveal"
-                  style={{
-                    left: `calc(50% + ${swatch.offset}px)`,
-                    transitionDelay: swatch.delay,
-                  }}
-                >
-                  <div className="tn-atom" />
+                <div className="bo-cer__content">
+                  <h3 className="bo-cer__name">{ev.shortName}</h3>
+                  {ev.formattedDate && (
+                    <p className="bo-cer__date">
+                      {ev.formattedDate}
+                    </p>
+                  )}
+                  {ev.formattedTime && <p className="bo-cer__time">{ev.formattedTime}</p>}
+                  <span className="bo-cer__rule" aria-hidden="true" />
+                  <p className="bo-cer__venue">{ev.venueText}</p>
+                  {ev.hasVenueLocation && (
+                    <button
+                      type="button"
+                      className="bo-cer__map"
+                      onClick={() => openMapsForVenue(ev.mapLink, ev.venueText)}
+                    >
+                      <MapPin size={14} aria-hidden="true" /> View on map
+                    </button>
+                  )}
                 </div>
-                <div
-                  className="t396__elem tn-elem bo-swatch-fill bo-reveal"
-                  style={{
-                    left: `calc(50% + ${swatch.offset + 1}px)`,
-                    transitionDelay: swatch.delay,
-                  }}
-                >
-                  <div
-                    className="tn-atom"
-                    style={{ backgroundColor: swatch.color }}
-                  />
-                </div>
-              </React.Fragment>
+              </article>
             ))}
           </div>
-        </div>
-      </div>
+        </section>
+      )}
 
       {/* ====================================================================
-          RECORD 9 (#rec2443433803) — Ladies & Gentlemen Attire Notes
+          RSVP + THANK YOU — the same form and footer as Royal Sanctuary
           ==================================================================== */}
-      <div id="rec2443433803" className="r t-rec">
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
+      <section className="bo-rsvp-band" id="rsvp" aria-label="RSVP">
+        <div className="bo-rsvp-inner">
+          <section id="rsvp-section" className={rs.rsvpSection}>
+            {data.step === 'INVITE' ? (
+              <>
+                <div className={rs.sectionHeaderWrap}>
+                  <span className={rs.sectionSubHead}>JOIN THE CELEBRATION</span>
+                  <h2 className={rs.sectionTitle}>Confirm Your Presence</h2>
+                  <p className={rs.sectionSubtitle}>Please let us know if you can join our celebration</p>
+                </div>
 
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1780767478919000003"
-            >
-              <div className="tn-atom">Ladies</div>
-            </div>
-
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1780767449362000001"
-              style={{ transitionDelay: '0.12s' }}
-            >
-              <div className="tn-atom">
-                Formal dresses in elegant, polished styles are encouraged.
-              </div>
-            </div>
-
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1780767518772000004"
-              style={{ transitionDelay: '0.24s' }}
-            >
-              <div className="tn-atom">Gentlemen</div>
-            </div>
-
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1780767518772000005"
-              style={{ transitionDelay: '0.36s' }}
-            >
-              <div className="tn-atom">
-                Well-tailored suits with classic dress shoes are preferred.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ====================================================================
-          RECORD 10 (#rec2443433813) — RSVP ("Confirmez Votre Présence")
-          ==================================================================== */}
-      <div id="rec2443433813" className="r t-rec">
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
-
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1771277026942000001"
-            >
-              <div className="tn-atom">Confirmez Votre Présence</div>
-            </div>
-
-            <div
-              className="t396__elem tn-elem bo-reveal-zoom"
-              data-elem-id="1779543504626"
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/line-divider2.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779545532876"
-              style={{ transitionDelay: '0.18s' }}
-            >
-              <div className="tn-atom">
-                <form className="bo-rsvp-form" onSubmit={handleRsvpSubmit}>
-                  <input
-                    type="text"
-                    className="bo-rsvp-input"
-                    placeholder="Nom"
-                    value={guestName}
-                    onChange={(e) => setGuestName(e.target.value)}
-                    required
-                  />
-                  <input
-                    type="number"
-                    min={1}
-                    max={20}
-                    className="bo-rsvp-input"
-                    placeholder="Nombre de personnes"
-                    value={guestCount}
-                    onChange={(e) => setGuestCount(e.target.value)}
-                    required
-                  />
-
-                  <div>
-                    <div className="bo-rsvp-question">Serez-vous présent?</div>
-                    <div className="bo-rsvp-radios">
-                      <label className="bo-rsvp-radio-label">
-                        <input
-                          type="radio"
-                          name="bo-attending"
-                          checked={status === 'attending'}
-                          onChange={() => setStatus('attending')}
-                        />
-                        <span>Oui, je serai présent(e)</span>
-                      </label>
-                      <label className="bo-rsvp-radio-label">
-                        <input
-                          type="radio"
-                          name="bo-attending"
-                          checked={status === 'declined'}
-                          onChange={() => setStatus('declined')}
-                        />
-                        <span>Désolé(e), je ne pourrai pas être présent(e)</span>
-                      </label>
+                <form id="rsvp-form" className={rs.form} onSubmit={handleRsvpSubmit} noValidate>
+                  <div className={rs.field}>
+                    <label className={rs.fieldLabel}>
+                      <span>Will you be attending?</span>
+                    </label>
+                    <div className={rs.segmentedControl}>
+                      {(
+                        [
+                          { id: 'attending', label: "I'll be there 🎉" },
+                          { id: 'maybe', label: 'Will try 🤞' },
+                          { id: 'declined', label: 'Sending wishes 💛' },
+                        ] as const
+                      ).map((opt) => (
+                        <motion.button
+                          key={opt.id}
+                          type="button"
+                          className={rs.segmentedTab}
+                          data-active={data.status === opt.id}
+                          aria-pressed={data.status === opt.id}
+                          onClick={() => data.setStatus(opt.id)}
+                          whileTap={{ scale: 0.96 }}
+                        >
+                          {data.status === opt.id && (
+                            <motion.div
+                              layoutId="bo-active-pill"
+                              className={rs.segmentedPill}
+                              transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }}
+                            />
+                          )}
+                          <span className={rs.segmentedLabel}>{opt.label}</span>
+                        </motion.button>
+                      ))}
+                    </div>
+                    <div className={rs.feedbackMessage}>
+                      {data.status === 'attending' && "Can't wait to celebrate with you 🎉"}
+                      {data.status === 'maybe' && 'Hope you can make it 🤍'}
+                      {data.status === 'declined' && 'Your warm wishes mean so much 💛'}
                     </div>
                   </div>
 
-                  <div className="bo-rsvp-submit-wrap">
-                    <button type="submit" className="bo-rsvp-submit">
-                      SOUMETTRE
-                    </button>
+                  <div className={rs.field}>
+                    <label htmlFor="rsvp-guest-name" className={rs.fieldLabel}>
+                      <span>Your Full Name</span>
+                      {data.nameError && <span className={rs.fieldErrorText}>Name is required</span>}
+                    </label>
+                    <input
+                      id="rsvp-guest-name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="e.g. Rahul Patil / The Sharma Family"
+                      className={`${rs.input} ${data.nameError ? rs.inputError : ''}`}
+                      value={data.guestName}
+                      onChange={(e) => {
+                        data.setGuestName(e.target.value);
+                        if (e.target.value.trim()) data.setNameError(false);
+                      }}
+                    />
                   </div>
 
-                  {(localSubmitted || step === 'SUCCESS') && (
-                    <div className="bo-rsvp-success">
-                      Merci ! Votre réponse a bien été enregistrée.
+                  <div className={rs.row}>
+                    <div className={rs.field}>
+                      <label className={rs.fieldLabel}>
+                        <span>Total Guests</span>
+                      </label>
+                      <div className={rs.stepperWrap}>
+                        <motion.button
+                          type="button"
+                          className={rs.stepperBtn}
+                          onClick={data.decrementGuests}
+                          disabled={data.adultCount <= 1}
+                          aria-label="Fewer guests"
+                          whileTap={{ scale: 0.92 }}
+                        >
+                          -
+                        </motion.button>
+                        <div className={rs.stepperValueBox}>
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            <motion.span
+                              key={data.adultCount}
+                              className={rs.stepperValue}
+                              initial={{ y: data.stepperDir === 'up' ? 12 : -12, opacity: 0 }}
+                              animate={{ y: 0, opacity: 1 }}
+                              exit={{ y: data.stepperDir === 'up' ? -12 : 12, opacity: 0 }}
+                              transition={{ type: 'spring', bounce: 0, duration: 0.22 }}
+                            >
+                              {data.adultCount}
+                            </motion.span>
+                          </AnimatePresence>
+                        </div>
+                        <motion.button
+                          type="button"
+                          className={rs.stepperBtn}
+                          onClick={data.incrementGuests}
+                          aria-label="More guests"
+                          whileTap={{ scale: 0.92 }}
+                        >
+                          +
+                        </motion.button>
+                      </div>
+                    </div>
+
+                    <div className={rs.field}>
+                      <label htmlFor="rsvp-guest-phone" className={rs.fieldLabel}>
+                        <span>Phone Number</span>
+                      </label>
+                      <input
+                        id="rsvp-guest-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder="e.g. 9876543210"
+                        className={rs.input}
+                        value={data.phone}
+                        onChange={(e) => data.setPhone(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  {data.formattedRsvpDeadline && (
+                    <p className={rs.deadlineNotice}>
+                      Kindly confirm your attendance by <strong>{data.formattedRsvpDeadline}</strong>
+                    </p>
+                  )}
+
+                  {data.submitError && (
+                    <div className={rs.errorMessage} role="alert">
+                      {data.submitError}
                     </div>
                   )}
+
+                  <motion.button
+                    type="submit"
+                    className={rs.submitButton}
+                    disabled={data.isSubmitting}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    {data.isSubmitting ? (
+                      <span className={rs.submittingWrap}>
+                        <span className={rs.spinner} /> Sending Response…
+                      </span>
+                    ) : (
+                      <>
+                        <Send size={18} /> Confirm My Presence
+                      </>
+                    )}
+                  </motion.button>
                 </form>
+              </>
+            ) : (
+              <div className={rs.successContent} role="status">
+                <div className={rs.successIcon}>
+                  <Check size={42} strokeWidth={3} />
+                </div>
+                <h2 className={rs.successTitle}>
+                  {data.step === 'ALREADY_REGISTERED'
+                    ? 'You have already responded'
+                    : `Thank You${data.guestName.trim() ? `, ${data.guestName.trim()}` : ''}!`}
+                </h2>
+                <p className={rs.successText}>
+                  {data.step === 'ALREADY_REGISTERED'
+                    ? 'We have your RSVP. Thank you for letting us know!'
+                    : data.status === 'declined'
+                      ? 'Thank you for your warm wishes. You will be missed, but your blessings mean the world to us.'
+                      : data.status === 'maybe'
+                        ? 'We hope you can make it — crossing our fingers to see you there!'
+                        : 'Your presence has been confirmed. We cannot wait to celebrate these joyous moments with you!'}
+                </p>
+                {data.status !== 'declined' && data.formattedPrimaryDate && (
+                  <div className={rs.seeYouBadge}>
+                    <span>See you on {data.formattedPrimaryDate}!</span>
+                  </div>
+                )}
+                {data.step === 'ALREADY_REGISTERED' && (
+                  <button type="button" className={rs.actionBtn} onClick={data.handleResetAndInvite}>
+                    Update my response
+                  </button>
+                )}
+                {data.step === 'SUCCESS' && rsvpIsPreview && (
+                  <p className="bo-rsvp-preview-note">(Preview — responses are recorded once the site is live.)</p>
+                )}
               </div>
-            </div>
+            )}
+          </section>
+
+          <div className={rs.ornamentDivider} aria-hidden="true">
+            <div className={rs.ornamentLine} />
+            <span>✦ ❦ ✦</span>
+            <div className={rs.ornamentLine} />
           </div>
+
+          <footer className={`${rs.websiteFooter} bo-rsvp-thanks`}>
+            <div className={rs.thankYouSection}>
+              <div className={rs.thankYouHeart}>
+                <Heart size={22} fill="#C5A059" color="#C5A059" />
+              </div>
+              <span className={rs.thankYouEyebrow}>WITH GRATEFUL HEARTS</span>
+              <h2 className={rs.thankYouTitle}>Thank You</h2>
+              <div className={rs.thankYouDivider} aria-hidden="true">
+                <div className={rs.thankYouDividerLine} />
+                <span>✦</span>
+                <div className={rs.thankYouDividerLine} />
+              </div>
+              <p className={rs.thankYouMessage}>
+                Your presence and blessings will make our celebration complete. We would be honoured to
+                share this beautiful beginning with you.
+              </p>
+              <p className={rs.thankYouSignoff}>
+                With love, {coupleFirst} &amp; {coupleSecond}
+              </p>
+              <p className={rs.welcomingText}>Our families look forward to welcoming you</p>
+            </div>
+            <a href="/" className={rs.poweredByCard}>
+              crafted with love on
+              <img src="/logo.png" alt="Nimantran Studio" className={rs.brandLogo} />
+            </a>
+          </footer>
         </div>
-      </div>
+      </section>
 
-      {/* ====================================================================
-          RECORD 11 (#rec2443433823 & #rec2443433843) — Google Maps Itinerary
-          ==================================================================== */}
-      <div id="rec2443433823" className="r t-rec">
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
+    </div>
+  );
+}
 
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1771277026942000001"
-            >
-              <div className="tn-atom">Itinéraire Google Maps</div>
-            </div>
+/* ---------------------------------------------------------------------------
+   Pearl reveal card: a cluster of pearls sits over the date on the card.
+   Moving the mouse (or a finger) across them pushes them aside, they roll
+   and bump into each other, and once most of the date is uncovered the
+   rest roll away and the date glows.
+   --------------------------------------------------------------------------- */
+type RevealDateInfo = { weekday: string; day: string; monthYear: string; label: string };
 
-            <div
-              className="t396__elem tn-elem bo-reveal-zoom"
-              data-elem-id="1779543504626"
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/line-divider2.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+/** Centre and size of the date area, as fractions of the card. */
+const DATE_AREA = { cx: 0.474, cy: 0.455, w: 0.36, h: 0.27 };
+/** Cells of pearl-sprites.webp (128px each): the golden pearl. */
+const PEARL_SPRITES = [0];
 
-      <div id="rec2443433843" className="r t-rec">
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
+function PearlRevealCard({ date }: { date: RevealDateInfo }) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [revealed, setRevealed] = useState(false);
 
-            <div className="bo-map-embed-wrap">
-              <iframe
-                title={`Google Maps - ${displayVenueName}`}
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3398.972115987615!2d-8.027354924591644!3d31.579814374186812!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xdafee4fad60222f%3A0x6a9a653912b8c80!2sBeldi%20Country%20Club!5e0!3m2!1sen!2sus!4v1773673322346!5m2!1sen!2sus"
-                width="335"
-                height="335"
-                style={{ border: 0, display: 'block' }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!wrap || !canvas || !ctx) return;
 
-            <div className="t396__elem tn-elem" data-elem-id="1773673546575">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/map-frame.svg`}
-                  alt=""
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    type Pearl = { x: number; y: number; vx: number; vy: number; r: number; tint: number; sprite: number };
+    const sheet = new Image();
+    sheet.src = `${ASSET_BASE}/pearl-sprites.webp`;
+    sheet.onload = () => draw();
+    let W = 0;
+    let pearls: Pearl[] = [];
+    let raf = 0;
+    let running = false;
+    let done = false;
+    let clearing = 0;
+    const pointer = { x: 0, y: 0, px: 0, py: 0, on: false };
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      {/* ====================================================================
-          RECORD 12 (#rec2443433853) — Closing Chandelier & Farewell
-          ==================================================================== */}
-      <div id="rec2443433853" className="r t-rec">
-        <div className="t396">
-          <div className="t396__artboard">
-            <div className="t396__carrier" />
-            <div className="t396__filter" />
+    // pearls are laid out in card fractions so a resize keeps them in place
+    const seed = () => {
+      const out: { fx: number; fy: number; fr: number; tint: number }[] = [];
+      const ax = DATE_AREA.w * 0.66;
+      const ay = DATE_AREA.h * 0.76;
+      for (let tries = 0; tries < 9000 && out.length < 200; tries++) {
+        const a = Math.random() * Math.PI * 2;
+        const k = Math.sqrt(Math.random());
+        const fx = DATE_AREA.cx + Math.cos(a) * ax * k;
+        const fy = DATE_AREA.cy + Math.sin(a) * ay * k;
+        const fr = 0.015 + Math.random() * 0.011;
+        if (out.every((p) => Math.hypot(p.fx - fx, p.fy - fy) > (p.fr + fr) * 0.8)) {
+          out.push({ fx, fy, fr, tint: Math.random() });
+        }
+      }
+      return out;
+    };
+    const layout = seed();
 
-            {/* Swinging Crystal Chandelier */}
-            <div className="t396__elem tn-elem" data-elem-id="1779550300881">
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/chandelier.png`}
-                  alt=""
-                />
-              </div>
-            </div>
+    const resize = () => {
+      const old = W;
+      W = wrap.clientWidth;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(W * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!pearls.length) {
+        pearls = layout.map((p) => ({
+          x: p.fx * W,
+          y: p.fy * W,
+          vx: 0,
+          vy: 0,
+          r: p.fr * W,
+          tint: p.tint,
+          sprite: PEARL_SPRITES[Math.floor(p.tint * PEARL_SPRITES.length)],
+        }));
+      } else if (old) {
+        const k = W / old;
+        pearls.forEach((p) => { p.x *= k; p.y *= k; p.r *= k; });
+      }
+      draw();
+    };
 
-            {/* Farewell Text */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1763405219328"
-            >
-              <div className="tn-atom">Au plaisir de vous accueillir</div>
-            </div>
+    const drawPearl = (p: Pearl) => {
+      const { x, y, r } = p;
+      // soft contact shadow on the card
+      ctx.fillStyle = 'rgba(92, 62, 34, 0.2)';
+      ctx.beginPath();
+      ctx.ellipse(x + r * 0.2, y + r * 0.62, r * 0.9, r * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (sheet.complete && sheet.naturalWidth) {
+        ctx.drawImage(sheet, p.sprite * 128, 0, 128, 128, x - r, y - r, r * 2, r * 2);
+      } else {
+        ctx.fillStyle = '#f3e6dc';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
 
-            {/* Decorative Flourish Line */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779625933115000002"
-              style={{ transitionDelay: '0.15s' }}
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/decor-line.png`}
-                  alt=""
-                />
-              </div>
-            </div>
+    const draw = () => {
+      ctx.clearRect(0, 0, W, W);
+      // draw small pearls first so the big ones sit on top
+      [...pearls].sort((a, b) => a.r - b.r).forEach(drawPearl);
+    };
 
-            {/* Fine-Line Monogram Flower */}
-            <div
-              className="t396__elem tn-elem bo-reveal"
-              data-elem-id="1779625933115000001"
-              style={{ transitionDelay: '0.25s' }}
-            >
-              <div className="tn-atom">
-                <img
-                  className="tn-atom__img"
-                  src={`${ASSET_BASE}/monogram-flower.png`}
-                  alt=""
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    // how much of the date area is still under pearls (0..1)
+    const coverage = () => {
+      const x0 = (DATE_AREA.cx - DATE_AREA.w * 0.42) * W;
+      const y0 = (DATE_AREA.cy - DATE_AREA.h * 0.42) * W;
+      const sw = DATE_AREA.w * 0.84 * W;
+      const sh = DATE_AREA.h * 0.84 * W;
+      let hit = 0;
+      const N = 12;
+      const M = 8;
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < M; j++) {
+          const sx = x0 + (sw * (i + 0.5)) / N;
+          const sy = y0 + (sh * (j + 0.5)) / M;
+          if (pearls.some((p) => (p.x - sx) ** 2 + (p.y - sy) ** 2 < p.r * p.r)) hit++;
+        }
+      }
+      return hit / (N * M);
+    };
 
-      {/* ====================================================================
-          RECORD 13 (#rec2443433863) — Fixed Ambient Overlay Video (#bgVideo)
-          ==================================================================== */}
-      <div className="bo-ambient-video-overlay" aria-hidden="true">
-        <video
-          id="bgVideo"
-          src={`${ASSET_BASE}/bg-video.mp4`}
-          autoPlay
-          muted
-          loop
-          playsInline
+    const step = () => {
+      const pushR = W * 0.07;
+      let moving = false;
+      const ccx = DATE_AREA.cx * W;
+      const ccy = DATE_AREA.cy * W;
+      for (const p of pearls) {
+        if (pointer.on) {
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const d = Math.hypot(dx, dy) || 0.001;
+          const reach = pushR + p.r;
+          if (d < reach) {
+            const f = (1 - d / reach) * 1.6;
+            p.vx += (dx / d) * f + (pointer.x - pointer.px) * 0.08;
+            p.vy += (dy / d) * f + (pointer.y - pointer.py) * 0.08;
+          }
+        }
+        if (clearing > 0) {
+          const dx = p.x - ccx;
+          const dy = p.y - ccy;
+          const d = Math.hypot(dx, dy) || 0.001;
+          if (d < W * 0.3) {
+            p.vx += (dx / d) * 0.35;
+            p.vy += (dy / d) * 0.35;
+          }
+        }
+      }
+      // pearls bump into each other
+      for (let i = 0; i < pearls.length; i++) {
+        const a = pearls[i];
+        for (let j = i + 1; j < pearls.length; j++) {
+          const b = pearls[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const min = a.r + b.r;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < min * min && d2 > 0.0001) {
+            const d = Math.sqrt(d2);
+            const o = (min - d) / 2;
+            const nx = dx / d;
+            const ny = dy / d;
+            a.x -= nx * o; a.y -= ny * o;
+            b.x += nx * o; b.y += ny * o;
+            const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (rv < 0) {
+              const imp = rv * 0.5;
+              a.vx += nx * imp; a.vy += ny * imp;
+              b.vx -= nx * imp; b.vy -= ny * imp;
+            }
+          }
+        }
+      }
+      for (const p of pearls) {
+        p.vx *= 0.88;
+        p.vy *= 0.88;
+        p.x += p.vx;
+        p.y += p.vy;
+        const lo = p.r + W * 0.02;
+        const hi = W - p.r - W * 0.02;
+        if (p.x < lo) { p.x = lo; p.vx *= -0.4; }
+        if (p.x > hi) { p.x = hi; p.vx *= -0.4; }
+        if (p.y < lo) { p.y = lo; p.vy *= -0.4; }
+        if (p.y > hi) { p.y = hi; p.vy *= -0.4; }
+        if (Math.abs(p.vx) + Math.abs(p.vy) > 0.03) moving = true;
+      }
+      pointer.px = pointer.x;
+      pointer.py = pointer.y;
+      if (clearing > 0) clearing--;
+      draw();
+
+      if (!done && coverage() < 0.3) {
+        done = true;
+        clearing = 50;
+        setRevealed(true);
+      }
+      if (moving || pointer.on || clearing > 0) {
+        raf = requestAnimationFrame(step);
+      } else {
+        running = false;
+      }
+    };
+
+    const wake = () => {
+      if (running) return;
+      running = true;
+      raf = requestAnimationFrame(step);
+    };
+
+    const toLocal = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * W };
+    };
+    const onMove = (e: PointerEvent) => {
+      const q = toLocal(e);
+      if (!pointer.on) { pointer.px = q.x; pointer.py = q.y; }
+      pointer.x = q.x;
+      pointer.y = q.y;
+      pointer.on = true;
+      wake();
+    };
+    const onLeave = () => { pointer.on = false; };
+    const onDown = (e: PointerEvent) => {
+      // a tap scatters the pearls around the touch point
+      const q = toLocal(e);
+      for (const p of pearls) {
+        const dx = p.x - q.x;
+        const dy = p.y - q.y;
+        const d = Math.hypot(dx, dy) || 0.001;
+        if (d < W * 0.16) {
+          const f = (1 - d / (W * 0.16)) * 9;
+          p.vx += (dx / d) * f;
+          p.vy += (dy / d) * f;
+        }
+      }
+      onMove(e);
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrap);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointerleave', onLeave);
+    canvas.addEventListener('pointerup', onLeave);
+    canvas.addEventListener('pointercancel', onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointerleave', onLeave);
+      canvas.removeEventListener('pointerup', onLeave);
+      canvas.removeEventListener('pointercancel', onLeave);
+    };
+  }, []);
+
+  return (
+    <div className="bo-sdate__wrap">
+      <div ref={wrapRef} className={`bo-sdate__card${revealed ? ' is-revealed' : ''}`}>
+        <img
+          className="bo-sdate__img"
+          src={`${ASSET_BASE}/pearl-card-reveal.webp`}
+          alt=""
+          width={736}
+          height={734}
+          loading="lazy"
         />
+        <div className="bo-sdate__date" aria-label={date.label}>
+          <span className="bo-sdate__weekday">{date.weekday}</span>
+          <span className="bo-sdate__day">{date.day}</span>
+          <span className="bo-sdate__month">{date.monthYear}</span>
+        </div>
+        <canvas ref={canvasRef} className="bo-sdate__pearls" aria-hidden="true" />
       </div>
+      <p className="bo-sdate__hint" aria-hidden={revealed}>
+        {revealed ? 'We can\u2019t wait to celebrate with you' : 'Brush the pearls aside to reveal our date'}
+      </p>
     </div>
   );
 }

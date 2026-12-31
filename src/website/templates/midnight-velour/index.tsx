@@ -1,79 +1,103 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, Heart, MapPin, Send } from 'lucide-react';
 import type { WebsiteTemplateProps } from '../types';
-import { useWeddingTemplateData } from '../shared/useWeddingTemplateData';
+import { openMapsForVenue, useWeddingTemplateData } from '../shared/useWeddingTemplateData';
+import { sortEventsByDate } from '@/app/rsvp/[id]/components/EventCard';
+import rs from '@/app/rsvp/[id]/rsvp.module.css';
+import { parseWeddingDate } from '@/lib/format-date';
 import './midnight-velour.css';
 
 const ASSET_BASE = '/website-templates/midnight-velour/assets';
 
-const DRINK_OPTIONS = [
-    'Champagne',
-    'White wine',
-    'Red wine',
-    'Vodka',
-    'Whiskey',
-    'Martini',
-    'I do not drink alcohol',
+// Little twinkles scattered around the save-the-date ring: [left %, top %, delay s].
+const SDATE_TWINKLES: Array<[number, number, number]> = [
+    [14, 30, 0], [22, 14, 1.4], [40, 6, 2.6], [66, 9, 0.8], [82, 22, 2.1], [88, 46, 0.3],
+    [80, 70, 1.8], [62, 80, 2.9], [36, 80, 1.1], [16, 64, 2.4], [8, 46, 0.6], [72, 40, 3.2],
 ];
 
 export default function MidnightVelourTemplate({
     wedding,
     isPreview = false,
 }: WebsiteTemplateProps) {
-    const {
+    const data = useWeddingTemplateData(wedding, isPreview);
+    const { brideName, groomName, brideFirst, primaryDateStr, events } = data;
+
+    // ─── Field mapping: same sources & fallbacks as Royal Sanctuary / Modern Romance ───
+    // Names from the details form, in "Creating Invite For" order (Wedding.brideFirst).
+    const displayBride = brideName.split(' ')[0] || brideName;
+    const displayGroom = groomName.split(' ')[0] || groomName;
+    const coupleFirst = brideFirst ? displayBride : displayGroom;
+    const coupleSecond = brideFirst ? displayGroom : displayBride;
+    // Not a real wedding: keeps the template's sample map.
+    const isDefaultSample = !wedding?.id || wedding.id === 'sample' || wedding.id === 'preview';
+
+    // Wedding date as DD.MM.YYYY (empty when none is set).
+    const formattedDateDot = useMemo(() => {
+        const d = parseWeddingDate(primaryDateStr);
+        if (!d) return '';
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}.${mm}.${d.getFullYear()}`;
+    }, [primaryDateStr]);
+
+    // Families: full names and parents as entered ("Mr. & Mrs." added to bare names).
+    const familyBlocks = useMemo(() => {
+        const bride = {
+            key: 'bride',
+            name: brideName,
+            rel: 'Daughter of',
+            parents: data.brideParentsFormatted || data.rawBrideParents || '',
+        };
+        const groom = {
+            key: 'groom',
+            name: groomName,
+            rel: 'Son of',
+            parents: data.groomParentsFormatted || data.rawGroomParents || '',
+        };
+        return brideFirst ? [bride, groom] : [groom, bride];
+    }, [
+        brideFirst,
         brideName,
         groomName,
-        primaryDateStr,
-        venueLocation,
-        events,
-        step,
-        guestName,
-        setGuestName,
-        setStatus,
-        handleSubmit,
-    } = useWeddingTemplateData(wedding, isPreview);
+        data.brideParentsFormatted,
+        data.rawBrideParents,
+        data.groomParentsFormatted,
+        data.rawGroomParents,
+    ]);
 
-    const isDefaultSample = useMemo(() => {
-        const pair = `${brideName} ${groomName}`.toLowerCase();
-        return (
-            !wedding ||
-            pair.includes('anjali') ||
-            pair.includes('rahul') ||
-            pair.includes('aarav') ||
-            pair.includes('meera') ||
-            pair.includes('priya')
-        );
-    }, [wedding, brideName, groomName]);
+    // Ceremonies: every event the couple added, in date order.
+    const ceremonies = useMemo(() => sortEventsByDate(events), [events]);
 
-    const displayBride = isDefaultSample
-        ? 'Laura'
-        : brideName.split(' ')[0] || 'Laura';
-    const displayGroom = isDefaultSample
-        ? 'Stephan'
-        : groomName.split(' ')[0] || 'Stephan';
+    // Save the date: the wedding date inside the gold ring (hidden when no date is set).
+    const saveDate = useMemo(() => {
+        const d = parseWeddingDate(primaryDateStr);
+        if (!d) return null;
+        return {
+            weekday: d.toLocaleDateString('en-GB', { weekday: 'long' }),
+            day: String(d.getDate()),
+            monthYear: d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+        };
+    }, [primaryDateStr]);
 
-    // Format primary date as DD.MM.YYYY (defaulting to 19.09.2026 for replica fidelity)
-    const formattedDateDot = useMemo(() => {
-        if (isDefaultSample || !primaryDateStr) return '19.09.2026';
-        const d = new Date(primaryDateStr);
-        if (Number.isNaN(d.getTime())) return '19.09.2026';
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const yyyy = d.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
-    }, [isDefaultSample, primaryDateStr]);
-
-    const formattedNextDayDot = useMemo(() => {
-        if (isDefaultSample || !primaryDateStr) return '20.09.2026';
-        const d = new Date(primaryDateStr);
-        if (Number.isNaN(d.getTime())) return '20.09.2026';
-        d.setDate(d.getDate() + 1);
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const yyyy = d.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
-    }, [isDefaultSample, primaryDateStr]);
+    // RSVP: preview / sample sites show the thank-you without saving anything.
+    const rsvpIsPreview = isDefaultSample || isPreview;
+    const handleRsvpSubmit = (e: React.FormEvent) => {
+        if (!rsvpIsPreview) {
+            void data.handleSubmit(e);
+            return;
+        }
+        e.preventDefault();
+        if (!data.guestName.trim()) {
+            data.setNameError(true);
+            document.getElementById('rsvp-guest-name')?.focus();
+            return;
+        }
+        data.setNameError(false);
+        data.setStep('SUCCESS');
+    };
 
     // Preloader & Golden Stage Curtain state
     const [preloaderFading, setPreloaderFading] = useState(false);
@@ -111,30 +135,15 @@ export default function MidnightVelourTemplate({
             triggerOpeningSequence();
         }, 2200);
         return () => clearTimeout(timer);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Live Countdown Timer (#rec2225136933)
-    const targetTimestamp = useMemo(() => {
-        if (!isDefaultSample && primaryDateStr) {
-            const parsed = new Date(primaryDateStr).getTime();
-            if (!Number.isNaN(parsed) && parsed > Date.now()) {
-                return parsed;
-            }
-        }
-        const defaultTarget = new Date('2026-12-19T00:00:00').getTime();
-        if (defaultTarget > Date.now()) {
-            return defaultTarget;
-        }
-        return Date.now() + 95 * 24 * 60 * 60 * 1000;
-    }, [isDefaultSample, primaryDateStr]);
+    const targetTimestamp = useMemo(
+        () => parseWeddingDate(primaryDateStr, data.primaryTimeStr)?.getTime() ?? 0,
+        [primaryDateStr, data.primaryTimeStr]
+    );
 
-    const [countdown, setCountdown] = useState({
-        days: 95,
-        hours: 12,
-        minutes: 34,
-        seconds: 56,
-    });
+    const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
     useEffect(() => {
         const updateTimer = () => {
@@ -181,33 +190,6 @@ export default function MidnightVelourTemplate({
         return () => observer.disconnect();
     }, []);
 
-    // RSVP local state (wired to useWeddingTemplateData)
-    const [attendanceChoice, setAttendanceChoice] = useState<string>('Yes, I will');
-    const [selectedDrinks, setSelectedDrinks] = useState<string[]>(['Champagne']);
-
-    const handleAttendanceChange = (val: string) => {
-        setAttendanceChoice(val);
-        if (val === 'Unfortunately, I can not :(') {
-            setStatus('declined');
-        } else if (val === 'I will tell you a bit later') {
-            setStatus('maybe');
-        } else {
-            setStatus('attending');
-        }
-    };
-
-    const toggleDrink = (drink: string) => {
-        setSelectedDrinks((prev) =>
-            prev.includes(drink) ? prev.filter((d) => d !== drink) : [...prev, drink]
-        );
-    };
-
-    const onRsvpSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!guestName.trim()) return;
-        handleSubmit(e);
-    };
-
     const scrollToInvitationCard = () => {
         const el = document.getElementById('mv-dear-section');
         if (el) {
@@ -215,11 +197,13 @@ export default function MidnightVelourTemplate({
         }
     };
 
-    // Custom events fallback if user customized events
-    const hasCustomEvents = !isDefaultSample && events && events.length > 0;
-
     return (
         <div className="mv-root" ref={rootRef}>
+            <div
+                className="mv-page-bg"
+                style={{ backgroundImage: `url(${ASSET_BASE}/page-bg.webp)` }}
+                aria-hidden="true"
+            />
             {/* ================================================================
                 RECORD 10: PRELOADER & PARTING GOLDEN CURTAINS (#rec2225137013)
                ================================================================ */}
@@ -257,18 +241,15 @@ export default function MidnightVelourTemplate({
             )}
 
             {/* ================================================================
-                RECORD 1: HERO VIDEO SECTION (#rec2225136913)
+                RECORD 1: HERO — starry floral arch (#rec2225136913)
                ================================================================ */}
             <section className="mv-record mv-rec-hero">
                 <div className="mv-stage mv-rec-hero">
                     <div className="mv-hero-video-wrap">
-                        <video
+                        <img
                             className="mv-hero-video"
-                            src={`${ASSET_BASE}/hero-video.mp4`}
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
+                            src={`${ASSET_BASE}/hero-arch.webp`}
+                            alt=""
                         />
                     </div>
 
@@ -279,7 +260,7 @@ export default function MidnightVelourTemplate({
                         className="mv-hero-names mv-anim mv-anim-fadein"
                         data-delay="350"
                     >
-                        {displayBride} &amp; {displayGroom}
+                        {coupleFirst} &amp; {coupleSecond}
                     </div>
 
                     <div
@@ -322,43 +303,79 @@ export default function MidnightVelourTemplate({
             </section>
 
             {/* ================================================================
-                RECORD 2: DEAR FRIENDS AND FAMILY CARD (#rec2225136923)
+                RECORD 2: FAMILIES — the bride's and groom's parents
                ================================================================ */}
-            <section id="mv-dear-section" className="mv-record mv-rec-dear">
-                <div className="mv-stage mv-rec-dear">
-                    <div
-                        className="mv-dear-card mv-anim mv-anim-fadeinup"
-                        data-delay="350"
-                    />
-                    <h2
-                        className="mv-dear-title mv-anim mv-anim-fadeinup"
-                        data-delay="350"
-                    >
-                        Dear friends and family
-                    </h2>
-                    <p
-                        className="mv-dear-p1 mv-anim mv-anim-fadeinup"
-                        data-delay="350"
-                    >
-                        This autumn, a very special and happy event is going to happen -
-                        our wedding!
+            <section id="mv-dear-section" className="mv-record mv-family">
+                <div className="mv-family__card mv-anim mv-anim-fadeinup" data-delay="350">
+                    <h2 className="mv-family__title">Together with their families</h2>
+                    {familyBlocks.map((f, i) => (
+                        <React.Fragment key={f.key}>
+                            {i === 1 && <p className="mv-family__amp">&amp;</p>}
+                            <div className="mv-family__person">
+                                <h3 className="mv-family__name">{f.name}</h3>
+                                {f.parents && (
+                                    <>
+                                        <p className="mv-family__rel">{f.rel}</p>
+                                        <p className="mv-family__parents">{f.parents}</p>
+                                    </>
+                                )}
+                            </div>
+                        </React.Fragment>
+                    ))}
+                    <p className="mv-family__closing">
+                        request the pleasure of your company to celebrate their wedding
                     </p>
-                    <p
-                        className="mv-dear-p2 mv-anim mv-anim-fadeinup"
-                        data-delay="350"
-                    >
-                        We can’t imagine this day without our closest people. So, we’re
-                        very excited to invite you to join and share this wonderful day
-                        with us.
-                    </p>
+                    {data.invitationMessage && (
+                        <p className="mv-family__message">&ldquo;{data.invitationMessage}&rdquo;</p>
+                    )}
                     <img
                         src={`${ASSET_BASE}/floral-dear.png`}
                         alt=""
-                        className="mv-dear-floral mv-anim mv-anim-fadeinleft"
+                        className="mv-family__floral mv-anim mv-anim-fadeinleft"
                         data-delay="350"
                     />
                 </div>
             </section>
+
+            {/* ================================================================
+                SAVE THE DATE — the wedding date inside the gold ring
+               ================================================================ */}
+            {saveDate && (
+                <section className="mv-record mv-sdate" aria-label="Save the date">
+                    <h2 className="mv-sdate__title mv-anim mv-anim-fadein" data-delay="200">
+                        Save the Date
+                    </h2>
+                    <div className="mv-sdate__ring mv-anim mv-anim-fadein" data-delay="300">
+                        <img
+                            className="mv-sdate__img"
+                            src={`${ASSET_BASE}/save-date-ring.webp`}
+                            alt=""
+                            width={736}
+                            height={724}
+                            loading="lazy"
+                        />
+                        {/* sparkles travelling around the ring, with a short trail */}
+                        {[0, 1, 2, 3].map((k) => (
+                            <span key={k} className={`mv-sdate__orbit mv-sdate__orbit--${k}`} aria-hidden="true">
+                                <span className="mv-sdate__spark" />
+                            </span>
+                        ))}
+                        {SDATE_TWINKLES.map(([x, y, d], k) => (
+                            <span
+                                key={`t${k}`}
+                                className="mv-sdate__twinkle"
+                                style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }}
+                                aria-hidden="true"
+                            />
+                        ))}
+                        <div className="mv-sdate__date">
+                            <span className="mv-sdate__weekday">{saveDate.weekday}</span>
+                            <span className="mv-sdate__day">{saveDate.day}</span>
+                            <span className="mv-sdate__month">{saveDate.monthYear}</span>
+                        </div>
+                    </div>
+                </section>
+            )}
 
             {/* ================================================================
                 RECORD 3: COUNTDOWN (#rec2225136933)
@@ -400,431 +417,284 @@ export default function MidnightVelourTemplate({
             </section>
 
             {/* ================================================================
-                RECORD 4: EVENT TIMELINE (#rec2225136953)
+                RECORD 4: CEREMONIES — each event's details on the floral frame
                ================================================================ */}
-            <section className="mv-record mv-rec-timeline">
-                <div className="mv-stage mv-rec-timeline">
-                    <img
-                        src={`${ASSET_BASE}/floral-timeline-top.png`}
-                        alt=""
-                        className="mv-timeline-floral-top mv-anim mv-anim-fadeinright"
-                        data-delay="300"
-                    />
-
-                    <img
-                        src={`${ASSET_BASE}/couple-timeline-arch.png`}
-                        alt={`${displayBride} & ${displayGroom}`}
-                        className="mv-timeline-arch-img"
-                    />
-
-                    <div className="mv-timeline-card" />
-
-                    <h2
-                        className="mv-timeline-heading mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                    >
+            {ceremonies.length > 0 && (
+                <section className="mv-record mv-cer" aria-label="Ceremonies">
+                    <h2 className="mv-cer__heading mv-anim mv-anim-fadein" data-delay="200">
                         Event timeline
                     </h2>
-
-                    <div
-                        className="mv-timeline-date1 mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                    >
-                        {formattedDateDot}
-                    </div>
-
-                    {hasCustomEvents ? (
-                        <div
-                            className="mv-timeline-list1 mv-anim mv-anim-fadeinup"
-                            data-delay="300"
-                        >
-                            {events.map((ev, idx) => (
-                                <div key={ev.id || idx} style={{ marginBottom: '10px' }}>
-                                    <div>
-                                        {ev.formattedTime || ev.time || '12:00'} - {ev.displayTitle}
-                                    </div>
-                                    {ev.venue && (
-                                        <div
-                                            style={{
-                                                fontSize: '15px',
-                                                lineHeight: 1.3,
-                                                opacity: 0.85,
-                                            }}
+                    <div className="mv-cer__list">
+                        {ceremonies.map((ev, i) => (
+                            <article
+                                key={ev.id || i}
+                                className="mv-cer__card mv-anim mv-anim-fadeinup"
+                                data-delay="200"
+                            >
+                                <img
+                                    className="mv-cer__frame"
+                                    src={`${ASSET_BASE}/ceremony-frame.webp`}
+                                    alt=""
+                                    width={736}
+                                    height={736}
+                                    loading="lazy"
+                                />
+                                <div className="mv-cer__content">
+                                    <h3 className="mv-cer__name">{ev.displayTitle}</h3>
+                                    {ev.formattedDate && <p className="mv-cer__date">{ev.formattedDate}</p>}
+                                    {ev.formattedTime && <p className="mv-cer__time">{ev.formattedTime}</p>}
+                                    {ev.venueText && (
+                                        <>
+                                            <span className="mv-cer__rule" aria-hidden="true" />
+                                            <p className="mv-cer__venue">{ev.venueText}</p>
+                                        </>
+                                    )}
+                                    {ev.hasVenueLocation && (
+                                        <button
+                                            type="button"
+                                            className="mv-cer__map"
+                                            onClick={() => openMapsForVenue(ev.mapLink, ev.venueText)}
                                         >
-                                            at {ev.venue}
-                                        </div>
+                                            <MapPin size={13} aria-hidden="true" />
+                                            View on map
+                                        </button>
                                     )}
                                 </div>
+                            </article>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            <section className="mv-rsvp-band" id="rsvp" aria-label="RSVP">
+              <div className="mv-rsvp-inner">
+                <section id="rsvp-section" className={rs.rsvpSection}>
+                  {data.step === 'INVITE' ? (
+                    <>
+                      <div className={rs.sectionHeaderWrap}>
+                        <span className={rs.sectionSubHead}>JOIN THE CELEBRATION</span>
+                        <h2 className={rs.sectionTitle}>Confirm Your Presence</h2>
+                        <p className={rs.sectionSubtitle}>Please let us know if you can join our celebration</p>
+                      </div>
+      
+                      <form id="rsvp-form" className={rs.form} onSubmit={handleRsvpSubmit} noValidate>
+                        <div className={rs.field}>
+                          <label className={rs.fieldLabel}>
+                            <span>Will you be attending?</span>
+                          </label>
+                          <div className={rs.segmentedControl}>
+                            {(
+                              [
+                                { id: 'attending', label: "I'll be there 🎉" },
+                                { id: 'maybe', label: 'Will try 🤞' },
+                                { id: 'declined', label: 'Sending wishes 💛' },
+                              ] as const
+                            ).map((opt) => (
+                              <motion.button
+                                key={opt.id}
+                                type="button"
+                                className={rs.segmentedTab}
+                                data-active={data.status === opt.id}
+                                aria-pressed={data.status === opt.id}
+                                onClick={() => data.setStatus(opt.id)}
+                                whileTap={{ scale: 0.96 }}
+                              >
+                                {data.status === opt.id && (
+                                  <motion.div
+                                    layoutId="mv-active-pill"
+                                    className={rs.segmentedPill}
+                                    transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }}
+                                  />
+                                )}
+                                <span className={rs.segmentedLabel}>{opt.label}</span>
+                              </motion.button>
                             ))}
+                          </div>
+                          <div className={rs.feedbackMessage}>
+                            {data.status === 'attending' && "Can't wait to celebrate with you 🎉"}
+                            {data.status === 'maybe' && 'Hope you can make it 🤍'}
+                            {data.status === 'declined' && 'Your warm wishes mean so much 💛'}
+                          </div>
                         </div>
-                    ) : (
-                        <>
-                            <div
-                                className="mv-timeline-list1 mv-anim mv-anim-fadeinup"
-                                data-delay="300"
-                            >
-                                12:00 - Wedding ceremony
-                                <br />
-                                13:30 - Transfer
-                                <br />
-                                14:00 - Cocktail hour
-                                <br />
-                                15:00 - Newly wed’s first dance
-                                <br />
-                                15:30 - Dinner
-                                <br />
-                                17:00 - Party
-                                <br />
-                                21:00 - Closing
+      
+                        <div className={rs.field}>
+                          <label htmlFor="rsvp-guest-name" className={rs.fieldLabel}>
+                            <span>Your Full Name</span>
+                            {data.nameError && <span className={rs.fieldErrorText}>Name is required</span>}
+                          </label>
+                          <input
+                            id="rsvp-guest-name"
+                            type="text"
+                            autoComplete="name"
+                            placeholder="e.g. Rahul Patil / The Sharma Family"
+                            className={`${rs.input} ${data.nameError ? rs.inputError : ''}`}
+                            value={data.guestName}
+                            onChange={(e) => {
+                              data.setGuestName(e.target.value);
+                              if (e.target.value.trim()) data.setNameError(false);
+                            }}
+                          />
+                        </div>
+      
+                        <div className={rs.row}>
+                          <div className={rs.field}>
+                            <label className={rs.fieldLabel}>
+                              <span>Total Guests</span>
+                            </label>
+                            <div className={rs.stepperWrap}>
+                              <motion.button
+                                type="button"
+                                className={rs.stepperBtn}
+                                onClick={data.decrementGuests}
+                                disabled={data.adultCount <= 1}
+                                aria-label="Fewer guests"
+                                whileTap={{ scale: 0.92 }}
+                              >
+                                -
+                              </motion.button>
+                              <div className={rs.stepperValueBox}>
+                                <AnimatePresence mode="popLayout" initial={false}>
+                                  <motion.span
+                                    key={data.adultCount}
+                                    className={rs.stepperValue}
+                                    initial={{ y: data.stepperDir === 'up' ? 12 : -12, opacity: 0 }}
+                                    animate={{ y: 0, opacity: 1 }}
+                                    exit={{ y: data.stepperDir === 'up' ? -12 : 12, opacity: 0 }}
+                                    transition={{ type: 'spring', bounce: 0, duration: 0.22 }}
+                                  >
+                                    {data.adultCount}
+                                  </motion.span>
+                                </AnimatePresence>
+                              </div>
+                              <motion.button
+                                type="button"
+                                className={rs.stepperBtn}
+                                onClick={data.incrementGuests}
+                                aria-label="More guests"
+                                whileTap={{ scale: 0.92 }}
+                              >
+                                +
+                              </motion.button>
                             </div>
-
-                            <div
-                                className="mv-timeline-sub1a mv-anim mv-anim-fadeinup"
-                                data-delay="300"
-                            >
-                                at The Heerenhuys
-                            </div>
-
-                            <div
-                                className="mv-timeline-sub1b mv-anim mv-anim-fadeinup"
-                                data-delay="300"
-                            >
-                                at the Sebastian restaurant
-                            </div>
-
-                            <div
-                                className="mv-timeline-date2 mv-anim mv-anim-fadeinup"
-                                data-delay="300"
-                            >
-                                {formattedNextDayDot}
-                            </div>
-
-                            <div
-                                className="mv-timeline-list2 mv-anim mv-anim-fadeinup"
-                                data-delay="300"
-                            >
-                                11:00 - Meeting at the hotel
-                                <br />
-                                12:00 - Pool party
-                            </div>
-
-                            <div
-                                className="mv-timeline-sub2a mv-anim mv-anim-fadeinup"
-                                data-delay="300"
-                            >
-                                Mijnsherenlaan 9, 3081 GA
-                            </div>
-                        </>
-                    )}
-                </div>
-            </section>
-
-            {/* ================================================================
-                RECORD 5: DRESS CODE & ORGANIZATIONAL ASPECTS (#rec2225136963)
-               ================================================================ */}
-            <section className="mv-record mv-rec-dress">
-                <div className="mv-stage mv-rec-dress">
-                    <h2
-                        className="mv-dress-heading mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                    >
-                        Dress code
-                    </h2>
-
-                    <p
-                        className="mv-dress-subtitle mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                    >
-                        We would be grateful if you respect the color palette of our
-                        wedding while choosing your outfit
-                    </p>
-
-                    {/* 5 Dress code color swatches */}
-                    <div
-                        className="mv-swatch mv-swatch-1 mv-anim mv-anim-fadeinleft"
-                        data-delay="300"
-                    />
-                    <div
-                        className="mv-swatch mv-swatch-2 mv-anim mv-anim-fadeinleft"
-                        data-delay="500"
-                    />
-                    <div
-                        className="mv-swatch mv-swatch-3 mv-anim mv-anim-fadeinleft"
-                        data-delay="700"
-                    />
-                    <div
-                        className="mv-swatch mv-swatch-4 mv-anim mv-anim-fadeinleft"
-                        data-delay="900"
-                    />
-                    <div
-                        className="mv-swatch mv-swatch-5 mv-anim mv-anim-fadeinleft"
-                        data-delay="1100"
-                    />
-
-                    {/* 7 Outfit Inspiration Photos */}
-                    <div
-                        className="mv-dress-photo mv-dress-wide"
-                        style={{
-                            backgroundImage: `url('${ASSET_BASE}/dress-wide.png')`,
-                        }}
-                    />
-                    <div
-                        className="mv-dress-photo mv-dress-1 mv-anim mv-anim-fadeinleft"
-                        data-delay="500"
-                        style={{
-                            backgroundImage: `url('${ASSET_BASE}/dress-1.png')`,
-                        }}
-                    />
-                    <div
-                        className="mv-dress-photo mv-dress-2 mv-anim mv-anim-fadeinleft"
-                        data-delay="300"
-                        style={{
-                            backgroundImage: `url('${ASSET_BASE}/dress-2.png')`,
-                        }}
-                    />
-                    <div
-                        className="mv-dress-photo mv-dress-3 mv-anim mv-anim-fadeinright"
-                        data-delay="300"
-                        style={{
-                            backgroundImage: `url('${ASSET_BASE}/dress-3.png')`,
-                        }}
-                    />
-                    <div
-                        className="mv-dress-photo mv-dress-4 mv-anim mv-anim-fadeinright"
-                        data-delay="500"
-                        style={{
-                            backgroundImage: `url('${ASSET_BASE}/dress-4.png')`,
-                        }}
-                    />
-                    <div
-                        className="mv-dress-photo mv-dress-5 mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                        style={{
-                            backgroundImage: `url('${ASSET_BASE}/dress-5.png')`,
-                        }}
-                    />
-                    <div
-                        className="mv-dress-photo mv-dress-6 mv-anim mv-anim-fadeinup"
-                        data-delay="500"
-                        style={{
-                            backgroundImage: `url('${ASSET_BASE}/dress-6.png')`,
-                        }}
-                    />
-
-                    {/* Let's celebrate! + Floral */}
-                    <div
-                        className="mv-celebrate-heading mv-anim mv-anim-fadein"
-                        data-delay="300"
-                    >
-                        Let ’s celebrate!
-                    </div>
-
-                    <img
-                        src={`${ASSET_BASE}/floral-celebrate-right.png`}
-                        alt=""
-                        className="mv-celebrate-floral-right mv-anim mv-anim-fadeinleft"
-                        data-delay="300"
-                    />
-
-                    {/* Organizational aspects card */}
-                    <div className="mv-org-card" />
-
-                    <h2
-                        className="mv-org-heading mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                    >
-                        Organizational aspects
-                    </h2>
-
-                    <p
-                        className="mv-org-p1 mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                    >
-                        Even though we like flowers, we won’t have enough time to enjoy
-                        their beauty as leaving for our honeymoon right after the wedding.
-                        Instead, we’d be happy if you bring a bottle of your favorite wine
-                        with a tiny note to remind us about this day.
-                    </p>
-
-                    <p
-                        className="mv-org-p2 mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                    >
-                        If you want to prepare a surprise for us or have any questions
-                        about the event, don’t hesitate to contact our organizer Victoria{' '}
-                        <strong style={{ fontWeight: 700 }}>+31600000000</strong>
-                    </p>
-
-                    <img
-                        src={`${ASSET_BASE}/floral-org-bottom.png`}
-                        alt=""
-                        className="mv-org-floral-bottom mv-anim mv-anim-fadeinright"
-                        data-delay="300"
-                    />
-                </div>
-            </section>
-
-            {/* ================================================================
-                RECORD 6: RSVP FORM CARD (#rec2225136973)
-               ================================================================ */}
-            <section className="mv-record mv-rec-rsvp">
-                <div className="mv-stage mv-rec-rsvp">
-                    <img
-                        src={`${ASSET_BASE}/couple-rsvp-arch.png`}
-                        alt={`${displayBride} & ${displayGroom}`}
-                        className="mv-rsvp-arch-img"
-                    />
-
-                    <div className="mv-rsvp-card" />
-
-                    <h2
-                        className="mv-rsvp-heading mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                    >
-                        Please confirm
-                        <br />
-                        your attendance
-                    </h2>
-
-                    <div
-                        className="mv-rsvp-form-wrap mv-anim mv-anim-fadeinup"
-                        data-delay="300"
-                    >
-                        {step === 'SUCCESS' ? (
-                            <div className="mv-rsvp-success">
-                                Thank you, <strong>{guestName}</strong>! Your response (
-                                <em>{attendanceChoice}</em>) has been saved.
-                            </div>
-                        ) : (
-                            <form onSubmit={onRsvpSubmit}>
-                                <div className="mv-form-group">
-                                    <label
-                                        htmlFor="mv-guest-name"
-                                        className="mv-form-label"
-                                    >
-                                        Your name
-                                    </label>
-                                    <input
-                                        id="mv-guest-name"
-                                        type="text"
-                                        className="mv-form-input"
-                                        placeholder="Name Surname"
-                                        value={guestName}
-                                        onChange={(e) => setGuestName(e.target.value)}
-                                        required
-                                    />
-                                </div>
-
-                                <div className="mv-form-group">
-                                    <div className="mv-form-label">Will you come?</div>
-                                    <div className="mv-radio-list">
-                                        {[
-                                            'Yes, I will',
-                                            'Unfortunately, I can not :(',
-                                            'I will tell you a bit later',
-                                        ].map((option) => (
-                                            <label
-                                                key={option}
-                                                className="mv-choice-item"
-                                            >
-                                                <input
-                                                    type="radio"
-                                                    name="mv-attendance"
-                                                    value={option}
-                                                    checked={attendanceChoice === option}
-                                                    onChange={() =>
-                                                        handleAttendanceChange(option)
-                                                    }
-                                                />
-                                                <span>{option}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="mv-form-group">
-                                    <div className="mv-form-label">
-                                        What would you like to drink?
-                                    </div>
-                                    <div className="mv-checkbox-list">
-                                        {DRINK_OPTIONS.map((drink) => (
-                                            <label key={drink} className="mv-choice-item">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedDrinks.includes(
-                                                        drink
-                                                    )}
-                                                    onChange={() => toggleDrink(drink)}
-                                                />
-                                                <span>{drink}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <button type="submit" className="mv-submit-btn">
-                                    SUBMIT
-                                </button>
-                            </form>
+                          </div>
+      
+                          <div className={rs.field}>
+                            <label htmlFor="rsvp-guest-phone" className={rs.fieldLabel}>
+                              <span>Phone Number</span>
+                            </label>
+                            <input
+                              id="rsvp-guest-phone"
+                              type="tel"
+                              autoComplete="tel"
+                              placeholder="e.g. 9876543210"
+                              className={rs.input}
+                              value={data.phone}
+                              onChange={(e) => data.setPhone(e.target.value)}
+                            />
+                          </div>
+                        </div>
+      
+                        {data.formattedRsvpDeadline && (
+                          <p className={rs.deadlineNotice}>
+                            Kindly confirm your attendance by <strong>{data.formattedRsvpDeadline}</strong>
+                          </p>
                         )}
+      
+                        {data.submitError && (
+                          <div className={rs.errorMessage} role="alert">
+                            {data.submitError}
+                          </div>
+                        )}
+      
+                        <motion.button
+                          type="submit"
+                          className={rs.submitButton}
+                          disabled={data.isSubmitting}
+                          whileTap={{ scale: 0.97 }}
+                        >
+                          {data.isSubmitting ? (
+                            <span className={rs.submittingWrap}>
+                              <span className={rs.spinner} /> Sending Response…
+                            </span>
+                          ) : (
+                            <>
+                              <Send size={18} /> Confirm My Presence
+                            </>
+                          )}
+                        </motion.button>
+                      </form>
+                    </>
+                  ) : (
+                    <div className={rs.successContent} role="status">
+                      <div className={rs.successIcon}>
+                        <Check size={42} strokeWidth={3} />
+                      </div>
+                      <h2 className={rs.successTitle}>
+                        {data.step === 'ALREADY_REGISTERED'
+                          ? 'You have already responded'
+                          : `Thank You${data.guestName.trim() ? `, ${data.guestName.trim()}` : ''}!`}
+                      </h2>
+                      <p className={rs.successText}>
+                        {data.step === 'ALREADY_REGISTERED'
+                          ? 'We have your RSVP. Thank you for letting us know!'
+                          : data.status === 'declined'
+                            ? 'Thank you for your warm wishes. You will be missed, but your blessings mean the world to us.'
+                            : data.status === 'maybe'
+                              ? 'We hope you can make it — crossing our fingers to see you there!'
+                              : 'Your presence has been confirmed. We cannot wait to celebrate these joyous moments with you!'}
+                      </p>
+                      {data.status !== 'declined' && data.formattedPrimaryDate && (
+                        <div className={rs.seeYouBadge}>
+                          <span>See you on {data.formattedPrimaryDate}!</span>
+                        </div>
+                      )}
+                      {data.step === 'ALREADY_REGISTERED' && (
+                        <button type="button" className={rs.actionBtn} onClick={data.handleResetAndInvite}>
+                          Update my response
+                        </button>
+                      )}
+                      {data.step === 'SUCCESS' && rsvpIsPreview && (
+                        <p className="mv-rsvp-preview-note">(Preview — responses are recorded once the site is live.)</p>
+                      )}
                     </div>
+                  )}
+                </section>
+      
+                <div className={rs.ornamentDivider} aria-hidden="true">
+                  <div className={rs.ornamentLine} />
+                  <span>✦ ❦ ✦</span>
+                  <div className={rs.ornamentLine} />
                 </div>
+      
+                <footer className={`${rs.websiteFooter} mv-rsvp-thanks`}>
+                  <div className={rs.thankYouSection}>
+                    <div className={rs.thankYouHeart}>
+                      <Heart size={22} fill="#C5A059" color="#C5A059" />
+                    </div>
+                    <span className={rs.thankYouEyebrow}>WITH GRATEFUL HEARTS</span>
+                    <h2 className={rs.thankYouTitle}>Thank You</h2>
+                    <div className={rs.thankYouDivider} aria-hidden="true">
+                      <div className={rs.thankYouDividerLine} />
+                      <span>✦</span>
+                      <div className={rs.thankYouDividerLine} />
+                    </div>
+                    <p className={rs.thankYouMessage}>
+                      Your presence and blessings will make our celebration complete. We would be honoured to
+                      share this beautiful beginning with you.
+                    </p>
+                    <p className={rs.thankYouSignoff}>
+                      With love, {coupleFirst} &amp; {coupleSecond}
+                    </p>
+                    <p className={rs.welcomingText}>Our families look forward to welcoming you</p>
+                  </div>
+                  <a href="/" className={rs.poweredByCard}>
+                    crafted with love on
+                    <img src="/logo.png" alt="Nimantran Studio" className={rs.brandLogo} />
+                  </a>
+                </footer>
+              </div>
             </section>
 
-            {/* ================================================================
-                RECORD 7 & 8: THE LOCATION & GOOGLE MAP (#rec2225136983 & #rec2225136993)
-               ================================================================ */}
-            <section className="mv-record mv-rec-location-title">
-                <div className="mv-stage mv-rec-location-title">
-                    <h2
-                        className="mv-location-heading mv-anim mv-anim-fadein"
-                        data-delay="300"
-                    >
-                        The location
-                    </h2>
-                </div>
-            </section>
-
-            <section className="mv-rec-map">
-                <iframe
-                    title={
-                        !isDefaultSample && venueLocation
-                            ? venueLocation
-                            : 'La Perle du Lac'
-                    }
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2760.4956791642067!2d6.149449776152988!3d46.22048777109638!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x478c652572e5488b%3A0x1a0ae55abcf0f170!2sLa%20Perle%20du%20Lac!5e0!3m2!1sru!2sru!4v1745688894013!5m2!1sru!2sru"
-                    className="mv-map-iframe"
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                />
-            </section>
-
-            {/* ================================================================
-                RECORD 9: FOOTER (#rec2225137003)
-               ================================================================ */}
-            <footer className="mv-record mv-rec-footer">
-                <div className="mv-stage mv-rec-footer">
-                    <div
-                        className="mv-footer-hope mv-anim mv-anim-fadein"
-                        data-delay="350"
-                    >
-                        Hope to see you there
-                    </div>
-                    <div
-                        className="mv-footer-names mv-anim mv-anim-fadein"
-                        data-delay="350"
-                    >
-                        {displayBride} and {displayGroom}
-                    </div>
-                    <img
-                        src={`${ASSET_BASE}/footer-icon.png`}
-                        alt=""
-                        className="mv-footer-icon mv-anim mv-anim-fadein"
-                        data-delay="350"
-                    />
-                </div>
-            </footer>
         </div>
     );
 }

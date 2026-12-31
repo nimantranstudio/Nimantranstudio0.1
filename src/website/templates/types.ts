@@ -28,6 +28,11 @@ export interface WebsiteWedding {
     invitationMessage?: string;
     rsvpContact?: string;
     rsvpDeadline?: string | null;
+    /**
+     * Per-wedding display options (Wedding.siteOptions), e.g. sortEventsByDate,
+     * eventGetDirections, eventAddToCalendar. Read with readSiteOptions().
+     */
+    siteOptions?: unknown;
     events: WebsiteEvent[];
 }
 

@@ -905,3 +905,320 @@ to {
   right: 16px;
 }
 
+
+
+/* ==========================================================================
+   Opening film overlay (image → tap → video → fade into invitation)
+   ========================================================================== */
+.mr-opening {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100svh;
+  z-index: 90;
+  overflow: hidden;
+  background: #4A0B2A;
+  transition: opacity 900ms cubic-bezier(.22, 1, .36, 1);
+}
+.mr-opening--fixed {
+  position: fixed;
+}
+.mr-opening[data-phase=leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+.mr-opening__tap {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mr-opening__tap:disabled {
+  cursor: default;
+}
+.mr-opening__tap:focus-visible {
+  outline: 2px solid #E8D3A2;
+  outline-offset: -6px;
+}
+.mr-opening__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  user-select: none;
+}
+.mr-opening__plate {
+  position: absolute;
+  left: 50%;
+  bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  color: #FBEFD9;
+  transition: opacity 400ms ease-out;
+}
+.mr-opening[data-phase=leaving] .mr-opening__plate {
+  opacity: 0;
+}
+.mr-opening__to {
+  font-family: var(--font-cormorant, 'Cormorant Garamond', serif);
+  font-style: italic;
+  font-size: clamp(16px, 2.2vw, 20px);
+  text-shadow: 0 1px 10px rgba(40, 4, 20, .85);
+}
+.mr-opening__hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: rgba(58, 8, 32, .62);
+  box-shadow: 0 0 0 1px rgba(232, 211, 162, .55), 0 8px 24px rgba(0, 0, 0, .35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: mrOpeningPulse 2.4s ease-in-out infinite;
+}
+.mr-opening__deva {
+  font-family: var(--font-tiro-devanagari-hindi, serif);
+  font-size: clamp(17px, 2.4vw, 21px);
+  letter-spacing: .02em;
+  color: #F6D58A;
+}
+.mr-opening__latin {
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .9;
+}
+/* Hero = the opening film, full first screen */
+.mr-hero-film {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #4A0B2A;
+}
+.mr-hero-film__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.mr-hero-film__names {
+  position: absolute;
+  z-index: 2;
+  top: 53%;
+  left: 50%;
+  width: min(92%, 640px);
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: .04em;
+  text-align: center;
+  font-family: var(--wed-font-display);
+  font-weight: 400;
+  font-size: clamp(40px, 7.4vw, 88px);
+  line-height: 1.02;
+  color: #4A0E1E;
+  /* Cream halo instead of a box: readable over the golden hall, no hard edges */
+  text-shadow:
+    0 0 6px rgba(255, 246, 225, .95),
+    0 0 18px rgba(255, 240, 210, .9),
+    0 0 42px rgba(255, 232, 190, .75);
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 14px));
+  transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1), transform 1.4s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.mr-hero-film__names[data-shown] {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+.mr-hero-film__couple {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: .04em;
+  font: inherit;
+  color: inherit;
+}
+.mr-hero-film__date {
+  margin: clamp(10px, 1.6vh, 18px) 0 0;
+  font-family: var(--wed-font-label);
+  font-size: clamp(12px, 1.3vw, 16px);
+  font-weight: 600;
+  letter-spacing: .24em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: #4A0E1E;
+}
+.mr-hero-film__name {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.mr-hero-film__amp {
+  font-family: var(--wed-font-script);
+  font-size: .42em;
+  letter-spacing: .06em;
+  color: #B0305E;
+  margin: .06em 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mr-hero-film__names { transition: opacity .4s linear; transform: translate(-50%, -50%); }
+}
+.mr-hero-film__scroll {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: #FBEFD9;
+  text-shadow: 0 1px 8px rgba(40, 4, 20, .85);
+}
+@keyframes mrOpeningPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 1px rgba(232, 211, 162, .55), 0 8px 24px rgba(0, 0, 0, .35); }
+  50% { transform: scale(1.04); box-shadow: 0 0 0 1px rgba(232, 211, 162, .9), 0 0 22px rgba(246, 213, 138, .35), 0 8px 24px rgba(0, 0, 0, .35); }
+}
+@keyframes mrOpeningFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mr-opening__hint { animation: none; }
+}
+
+/* ==========================================================================
+   Invitation drapes (top-left / top-right)
+   ========================================================================== */
+.mr-invite-drape {
+  filter: drop-shadow(0 6px 10px rgba(74, 11, 42, .18));
+}
+
+/* ==========================================================================
+   Event cards on the WeddingEventFrame art (736 × 1104)
+   Content sits inside the inner panel: below the Ganesha, above the
+   bottom figures. Vertical % padding is relative to width (card is 2:3).
+   ========================================================================== */
+.mr-event-card {
+  /* The card is its own size container: 100cqw = card width. */
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  border-radius: 6px;
+  box-shadow: 0 14px 34px rgba(74, 11, 42, .22);
+  text-align: center;
+  color: #FBEFD9;
+  isolation: isolate;
+}
+/* Frame art (736 × 1104) drawn as a 3-slice: the top 380px (Ganesha, lamps)
+   and bottom 430px (figures, kolam) always keep their true proportions; only
+   the plain purple middle stretches when an event has more text. */
+.mr-event-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(100cqw * 380 / 736) 0 calc(100cqw * 430 / 736) 0;
+  border-image-source: var(--mr-event-frame);
+  border-image-slice: 380 0 430 0 fill;
+  border-image-repeat: stretch;
+  border-radius: 6px;
+}
+.mr-event-card__body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* never shorter than the artwork's natural 2:3 shape */
+  min-height: calc(100cqw * 1104 / 736);
+  /* top: just below the Ganesha · sides: inside the panel · bottom: above the figures */
+  padding: calc(100cqw * 285 / 736) 16cqw calc(100cqw * 400 / 736);
+}
+.mr-event-card .styles_eventActions__rG2DL svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.mr-event-card .styles_eventName__T_gJL {
+  color: #F6D58A;
+}
+.mr-event-card .styles_eventWhen__cx0_p {
+  color: #F3DDA8;
+}
+.mr-event-card .styles_eventVenue__ym1tc {
+  color: #FBEFD9;
+}
+.mr-event-card .styles_eventDesc__FZmMo {
+  color: rgba(251, 239, 217, .86);
+}
+.mr-event-card .styles_dressLabel__KruDB,
+.mr-event-card .styles_dressChip__LqmQL {
+  color: rgba(251, 239, 217, .9);
+}
+.mr-event-card .styles_dressDot__nTg2F {
+  box-shadow: 0 0 0 1px rgba(251, 239, 217, .7);
+}
+.mr-event-card .styles_eventActions__rG2DL a {
+  border-color: rgba(246, 213, 138, .6);
+  color: #FBEFD9;
+}
+.mr-event-card .styles_eventActions__rG2DL a:hover {
+  border-color: #F6D58A;
+  color: #F6D58A;
+  background: rgba(246, 213, 138, .08);
+}
+.mr-event-card .styles_eventActions__rG2DL svg {
+  color: #F6D58A;
+}
+.mr-event-card .styles_eventActions__rG2DL a:focus-visible {
+  outline: 2px solid #F6D58A;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   RSVP + Thank You (Royal Sanctuary design, rsvp.module.css classes)
+   ========================================================================== */
+.mr-rsvp-band {
+  position: relative;
+  padding: clamp(40px, 10cqw, 80px) 16px clamp(48px, 12cqw, 96px);
+  background: var(--sp-blush, #F3DDAA);
+  scroll-margin-top: 24px;
+}
+.mr-rsvp-inner {
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+.mr-rsvp-inner [class*='rsvpSection'] {
+  margin-top: 0;
+}
+.mr-rsvp-preview-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  font-style: italic;
+  color: #7A6858;
+  text-align: center;
+}

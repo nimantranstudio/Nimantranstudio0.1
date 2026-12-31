@@ -26,7 +26,7 @@ const HERO_BASE = '/website-templates/royal-heritage/hero';
 const HERO_PORTRAIT_QUERY = '(max-aspect-ratio: 1/1)';
 const ART_BASE = '/website-templates/royal-heritage/dastak/art';
 const GALLERY_BASE = '/website-templates/royal-heritage/dastak/gallery';
-const DEFAULT_DASTAK_AUDIO = '/website-templates/royal-heritage/dastak/dastak-audio.mp3';
+const DEFAULT_DASTAK_AUDIO = '/music/with-tanpura-drone.m4a';
 
 const R: Record<string, string> = {
     site: 'styles_site___XVVD',
@@ -1649,7 +1649,7 @@ function CountdownSection({ date }: { date: string }) {
 }
 
 /* ============================================================================
-   5. Event Doorway Card — 3D Swinging Haveli Doors & FLIP Card Emergence (`H`)
+   5. Event Toran Card — Event Card Rendered Inside the EventToran Archway
    ============================================================================ */
 
 export interface DastakEventItem {
@@ -1662,43 +1662,6 @@ export interface DastakEventItem {
     mapsLink?: string;
 }
 
-const ALCOVE_PLATES = [
-    { plate: 'alcove-mehndi', match: /meh[aeu]?nd[iy]|mehdi|henna/i },
-    { plate: 'alcove-haldi', match: /haldi|pithi|turmeric/i },
-];
-
-function fitAlcoveTitle(el: HTMLElement, initialScale: number) {
-    let scale = initialScale;
-    el.style.setProperty('--dk-name-fit', String(scale));
-    for (let iter = 0; iter < 3; iter++) {
-        const availW = el.getBoundingClientRect().width - 1;
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const rects = Array.from(range.getClientRects());
-        const lines = new Map<number, { left: number; right: number }>();
-        for (const r of rects) {
-            if (r.width <= 0) continue;
-            const topKey = Math.round(r.top);
-            const cur = lines.get(topKey);
-            if (cur) {
-                cur.left = Math.min(cur.left, r.left);
-                cur.right = Math.max(cur.right, r.right);
-            } else {
-                lines.set(topKey, { left: r.left, right: r.right });
-            }
-        }
-        let maxW = 0;
-        for (const line of lines.values()) {
-            maxW = Math.max(maxW, line.right - line.left);
-        }
-        if (availW <= 0 || maxW <= 0 || maxW <= availW) return;
-        const next = Math.max(0.4, Math.floor(((scale * availW) / maxW) * 1000) / 1000);
-        if (next >= scale) return;
-        scale = next;
-        el.style.setProperty('--dk-name-fit', String(scale));
-    }
-}
-
 function EventDoorwayCard({
     event,
     coupleLabel,
@@ -1708,102 +1671,7 @@ function EventDoorwayCard({
     coupleLabel: string;
     fallbackLocation: string;
 }) {
-    const revealMarkRef = useRef<HTMLSpanElement | null>(null);
-    const apertureRef = useRef<HTMLDivElement | null>(null);
-    const cardClipRef = useRef<HTMLDivElement | null>(null);
-    const eventCardRef = useRef<HTMLDivElement | null>(null);
-    const knockBtnRef = useRef<HTMLButtonElement | null>(null);
-    const alcoveNameRef = useRef<HTMLSpanElement | null>(null);
     const titleId = useId();
-
-    const baseNameFit = useMemo(() => {
-        let longest = 0;
-        for (const word of event.name.split(/\s+/)) longest = Math.max(longest, word.length);
-        return Math.round(1000 * Math.max(0.5, 8 / Math.max(8, longest))) / 1000;
-    }, [event.name]);
-
-    const [canAnimate, setCanAnimate] = useState(false);
-    const [opened, setOpened] = useState(false);
-    const isOpen = !canAnimate || opened;
-    const isRevealed = canAnimate && opened;
-
-    const openDoorway = useCallback(() => {
-        const ap = apertureRef.current;
-        const clip = cardClipRef.current;
-        const card = eventCardRef.current;
-        if (ap && clip && card) {
-            const aRect = ap.getBoundingClientRect();
-            const clipRect = clip.getBoundingClientRect();
-            const cardRect = card.getBoundingClientRect();
-            if (aRect.width > 0 && aRect.height > 0 && cardRect.width > 0 && cardRect.height > 0) {
-                const scale = Math.min(
-                    (0.62 * aRect.width) / cardRect.width,
-                    (0.58 * aRect.height) / cardRect.height
-                );
-                const sw = cardRect.width * scale;
-                const sh = cardRect.height * scale;
-                const tx = aRect.left + (aRect.width - sw) / 2;
-                const ty = Math.max(aRect.top + 0.04 * aRect.height, aRect.bottom + 0.06 * aRect.height - sh);
-                const px = (v: number) => `${Math.round(10 * v) / 10}px`;
-                const transform = `translate(${px(tx - cardRect.left)}, ${px(ty - cardRect.top)}) scale(${
-                    Math.round(10000 * scale) / 10000
-                })`;
-                const clipPath = `inset(${px(aRect.top - clipRect.top)} ${px(
-                    clipRect.right - aRect.right
-                )} ${px(clipRect.bottom - aRect.bottom)} ${px(aRect.left - clipRect.left)})`;
-                card.style.transition = 'none';
-                card.style.transform = transform;
-                clip.style.transition = 'none';
-                clip.style.clipPath = clipPath;
-                void card.offsetWidth;
-            }
-        }
-        if (knockBtnRef.current && knockBtnRef.current === document.activeElement) {
-            window.requestAnimationFrame(() => eventCardRef.current?.focus());
-        }
-        setOpened(true);
-    }, []);
-
-    useLayoutEffect(() => {
-        if (!prefersReducedMotion()) setCanAnimate(true);
-    }, []);
-
-    useLayoutEffect(() => {
-        if (!canAnimate || opened) return;
-        const mark = revealMarkRef.current;
-        if (!mark) return;
-        if (typeof IntersectionObserver === 'undefined') {
-            setOpened(true);
-            return;
-        }
-        const io = new IntersectionObserver(
-            (entries) => {
-                if (entries.some((e) => e.isIntersecting)) {
-                    openDoorway();
-                    io.disconnect();
-                }
-            },
-            { rootMargin: '100000px 0px -10% 0px' }
-        );
-        io.observe(mark);
-        return () => io.disconnect();
-    }, [canAnimate, opened, openDoorway]);
-
-    useLayoutEffect(() => {
-        if (!isRevealed) return;
-        const clip = cardClipRef.current;
-        const card = eventCardRef.current;
-        if (card && clip) {
-            card.style.transition = '';
-            card.style.transform = '';
-            clip.style.transition = '';
-            clip.style.clipPath = '';
-        }
-    }, [isRevealed]);
-
-    useLayoutEffect(() => {
-        if (alcoveNameRef.current) fitAlcoveTitle(alcoveNameRef.current, baseNameFit);
-    });
 
     const formattedTime = useMemo(() => {
         if (!event.time) return '';
@@ -1845,193 +1713,84 @@ function EventDoorwayCard({
         return { google, mapsUrl };
     }, [event, coupleLabel, fallbackLocation]);
 
-    const alcovePlate =
-        ALCOVE_PLATES.find(({ match }) => match.test(event.name))?.plate ?? 'alcove-phere';
-
-    const renderEventCard = () => (
-        <div className={R.cardClip} ref={cardClipRef}>
-            <div className={R.eventCard} ref={eventCardRef} tabIndex={-1}>
-                <span className={R.eventPaper} aria-hidden="true" />
-                {/* Marigold toran framing the top of the card */}
-                <span className="event-toran" aria-hidden="true">
-                    <img
-                        src="/website-templates/royal-heritage/events/eventtoran.webp"
-                        alt=""
-                        width={1907}
-                        height={1394}
-                        loading="lazy"
-                        decoding="async"
-                    />
-                </span>
+    return (
+        <RevealOnScroll
+            as="article"
+            className={R.doorway}
+            data-open=""
+            data-revealed=""
+            aria-labelledby={titleId}
+        >
+            {/* Outer EventToran archway; the event card renders inside the open space below the top floral arch and between the hanging bells */}
+            <span className="event-toran" aria-hidden="true">
                 <img
-                    className={R.eventPetal}
-                    src={`${ART_BASE}/marigold-head-2.webp`}
+                    src="/website-templates/royal-heritage/events/eventtoran.webp"
                     alt=""
-                    aria-hidden="true"
-                    width={96}
-                    height={96}
+                    width={1907}
+                    height={1394}
                     loading="lazy"
                     decoding="async"
                 />
-                <div className={R.eventCardInner}>
-                    <h3 className={R.eventName} id={titleId}>
-                        {event.name}
-                    </h3>
-                    <Divider className={R.eventRule} />
-                    {metaLine ? <p className={R.eventMeta}>{metaLine}</p> : null}
-                    {event.venue ? <p className={R.eventVenue}>{event.venue}</p> : null}
-                    {event.desc ? <p className={R.eventDesc}>{event.desc}</p> : null}
-                    {event.dressCodeColors && event.dressCodeColors.length > 0 ? (
-                        <div className={R.eventDress}>
-                            <span className={R.eventDressLabel}>Dress code</span>
-                            <span className={R.eventDressList}>
-                                {event.dressCodeColors.map((hex) => {
-                                    const colorName = getColorName(hex);
-                                    return (
-                                        <span key={hex} className={R.eventDressChip}>
-                                            <span
-                                                className={R.eventDressDot}
-                                                style={{ background: hex }}
-                                                aria-hidden="true"
-                                            />
-                                            {colorName ? (
-                                                <span className={R.eventDressName}>{colorName}</span>
-                                            ) : null}
-                                        </span>
-                                    );
-                                })}
-                            </span>
-                        </div>
-                    ) : null}
-                    {calLinks ? (
-                        <div className={R.eventActions}>
-                            <a href={calLinks.google} target="_blank" rel="noreferrer">
-                                Add to calendar
-                            </a>
-                            {calLinks.mapsUrl ? (
-                                <a href={calLinks.mapsUrl} target="_blank" rel="noreferrer">
-                                    Map
+            </span>
+            <div className={R.cardClip}>
+                <div className={R.eventCard} tabIndex={-1}>
+                    <span className={R.eventPaper} aria-hidden="true" />
+                    <img
+                        className={R.eventPetal}
+                        src={`${ART_BASE}/marigold-head-2.webp`}
+                        alt=""
+                        aria-hidden="true"
+                        width={96}
+                        height={96}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <div className={R.eventCardInner}>
+                        <h3 className={R.eventName} id={titleId}>
+                            {event.name}
+                        </h3>
+                        <Divider className={R.eventRule} />
+                        {metaLine ? <p className={R.eventMeta}>{metaLine}</p> : null}
+                        {event.venue ? <p className={R.eventVenue}>{event.venue}</p> : null}
+                        {event.desc ? <p className={R.eventDesc}>{event.desc}</p> : null}
+                        {event.dressCodeColors && event.dressCodeColors.length > 0 ? (
+                            <div className={R.eventDress}>
+                                <span className={R.eventDressLabel}>Dress code</span>
+                                <span className={R.eventDressList}>
+                                    {event.dressCodeColors.map((hex) => {
+                                        const colorName = getColorName(hex);
+                                        return (
+                                            <span key={hex} className={R.eventDressChip}>
+                                                <span
+                                                    className={R.eventDressDot}
+                                                    style={{ background: hex }}
+                                                    aria-hidden="true"
+                                                />
+                                                {colorName ? (
+                                                    <span className={R.eventDressName}>{colorName}</span>
+                                                ) : null}
+                                            </span>
+                                        );
+                                    })}
+                                </span>
+                            </div>
+                        ) : null}
+                        {calLinks ? (
+                            <div className={R.eventActions}>
+                                <a href={calLinks.google} target="_blank" rel="noreferrer">
+                                    Add to calendar
                                 </a>
-                            ) : null}
-                        </div>
-                    ) : null}
-                </div>
-            </div>
-        </div>
-    );
-
-    return (
-        <article
-            className={R.doorway}
-            data-open={isOpen ? '' : undefined}
-            data-revealed={isRevealed ? '' : undefined}
-            aria-labelledby={titleId}
-        >
-            <div className={R.stage}>
-                <span className={R.revealMark} ref={revealMarkRef} aria-hidden="true" />
-                <div className={R.aperture} ref={apertureRef} aria-hidden="true">
-                    <img
-                        className={R.alcove}
-                        src={`${ART_BASE}/${alcovePlate}.webp`}
-                        alt=""
-                        width={700}
-                        height={1050}
-                        loading="lazy"
-                    />
-                    <span className={R.alcoveGlow} />
-                    {/* lamp light glowing through the jali while the shutters are closed */}
-                    <span className="jh-lamp" />
-                    <div className={R.leaves}>
-                        <div className={`${R.leaf} ${R.leafLeft}`}>
-                            <img
-                                className={R.leafArt}
-                                src={`${ART_BASE}/jharokha-shutter-left.webp`}
-                                alt=""
-                                width={200}
-                                height={800}
-                                loading="lazy"
-                            />
-                            <span className={R.leafShade} />
-                        </div>
-                        <div className={`${R.leaf} ${R.leafRight}`}>
-                            <img
-                                className={R.leafArt}
-                                src={`${ART_BASE}/jharokha-shutter-right.webp`}
-                                alt=""
-                                width={200}
-                                height={800}
-                                loading="lazy"
-                            />
-                            <span className={R.leafShade} />
-                        </div>
+                                {calLinks.mapsUrl ? (
+                                    <a href={calLinks.mapsUrl} target="_blank" rel="noreferrer">
+                                        Map
+                                    </a>
+                                ) : null}
+                            </div>
+                        ) : null}
                     </div>
-                    <span className="jh-recess" />
-                    <span
-                        className={R.alcoveName}
-                        ref={alcoveNameRef}
-                        style={{ '--dk-name-fit': baseNameFit } as React.CSSProperties}
-                    >
-                        {event.name}
-                    </span>
                 </div>
-                <img
-                    className={`${R.arch} jh-frame`}
-                    src="/website-templates/royal-heritage/events/jharokha-frame.webp"
-                    alt=""
-                    aria-hidden="true"
-                    width={720}
-                    height={1080}
-                    loading="lazy"
-                />
-                {/* warm light spilling onto the carved stone once the shutters open, and a gold sheen */}
-                <span className="jh-spill" aria-hidden="true" />
-                <span className="jh-sheen" aria-hidden="true" />
-                {/* marigold strings hanging from both ends of the cornice */}
-                {(['left', 'right'] as const).map((side) => (
-                    <span key={side} className={`jh-mala jh-mala-${side}`} aria-hidden="true">
-                        <img
-                            src={`${ART_BASE}/garland-string.webp`}
-                            alt=""
-                            width={84}
-                            height={800}
-                            loading="lazy"
-                        />
-                    </span>
-                ))}
-                <span className={`${R.diya} ${R.diyaLeft}`} aria-hidden="true">
-                    <span className={R.diyaGlow} />
-                    <img
-                        className={R.diyaArt}
-                        src={`${ART_BASE}/diya.webp`}
-                        alt=""
-                        width={240}
-                        height={196}
-                        loading="lazy"
-                    />
-                </span>
-                <span className={`${R.diya} ${R.diyaRight}`} aria-hidden="true">
-                    <span className={R.diyaGlow} />
-                    <img
-                        className={R.diyaArt}
-                        src={`${ART_BASE}/diya.webp`}
-                        alt=""
-                        width={240}
-                        height={196}
-                        loading="lazy"
-                    />
-                </span>
-                {!isOpen ? (
-                    <button
-                        ref={knockBtnRef}
-                        type="button"
-                        className={R.knock}
-                        aria-label={`Open the door to ${event.name}`}
-                        onClick={openDoorway}
-                    />
-                ) : null}
             </div>
-            {renderEventCard()}
-        </article>
+        </RevealOnScroll>
     );
 }
 
@@ -2567,15 +2326,6 @@ function JharokhaWindow({
 
     return (
         <article className={R.jharokha}>
-            <span className={R.jGarland} aria-hidden="true">
-                <img
-                    src={`${ART_BASE}/garland-string.webp`}
-                    alt=""
-                    width={84}
-                    height={800}
-                    loading="lazy"
-                />
-            </span>
             <div className={R.jStage} data-open={isOpen ? '' : undefined}>
                 <span className={R.revealMark} ref={revealMarkRef} aria-hidden="true" />
                 <div className={R.jAperture}>
@@ -2613,14 +2363,26 @@ function JharokhaWindow({
                     </div>
                 </div>
                 <img
-                    className={R.jFrame}
-                    src={`${ART_BASE}/jharokha-frame.webp`}
+                    className={`${R.jFrame} jh-frame`}
+                    src="/website-templates/royal-heritage/events/jharokha-frame.webp"
                     alt=""
                     aria-hidden="true"
                     width={720}
                     height={1080}
                     loading="lazy"
                 />
+                {/* VerticalToran hanging on the left and right sides of the jharokha frame */}
+                {(['left', 'right'] as const).map((side) => (
+                    <span key={side} className={`jh-mala jh-mala-${side}`} aria-hidden="true">
+                        <img
+                            src="/website-templates/royal-heritage/muhurat/verticaltoran.webp"
+                            alt=""
+                            width={540}
+                            height={3540}
+                            loading="lazy"
+                        />
+                    </span>
+                ))}
                 <span className={`${R.jDiya} ${R.jDiyaLeft}`} aria-hidden="true">
                     <span className={R.jDiyaGlow} />
                     <img
@@ -2671,8 +2433,77 @@ function JharokhaGalleryWall({
     altForIndex: (idx: number) => string;
 }) {
     const wallRef = useRef<HTMLDivElement | null>(null);
+    const trackRef = useRef<HTMLDivElement | null>(null);
     const triggerBtnRef = useRef<HTMLButtonElement | null>(null);
     const [activeIdx, setActiveIdx] = useState<number | null>(null);
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const [interactionTick, setInteractionTick] = useState(0);
+    const isDraggingRef = useRef(false);
+    const dragStartXRef = useRef(0);
+    const dragStartScrollRef = useRef(0);
+
+    const totalSlides = frames.length;
+
+    const scrollToSlide = useCallback(
+        (idx: number) => {
+            const track = trackRef.current;
+            if (!track || totalSlides === 0) return;
+            const targetIdx = ((idx % totalSlides) + totalSlides) % totalSlides;
+            const slideWidth = track.clientWidth;
+            track.scrollTo({
+                left: targetIdx * slideWidth,
+                behavior: 'smooth',
+            });
+            setCurrentSlide(targetIdx);
+        },
+        [totalSlides]
+    );
+
+    const bumpInteraction = useCallback(() => {
+        setInteractionTick((t) => t + 1);
+    }, []);
+
+    // Track current slide on horizontal swipe/scroll
+    useEffect(() => {
+        const track = trackRef.current;
+        if (!track) return;
+        let rafId = 0;
+        const onScroll = () => {
+            cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(() => {
+                if (!track || track.clientWidth <= 0) return;
+                const idx = Math.round(track.scrollLeft / track.clientWidth);
+                if (idx >= 0 && idx < totalSlides) {
+                    setCurrentSlide(idx);
+                }
+            });
+        };
+        track.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            cancelAnimationFrame(rafId);
+            track.removeEventListener('scroll', onScroll);
+        };
+    }, [totalSlides]);
+
+    // Auto-advance to next image after 20 seconds if user is not swiping
+    useEffect(() => {
+        if (totalSlides <= 1 || activeIdx !== null) return;
+        const timer = window.setInterval(() => {
+            if (isDraggingRef.current) return;
+            setCurrentSlide((prev) => {
+                const next = (prev + 1) % totalSlides;
+                const track = trackRef.current;
+                if (track && track.clientWidth > 0) {
+                    track.scrollTo({
+                        left: next * track.clientWidth,
+                        behavior: 'smooth',
+                    });
+                }
+                return next;
+            });
+        }, 20000);
+        return () => window.clearInterval(timer);
+    }, [totalSlides, activeIdx, interactionTick]);
 
     const openZoom = useCallback((idx: number, btn: HTMLButtonElement) => {
         triggerBtnRef.current = btn;
@@ -2700,17 +2531,86 @@ function JharokhaGalleryWall({
 
     return (
         <div className={R.jWall} ref={wallRef}>
-            <div className={R.jWallInner}>
+            <div
+                className={`${R.jWallInner} j-carousel-track`}
+                ref={trackRef}
+                onTouchStart={() => {
+                    isDraggingRef.current = true;
+                    bumpInteraction();
+                }}
+                onTouchEnd={() => {
+                    isDraggingRef.current = false;
+                    bumpInteraction();
+                }}
+                onPointerDown={(e) => {
+                    if (e.pointerType === 'mouse' && trackRef.current) {
+                        isDraggingRef.current = true;
+                        dragStartXRef.current = e.clientX;
+                        dragStartScrollRef.current = trackRef.current.scrollLeft;
+                    }
+                    bumpInteraction();
+                }}
+                onPointerMove={(e) => {
+                    if (e.pointerType === 'mouse' && isDraggingRef.current && trackRef.current) {
+                        const dx = e.clientX - dragStartXRef.current;
+                        if (Math.abs(dx) > 5) {
+                            trackRef.current.scrollLeft = dragStartScrollRef.current - dx;
+                        }
+                    }
+                }}
+                onPointerUp={(e) => {
+                    if (e.pointerType === 'mouse' && isDraggingRef.current && trackRef.current) {
+                        isDraggingRef.current = false;
+                        const dx = e.clientX - dragStartXRef.current;
+                        if (Math.abs(dx) > 40) {
+                            const dir = dx < 0 ? 1 : -1;
+                            scrollToSlide(currentSlide + dir);
+                        } else if (Math.abs(dx) > 5) {
+                            scrollToSlide(currentSlide);
+                        }
+                    }
+                    isDraggingRef.current = false;
+                    bumpInteraction();
+                }}
+                onPointerCancel={() => {
+                    isDraggingRef.current = false;
+                    bumpInteraction();
+                }}
+            >
                 {frames.map((src, idx) => (
-                    <JharokhaWindow
-                        key={idx}
-                        src={src}
-                        index={idx}
-                        alt={altForIndex(idx)}
-                        onZoom={openZoom}
-                    />
+                    <div key={idx} className="j-carousel-slide">
+                        <JharokhaWindow
+                            src={src}
+                            index={idx}
+                            alt={altForIndex(idx)}
+                            onZoom={openZoom}
+                        />
+                    </div>
                 ))}
             </div>
+            {totalSlides > 1 ? (
+                <div className="j-carousel-controls" aria-label="Gallery navigation">
+                    <div className="j-carousel-dots" role="tablist">
+                        {frames.map((_, idx) => (
+                            <button
+                                key={idx}
+                                type="button"
+                                role="tab"
+                                aria-selected={currentSlide === idx}
+                                aria-label={`Go to photo ${idx + 1}`}
+                                className={`j-carousel-dot${currentSlide === idx ? ' is-active' : ''}`}
+                                onClick={() => {
+                                    bumpInteraction();
+                                    scrollToSlide(idx);
+                                }}
+                            />
+                        ))}
+                    </div>
+                    <p className="j-carousel-hint" aria-hidden="true">
+                        Swipe left for next photo
+                    </p>
+                </div>
+            ) : null}
             {activeIdx !== null &&
                 activeSrc &&
                 typeof document !== 'undefined' &&
@@ -2768,108 +2668,192 @@ function JharokhaGalleryWall({
 
 function DastakMusicToggle({ src }: { src: string }) {
     const audioRef = useRef<HTMLAudioElement | null>(null);
-    const startedRef = useRef(false);
-    const armedRef = useRef(false);
+    const btnRef = useRef<HTMLButtonElement | null>(null);
+    const manuallyMutedRef = useRef(false);
+    const rampingRef = useRef(false);
     const [playing, setPlaying] = useState(false);
 
-    useEffect(() => {
-        const arm = () => {
-            const audio = audioRef.current;
-            if (!audio || armedRef.current || startedRef.current) return;
-            armedRef.current = true;
-            audio.volume = 0;
-            audio
-                .play()
-                .then(() => {
-                    if (!startedRef.current) {
-                        audio.pause();
-                        audio.currentTime = 0;
-                    }
-                })
-                .catch(() => {
-                    armedRef.current = false;
-                });
-        };
+    const startWithSmoothRamp = useCallback((rampMs = 2400) => {
+        const audio = audioRef.current;
+        if (!audio || manuallyMutedRef.current) return;
+        audio.muted = false;
+        if (!audio.paused && rampingRef.current) return;
 
-        const playWithRamp = (e: Event) => {
-            const audio = audioRef.current;
-            if (!audio || startedRef.current) return;
-            const rampMs = (e as CustomEvent)?.detail?.rampMs ?? 1600;
-            startedRef.current = true;
-            audio.volume = 0;
-            audio
-                .play()
+        const targetVol = 0.58;
+        if (audio.paused) {
+            audio.volume = rampMs > 0 ? 0.06 : targetVol;
+        }
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+            playPromise
                 .then(() => {
                     setPlaying(true);
+                    if (rampMs <= 0) {
+                        audio.volume = targetVol;
+                        return;
+                    }
+                    rampingRef.current = true;
+                    const startVol = audio.volume;
                     const t0 = performance.now();
                     const step = () => {
-                        const p = rampMs > 0 ? Math.min(1, (performance.now() - t0) / rampMs) : 1;
-                        if (audioRef.current) audioRef.current.volume = 0.55 * p;
-                        if (p < 1) requestAnimationFrame(step);
+                        if (!audioRef.current || audioRef.current.paused || manuallyMutedRef.current) {
+                            rampingRef.current = false;
+                            return;
+                        }
+                        const p = Math.min(1, (performance.now() - t0) / rampMs);
+                        audioRef.current.volume = startVol + (targetVol - startVol) * p;
+                        if (p < 1) {
+                            requestAnimationFrame(step);
+                        } else {
+                            rampingRef.current = false;
+                        }
                     };
-                    step();
+                    requestAnimationFrame(step);
                 })
                 .catch(() => {
-                    startedRef.current = false;
+                    setPlaying(false);
                 });
+        }
+    }, []);
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        audio.loop = true;
+        audio.volume = 0.58;
+
+        // 1. Start immediately when the guest knocks on the haveli door (synchronous user gesture)
+        const onArm = () => {
+            startWithSmoothRamp(3200);
         };
 
-        window.addEventListener('wed:music-arm', arm);
-        window.addEventListener('wed:music-play', playWithRamp);
-        return () => {
-            window.removeEventListener('wed:music-arm', arm);
-            window.removeEventListener('wed:music-play', playWithRamp);
-            audioRef.current?.pause();
+        const onPlayEvent = (e: Event) => {
+            const rampMs = (e as CustomEvent)?.detail?.rampMs ?? 2200;
+            startWithSmoothRamp(rampMs);
         };
-    }, []);
+
+        // 2. Attempt immediate playback on mount
+        startWithSmoothRamp(1200);
+
+        // 3. Fallback: start on the guest's first click/touch/key anywhere on the page
+        const onFirstGesture = (e: Event) => {
+            if (
+                e.target &&
+                btnRef.current &&
+                (btnRef.current === e.target || btnRef.current.contains(e.target as Node))
+            ) {
+                return;
+            }
+            if (!manuallyMutedRef.current && audioRef.current && audioRef.current.paused) {
+                startWithSmoothRamp(1800);
+            }
+        };
+
+        const gestureEvents = ['click', 'touchstart', 'pointerdown', 'keydown'];
+        gestureEvents.forEach((evt) => {
+            window.addEventListener(evt, onFirstGesture, { capture: true, passive: true });
+        });
+        window.addEventListener('wed:music-arm', onArm);
+        window.addEventListener('wed:music-play', onPlayEvent);
+        window.addEventListener('nimantran:play-music', onArm);
+
+        return () => {
+            gestureEvents.forEach((evt) => {
+                window.removeEventListener(evt, onFirstGesture, { capture: true });
+            });
+            window.removeEventListener('wed:music-arm', onArm);
+            window.removeEventListener('wed:music-play', onPlayEvent);
+            window.removeEventListener('nimantran:play-music', onArm);
+            audio.pause();
+        };
+    }, [startWithSmoothRamp]);
+
+    const toggleMusic = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const audio = audioRef.current;
+        if (!audio) return;
+        if (!audio.paused && !audio.muted) {
+            manuallyMutedRef.current = true;
+            rampingRef.current = false;
+            audio.pause();
+            setPlaying(false);
+        } else {
+            manuallyMutedRef.current = false;
+            audio.muted = false;
+            audio.volume = 0.58;
+            audio
+                .play()
+                .then(() => setPlaying(true))
+                .catch(() => setPlaying(false));
+        }
+    };
 
     return (
         <>
             <audio
                 ref={audioRef}
-                src={src}
                 loop
-                preload="none"
-                onEnded={() => {
-                    startedRef.current = false;
-                    setPlaying(false);
-                }}
-            />
+                preload="auto"
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+            >
+                <source src={src} type={src.endsWith('.mp3') ? 'audio/mpeg' : 'audio/mp4'} />
+                <source src="/music/shubha-aagaman.m4a" type="audio/mp4" />
+                <source src="/website-templates/royal-heritage/dastak/dastak-audio.mp3" type="audio/mpeg" />
+            </audio>
             <button
+                ref={btnRef}
                 type="button"
                 className={`we-music-toggle${playing ? ' is-playing' : ''}`}
-                onClick={() => {
-                    const audio = audioRef.current;
-                    if (!audio) return;
-                    if (playing) {
-                        startedRef.current = false;
-                        audio.pause();
-                        setPlaying(false);
-                    } else {
-                        startedRef.current = true;
-                        audio.volume = 0.55;
-                        audio
-                            .play()
-                            .then(() => setPlaying(true))
-                            .catch(() => {
-                                startedRef.current = false;
-                                setPlaying(false);
-                            });
-                    }
-                }}
-                aria-label={playing ? 'Pause background music' : 'Play background music'}
+                onClick={toggleMusic}
+                aria-label={playing ? 'Pause royal wedding music' : 'Play royal wedding music'}
                 aria-pressed={playing}
                 title={playing ? 'Pause music' : 'Play music'}
             >
                 {playing ? (
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                        <rect x="6" y="5" width="4" height="14" rx="1" />
-                        <rect x="14" y="5" width="4" height="14" rx="1" />
-                    </svg>
+                    <>
+                        <span className="we-music-bars" aria-hidden="true">
+                            <span className="we-music-bar" style={{ animationDelay: '0ms' }} />
+                            <span className="we-music-bar" style={{ animationDelay: '200ms' }} />
+                            <span className="we-music-bar" style={{ animationDelay: '400ms' }} />
+                            <span className="we-music-bar" style={{ animationDelay: '150ms' }} />
+                        </span>
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                    </>
                 ) : (
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
+                    <>
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            <line x1="22" y1="9" x2="16" y2="15" />
+                            <line x1="16" y1="9" x2="22" y2="15" />
+                        </svg>
+                        <span className="we-music-label">Music</span>
+                    </>
                 )}
             </button>
         </>
@@ -2891,6 +2875,7 @@ export default function RoyalHeritageTemplate({ wedding, isPreview = false }: We
     const [heroLayout, setHeroLayout] = useState<'desktop' | 'mobile' | null>(null);
     const [canShowAmbient, setCanShowAmbient] = useState(false);
     const [rsvpDroppedMarigold, setRsvpDroppedMarigold] = useState(false);
+    const [guestCountInput, setGuestCountInput] = useState(String(data.adultCount || 1));
 
     // Map couple names (Dastak default: Anaya & Ishaan; uses dynamic wedding names when provided)
     // "Creating Invite For" order (data.brideFirst): bride or groom shown first,
@@ -3447,28 +3432,32 @@ export default function RoyalHeritageTemplate({ wedding, isPreview = false }: We
                                             </label>
                                             <label>
                                                 Guests
-                                                <select
+                                                <input
                                                     name="count"
-                                                    value={String(data.adultCount)}
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    pattern="[0-9]*"
+                                                    placeholder="1"
+                                                    value={guestCountInput}
                                                     disabled={data.status === 'declined'}
                                                     onChange={(e) => {
-                                                        const target = Number(e.target.value) || 1;
-                                                        const diff = target - data.adultCount;
-                                                        if (diff > 0) {
-                                                            for (let i = 0; i < diff; i++)
-                                                                data.incrementGuests();
-                                                        } else if (diff < 0) {
-                                                            for (let i = 0; i < Math.abs(diff); i++)
-                                                                data.decrementGuests();
+                                                        const digits = e.target.value.replace(/[^0-9]/g, '');
+                                                        setGuestCountInput(digits);
+                                                        const parsed = parseInt(digits, 10);
+                                                        data.setAdultCount(
+                                                            Number.isFinite(parsed) && parsed > 0 ? parsed : 1
+                                                        );
+                                                    }}
+                                                    onBlur={() => {
+                                                        const parsed = parseInt(guestCountInput, 10);
+                                                        if (!Number.isFinite(parsed) || parsed < 1) {
+                                                            setGuestCountInput('1');
+                                                            data.setAdultCount(1);
+                                                        } else {
+                                                            setGuestCountInput(String(parsed));
                                                         }
                                                     }}
-                                                >
-                                                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                                                        <option key={n} value={n}>
-                                                            {n}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                                />
                                             </label>
                                         </div>
                                         <label>
@@ -3517,19 +3506,64 @@ export default function RoyalHeritageTemplate({ wedding, isPreview = false }: We
                 </div>
             </section>
 
-            {/* 16. Closing — Thank You & With Love */}
-            <section className={R.section} id="regards">
+            {/* 16. Closing — With Grateful Hearts / Thank You Footer */}
+            <section className={`${R.section} rh-thankyou-section`} id="regards">
                 <RevealOnScroll>
-                    <div className={REGARDS_CSS.regards}>
-                        <span className={REGARDS_CSS.rule} aria-hidden="true" />
-                        <p className={REGARDS_CSS.note}>
-                            Your presence and blessings will make our celebration complete. Thank you,
-                            with all our hearts, for being a part of our beginning.
-                        </p>
-                        <p className={REGARDS_CSS.heading}>With love</p>
-                        <p className={REGARDS_CSS.name}>
-                            {partnerOne} &amp; {partnerTwo}
-                        </p>
+                    <div className="rh-thankyou-wrap">
+                        <div className="rh-ornament-divider" aria-hidden="true">
+                            <span className="rh-ornament-line" />
+                            <span className="rh-ornament-symbols">✦ ❦ ✦</span>
+                            <span className="rh-ornament-line" />
+                        </div>
+
+                        <div className="rh-thankyou-body">
+                            <div className="rh-thankyou-heart" aria-hidden="true">
+                                <svg
+                                    width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="#C5A059"
+                                     stroke="#C5A059"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                                </svg>
+                            </div>
+
+                            <span className="rh-thankyou-eyebrow">WITH GRATEFUL HEARTS</span>
+
+                            <h2 className="rh-thankyou-title">Thank You</h2>
+
+                            <div className="rh-thankyou-divider" aria-hidden="true">
+                                <span className="rh-thankyou-divider-line" />
+                                <span>✦</span>
+                                <span className="rh-thankyou-divider-line" />
+                            </div>
+
+                            <p className="rh-thankyou-message">
+                                Your presence and blessings will make our celebration complete. We
+                                would be honoured to share this beautiful beginning with you.
+                            </p>
+
+                            <p className="rh-thankyou-signoff">
+                                With love, {partnerOne} &amp; {partnerTwo}
+                            </p>
+
+                            <p className="rh-thankyou-welcoming">
+                                Our families look forward to welcoming you
+                            </p>
+                        </div>
+
+                        <a href="/" className="rh-powered-by">
+                            <span>CRAFTED WITH LOVE ON</span>
+                            <img
+                                src="/logo.png"
+                                alt="Nimantran Studio"
+                                className="rh-brand-logo"
+                            />
+                        </a>
                     </div>
                 </RevealOnScroll>
             </section>

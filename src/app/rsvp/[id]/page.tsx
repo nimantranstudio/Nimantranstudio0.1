@@ -314,6 +314,7 @@ export default async function RSVPPage({
             groomParents: wedding.groomParents ?? undefined,
             brideParents: wedding.brideParents ?? undefined,
             brideFirst: Boolean((wedding as any).brideFirst),
+            siteOptions: (wedding as any).siteOptions ?? undefined,
             invitationMessage: wedding.invitationMessage ?? undefined,
             rsvpContact: wedding.rsvpContact ?? undefined,
             rsvpDeadline:

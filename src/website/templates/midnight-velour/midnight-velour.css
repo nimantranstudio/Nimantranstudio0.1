@@ -149,8 +149,31 @@
 .mv-record {
     position: relative;
     width: 100%;
-    background-color: #1b232d;
+    background-color: transparent;
     overflow: hidden;
+}
+
+/* InviteBackground_midnight: deep-blue starry silk behind the whole invite */
+.mv-root {
+    isolation: isolate;
+    background-color: #071226;
+}
+
+.mv-page-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: #071226;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+/* the arch photo fades out on its own now; the old navy boxes would show on the new background */
+.mv-hero-top-gradient,
+.mv-hero-bottom-gradient {
+    display: none;
 }
 
 .mv-stage {
@@ -188,7 +211,7 @@
 }
 
 /* ============================================================================
-   RECORD 1: HERO VIDEO SECTION (#rec2225136913 — height 811px)
+   RECORD 1: HERO — starry floral arch (#rec2225136913 — height 811px)
    ============================================================================ */
 .mv-rec-hero {
     height: 811px;
@@ -208,6 +231,9 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    /* the arch photo fades softly into the page instead of ending on a hard edge */
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
 }
 
 .mv-hero-top-gradient {
@@ -235,7 +261,8 @@
 
 .mv-hero-names {
     position: absolute;
-    top: 155px;
+    top: 70px;
+    text-shadow: 0 2px 14px rgba(10, 20, 30, 0.75);
     left: calc(50% - 170px);
     width: 340px;
     text-align: center;
@@ -249,7 +276,8 @@
 
 .mv-hero-date {
     position: absolute;
-    top: 232px;
+    top: 142px;
+    text-shadow: 0 2px 12px rgba(10, 20, 30, 0.8);
     left: calc(50% - 158px);
     width: 316px;
     text-align: center;
@@ -298,73 +326,97 @@
 }
 
 /* ============================================================================
-   RECORD 2: DEAR FRIENDS & FAMILY CARD (#rec2225136923 — height 410px)
+   RECORD 2: FAMILIES — the bride's and groom's parents (replaces "Dear friends")
    ============================================================================ */
-.mv-rec-dear {
-    height: 410px;
+.mv-family {
+    padding: 30px 16px 90px;
 }
 
-.mv-dear-card {
-    position: absolute;
-    top: 30px;
-    left: calc(50% - 185px);
-    width: 370px;
-    height: 312px;
+.mv-family__card {
+    position: relative;
+    width: min(100%, 370px);
+    margin: 0 auto;
+    padding: 36px 26px 44px;
     border-radius: 10px;
     background-color: #f8f0ed;
-    z-index: 2;
+    color: #292f38;
+    text-align: center;
 }
 
-.mv-dear-title {
-    position: absolute;
-    top: 66px;
-    left: calc(50% - 145px);
-    width: 289px;
-    text-align: center;
-    color: #292f38;
-    font-size: 27px;
+.mv-family__card p,
+.mv-family__card h2,
+.mv-family__card h3 {
+    margin: 0;
+}
+
+.mv-family__title {
     font-family: 'Template2', serif;
+    font-size: 27px;
     font-weight: 400;
     line-height: 1.3;
-    z-index: 3;
+    margin-bottom: 18px !important;
 }
 
-.mv-dear-p1 {
-    position: absolute;
-    top: 130px;
-    left: calc(50% - 145px);
-    width: 290px;
-    text-align: center;
+.mv-family__person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.mv-family__name {
+    font-family: 'Template2', cursive;
+    font-weight: 300;
+    font-size: 52px;
+    line-height: 1;
     color: #292f38;
-    font-size: 18px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.25;
-    z-index: 3;
 }
 
-.mv-dear-p2 {
-    position: absolute;
-    top: 207px;
-    left: calc(50% - 157px);
-    width: 315px;
-    text-align: center;
-    color: #292f38;
-    font-size: 18px;
+.mv-family__rel {
     font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.25;
-    z-index: 3;
+    font-style: italic;
+    font-size: 15px;
+    color: #5b616b;
 }
 
-.mv-dear-floral {
+.mv-family__parents {
+    font-family: 'Template2', serif;
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.mv-family__amp {
+    font-family: 'Template2', cursive;
+    font-weight: 300;
+    font-size: 40px;
+    line-height: 1;
+    margin: 12px 0 6px !important;
+}
+
+.mv-family__closing {
+    margin-top: 22px !important;
+    font-family: 'Template2', serif;
+    font-size: 17px;
+    line-height: 1.35;
+}
+
+.mv-family__message {
+    margin-top: 16px !important;
+    font-family: 'Template2', serif;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #444b55;
+    white-space: pre-line;
+}
+
+.mv-family__floral {
     position: absolute;
-    top: 259px;
-    left: calc(50% + 77px);
+    right: -95px;
+    bottom: -85px;
     width: 203px;
     height: 168px;
     object-fit: contain;
-    z-index: 4;
     pointer-events: none;
 }
 
@@ -433,632 +485,149 @@
 }
 
 /* ============================================================================
-   RECORD 4: EVENT TIMELINE (#rec2225136953 — height 997px)
+   RECORD 4: CEREMONIES — each event's details on CeremoneyFrame_midnight
    ============================================================================ */
-.mv-rec-timeline {
-    height: 997px;
+.mv-cer {
+    padding: 40px 16px 50px;
 }
 
-.mv-timeline-floral-top {
-    position: absolute;
-    top: 6px;
-    left: calc(50% - 308px);
-    width: 193px;
-    height: 165px;
-    object-fit: contain;
-    z-index: 5;
-    pointer-events: none;
-}
-
-.mv-timeline-arch-img {
-    position: absolute;
-    top: 94px;
-    left: calc(50% - 186px);
-    width: 370px;
-    height: 254px;
-    object-fit: cover;
-    z-index: 3;
-}
-
-.mv-timeline-card {
-    position: absolute;
-    top: 305px;
-    left: calc(50% - 186px);
-    width: 370px;
-    height: 648px;
-    border-radius: 10px;
-    background-color: #f8f0ed;
-    z-index: 4;
-}
-
-.mv-timeline-heading {
-    position: absolute;
-    top: 381px;
-    left: calc(50% - 170px);
-    width: 340px;
+.mv-cer__heading {
+    margin: 0 0 26px;
     text-align: center;
-    color: #292f38;
-    font-size: 26px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.55;
-    letter-spacing: 0.5px;
-    z-index: 6;
-}
-
-.mv-timeline-date1 {
-    position: absolute;
-    top: 439px;
-    left: calc(50% - 146px);
-    width: 289px;
-    text-align: center;
-    color: #192333;
-    font-size: 20px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.3;
-    z-index: 6;
-}
-
-.mv-timeline-list1 {
-    position: absolute;
-    top: 488px;
-    left: calc(50% - 129px);
-    width: 289px;
-    text-align: left;
-    color: #192333;
-    font-size: 17px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 2.15;
-    z-index: 6;
-}
-
-.mv-timeline-sub1a {
-    position: absolute;
-    top: 515px;
-    left: calc(50% - 129px);
-    width: 289px;
-    text-align: left;
-    color: #192333;
-    font-size: 15px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.3;
-    z-index: 6;
-}
-
-.mv-timeline-sub1b {
-    position: absolute;
-    top: 590px;
-    left: calc(50% - 129px);
-    width: 289px;
-    text-align: left;
-    color: #192333;
-    font-size: 15px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.3;
-    z-index: 6;
-}
-
-.mv-timeline-date2 {
-    position: absolute;
-    top: 775px;
-    left: calc(50% - 146px);
-    width: 289px;
-    text-align: center;
-    color: #192333;
-    font-size: 20px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.3;
-    z-index: 6;
-}
-
-.mv-timeline-list2 {
-    position: absolute;
-    top: 825px;
-    left: calc(50% - 129px);
-    width: 289px;
-    text-align: left;
-    color: #192333;
-    font-size: 17px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 2.35;
-    z-index: 6;
-}
-
-.mv-timeline-sub2a {
-    position: absolute;
-    top: 853px;
-    left: calc(50% - 129px);
-    width: 289px;
-    text-align: left;
-    color: #192333;
-    font-size: 15px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.3;
-    z-index: 6;
-}
-
-/* ============================================================================
-   RECORD 5: DRESS CODE & ORGANIZATIONAL ASPECTS (#rec2225136963 — height 1900px)
-   ============================================================================ */
-.mv-rec-dress {
-    height: 1900px;
-}
-
-.mv-dress-heading {
-    position: absolute;
-    top: 31px;
-    left: calc(50% - 170px);
-    width: 340px;
-    text-align: center;
-    color: #f9f1ed;
-    font-size: 26px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.55;
-    letter-spacing: 0.5px;
-    z-index: 3;
-}
-
-.mv-dress-subtitle {
-    position: absolute;
-    top: 92px;
-    left: calc(50% - 157px);
-    width: 315px;
-    text-align: center;
-    color: #f9f1ed;
-    font-size: 17px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.25;
-    z-index: 3;
-}
-
-.mv-swatch {
-    position: absolute;
-    top: 171px;
-    width: 54px;
-    height: 54px;
-    border-radius: 5px;
-    z-index: 3;
-}
-
-.mv-swatch-1 {
-    left: calc(50% - 176px);
-    background-color: #ebdad2;
-}
-
-.mv-swatch-2 {
-    left: calc(50% - 101px);
-    background-color: #cbcbcb;
-}
-
-.mv-swatch-3 {
-    left: calc(50% - 27px);
-    background-color: #b3998d;
-}
-
-.mv-swatch-4 {
-    left: calc(50% + 48px);
-    background-color: #757575;
-}
-
-.mv-swatch-5 {
-    left: calc(50% + 122px);
-    background-color: #343434;
-}
-
-.mv-dress-photo {
-    position: absolute;
-    border-radius: 10px;
-    background-position: center center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    object-fit: cover;
-    z-index: 3;
-}
-
-.mv-dress-wide {
-    top: 265px;
-    left: calc(50% - 176px);
-    width: 353px;
-    height: 249px;
-}
-
-.mv-dress-1 {
-    top: 542px;
-    left: calc(50% - 176px);
-    width: 168px;
-    height: 228px;
-}
-
-.mv-dress-2 {
-    top: 542px;
-    left: calc(50% + 14px);
-    width: 162px;
-    height: 228px;
-}
-
-.mv-dress-3 {
-    top: 798px;
-    left: calc(50% - 176px);
-    width: 168px;
-    height: 221px;
-}
-
-.mv-dress-4 {
-    top: 798px;
-    left: calc(50% + 14px);
-    width: 162px;
-    height: 220px;
-}
-
-.mv-dress-5 {
-    top: 1047px;
-    left: calc(50% - 176px);
-    width: 168px;
-    height: 246px;
-}
-
-.mv-dress-6 {
-    top: 1047px;
-    left: calc(50% + 14px);
-    width: 162px;
-    height: 246px;
-}
-
-.mv-celebrate-heading {
-    position: absolute;
-    top: 1344px;
-    left: calc(50% - 174px);
-    width: 246px;
-    text-align: left;
     color: #e2cd96;
-    font-size: 48px;
     font-family: 'Template2', cursive;
     font-weight: 300;
-    line-height: 1.55;
-    letter-spacing: 0.5px;
-    z-index: 4;
+    font-size: 52px;
+    line-height: 1;
 }
 
-.mv-celebrate-floral-right {
-    position: absolute;
-    top: 1298px;
-    left: calc(50% + 54px);
-    width: 214px;
-    height: 209px;
-    object-fit: contain;
-    z-index: 5;
-    pointer-events: none;
-}
-
-.mv-org-card {
-    position: absolute;
-    top: 1453px;
-    left: calc(50% - 185px);
-    width: 370px;
-    height: 360px;
-    border-radius: 10px;
-    background-color: #f8f0ed;
-    z-index: 3;
-}
-
-.mv-org-heading {
-    position: absolute;
-    top: 1495px;
-    left: calc(50% - 170px);
-    width: 340px;
-    text-align: center;
-    color: #292f38;
-    font-size: 26px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.55;
-    letter-spacing: 0.5px;
-    z-index: 4;
-}
-
-.mv-org-p1 {
-    position: absolute;
-    top: 1560px;
-    left: calc(50% - 157px);
-    width: 315px;
-    text-align: center;
-    color: #292f38;
-    font-size: 17px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.25;
-    z-index: 4;
-}
-
-.mv-org-p2 {
-    position: absolute;
-    top: 1690px;
-    left: calc(50% - 157px);
-    width: 315px;
-    text-align: center;
-    color: #292f38;
-    font-size: 17px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.25;
-    z-index: 4;
-}
-
-.mv-org-floral-bottom {
-    position: absolute;
-    top: 1730px;
-    left: calc(50% - 267px);
-    width: 186px;
-    height: 174px;
-    object-fit: contain;
-    z-index: 5;
-    pointer-events: none;
-}
-
-/* ============================================================================
-   RECORD 6: RSVP FORM CARD (#rec2225136973 — height 1049px)
-   ============================================================================ */
-.mv-rec-rsvp {
-    height: 1049px;
-}
-
-.mv-rsvp-arch-img {
-    position: absolute;
-    top: 18px;
-    left: calc(50% - 185px);
-    width: 371px;
-    height: 258px;
-    object-fit: cover;
-    z-index: 3;
-}
-
-.mv-rsvp-card {
-    position: absolute;
-    top: 247px;
-    left: calc(50% - 185px);
-    width: 370px;
-    height: 763px;
-    border-radius: 10px;
-    background-color: #f8f0ed;
-    z-index: 4;
-}
-
-.mv-rsvp-heading {
-    position: absolute;
-    top: 314px;
-    left: calc(50% - 170px);
-    width: 340px;
-    text-align: center;
-    color: #292f38;
-    font-size: 26px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.3;
-    letter-spacing: 0.5px;
-    z-index: 5;
-}
-
-.mv-rsvp-form-wrap {
-    position: absolute;
-    top: 404px;
-    left: calc(50% - 141px);
-    width: 282px;
-    z-index: 6;
-}
-
-.mv-form-group {
-    margin-bottom: 20px;
-}
-
-.mv-form-label {
-    display: block;
-    color: #292f38;
-    font-family: 'Template2', serif;
-    font-size: 16px;
-    font-weight: 400;
-    margin-bottom: 8px;
-    text-align: left;
-}
-
-.mv-form-input {
-    width: 100%;
-    height: 45px;
-    padding: 0 15px;
-    color: #292f38;
-    border: 1px solid #373e4a;
-    background-color: #f3f1ed;
-    border-radius: 5px;
-    font-family: 'Template2', serif;
-    font-size: 16px;
-    font-weight: 400;
-    outline: none;
-}
-
-.mv-form-input::placeholder {
-    color: rgba(41, 47, 56, 0.5);
-}
-
-.mv-radio-list,
-.mv-checkbox-list {
+.mv-cer__list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-}
-
-.mv-choice-item {
-    display: flex;
     align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    font-size: 14px;
-    color: #292f38;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    user-select: none;
+    gap: 28px;
 }
 
-.mv-choice-item input {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 18px;
-    height: 18px;
-    border: 1.5px solid #292f38;
-    background: transparent;
-    margin: 0;
-    cursor: pointer;
+.mv-cer__card {
     position: relative;
-    flex-shrink: 0;
+    width: min(100%, 440px);
+    container-type: inline-size;
 }
 
-.mv-choice-item input[type='radio'] {
-    border-radius: 50%;
-}
-
-.mv-choice-item input[type='radio']:checked::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #292f38;
-}
-
-.mv-choice-item input[type='checkbox'] {
-    border-radius: 2px;
-}
-
-.mv-choice-item input[type='checkbox']:checked::after {
-    content: '';
-    position: absolute;
-    top: 1px;
-    left: 5px;
-    width: 5px;
-    height: 10px;
-    border: solid #292f38;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
-
-.mv-submit-btn {
-    width: 100%;
-    height: 45px;
-    margin-top: 8px;
-    color: #ffffff;
-    border: 0px solid #000000;
-    background-color: #373e4a;
-    border-radius: 10px;
-    font-family: 'Template2', serif;
-    font-size: 16px;
-    font-weight: 400;
-    cursor: pointer;
-    transition: opacity 0.2s ease, transform 0.15s ease;
-}
-
-.mv-submit-btn:hover {
-    opacity: 0.92;
-}
-
-.mv-submit-btn:active {
-    transform: scale(0.99);
-}
-
-.mv-rsvp-success {
-    background-color: #373e4a;
-    color: #f8f0ed;
-    padding: 20px 16px;
-    border-radius: 10px;
-    text-align: center;
-    font-size: 16px;
-    line-height: 1.45;
-    margin-top: 20px;
-}
-
-/* ============================================================================
-   RECORD 7 & 8: LOCATION HEADING & MAP (#rec2225136983 & #rec2225136993)
-   ============================================================================ */
-.mv-rec-location-title {
-    height: 98px;
-    background-color: #1b232d;
-}
-
-.mv-location-heading {
-    position: absolute;
-    top: 19px;
-    left: calc(50% - 170px);
-    width: 340px;
-    text-align: center;
-    color: #e2cd96;
-    font-size: 45px;
-    font-family: 'Template2', cursive;
-    font-weight: 300;
-    line-height: 1.1;
-}
-
-.mv-rec-map {
-    background-color: #292f38;
-    width: 100%;
-    height: 400px;
-}
-
-.mv-map-iframe {
-    width: 100%;
-    height: 400px;
-    border: 0;
+.mv-cer__frame {
     display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* inside the slate card, clear of the paper flowers on the left */
+.mv-cer__content {
+    position: absolute;
+    top: 11%;
+    bottom: 11%;
+    left: 44%;
+    right: 11%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.2cqw;
+    text-align: center;
+    color: #f4efe4;
+}
+
+.mv-cer__content p,
+.mv-cer__content h3 {
+    margin: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.mv-cer__name {
+    font-family: 'Template2', cursive;
+    font-weight: 300;
+    font-size: 10cqw;
+    line-height: 1;
+    color: #f3e3b5;
+}
+
+.mv-cer__date {
+    font-family: 'Template2', serif;
+    font-size: 4.2cqw;
+    line-height: 1.3;
+}
+
+.mv-cer__time {
+    font-family: 'Template2', serif;
+    font-size: 3.8cqw;
+    color: #e2cd96;
+}
+
+.mv-cer__rule {
+    width: 14cqw;
+    height: 1px;
+    background: rgba(226, 205, 150, 0.7);
+}
+
+.mv-cer__venue {
+    font-family: 'Template2', serif;
+    font-size: 3.7cqw;
+    line-height: 1.35;
+}
+
+.mv-cer__map {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1cqw;
+    padding: 1.6cqw 3.6cqw;
+    border: 1px solid rgba(226, 205, 150, 0.75);
+    border-radius: 999px;
+    background: rgba(20, 30, 50, 0.35);
+    color: #f3e3b5;
+    font-family: 'Template2', serif;
+    font-size: 3.2cqw;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.mv-cer__map:hover {
+    background: rgba(226, 205, 150, 0.18);
 }
 
 /* ============================================================================
-   RECORD 9: FOOTER (#rec2225137003 — height 263px)
+   RSVP + THANK YOU — the same form and footer as Royal Sanctuary
    ============================================================================ */
-.mv-rec-footer {
-    height: 263px;
-    background-color: #1b232d;
+.mv-rsvp-band {
+    position: relative;
+    padding: 20px 16px 70px;
+    scroll-margin-top: 24px;
 }
 
-.mv-footer-hope {
-    position: absolute;
-    top: 52px;
-    left: calc(50% - 145px);
-    width: 289px;
+.mv-rsvp-inner {
+    width: min(100%, 440px);
+    margin: 0 auto;
+}
+
+.mv-rsvp-inner [class*="rsvpSection"] {
+    margin-top: 0;
+}
+
+.mv-rsvp-thanks {
+    padding: clamp(1.75rem, 5vw, 2.5rem) clamp(1.25rem, 4vw, 2rem);
+    border-radius: 10px;
+    background: #f8f0ed;
+}
+
+.mv-rsvp-preview-note {
+    margin: 14px 0 0;
+    font-size: 12px;
+    font-style: italic;
+    color: #7a6858;
     text-align: center;
-    color: #e2cd96;
-    font-size: 40px;
-    font-family: 'Template2', cursive;
-    font-weight: 300;
-    line-height: 1.3;
-}
-
-.mv-footer-names {
-    position: absolute;
-    top: 98px;
-    left: calc(50% - 145px);
-    width: 289px;
-    text-align: center;
-    color: #e2cd96;
-    font-size: 27px;
-    font-family: 'Template2', serif;
-    font-weight: 400;
-    line-height: 1.3;
-}
-
-.mv-footer-icon {
-    position: absolute;
-    top: 157px;
-    left: calc(50% - 20px);
-    width: 38px;
-    height: 38px;
-    object-fit: contain;
 }
 
 /* Responsive scaling for ultra-narrow phones (<390px) */
@@ -1069,3 +638,143 @@
     }
 }
 
+
+
+/* ============================================================================
+   SAVE THE DATE — the wedding date inside the gold ring, sparkles circling it
+   ============================================================================ */
+.mv-sdate {
+    padding: 10px 16px 20px;
+    text-align: center;
+}
+
+.mv-sdate__title {
+    margin: 0;
+    color: #e2cd96;
+    font-family: 'Template2', cursive;
+    font-weight: 300;
+    font-size: 56px;
+    line-height: 1;
+}
+
+.mv-sdate__ring {
+    position: relative;
+    width: min(100%, 440px);
+    margin: -10px auto 0;
+    container-type: inline-size;
+}
+
+.mv-sdate__img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* ring centre and radius measured on the drawn ring (centre 50.5% / 46cqw, radius 33cqw) */
+.mv-sdate__orbit {
+    position: absolute;
+    left: 50.5%;
+    top: 46cqw;
+    width: 0;
+    height: 0;
+    animation: mv-sdate-orbit 7s linear infinite;
+    pointer-events: none;
+}
+
+.mv-sdate__spark {
+    position: absolute;
+    left: 33cqw;
+    top: 0;
+    width: 7cqw;
+    height: 7cqw;
+    transform: translate(-50%, -50%);
+    background:
+        radial-gradient(circle, #fffbea 0 9%, rgba(255, 228, 150, 0.9) 16%, rgba(255, 205, 100, 0.35) 34%, transparent 62%),
+        linear-gradient(90deg, transparent 0 40%, rgba(255, 245, 210, 0.95) 50%, transparent 60% 100%) center / 100% 6% no-repeat,
+        linear-gradient(0deg, transparent 0 40%, rgba(255, 245, 210, 0.95) 50%, transparent 60% 100%) center / 6% 100% no-repeat;
+    filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.9));
+    animation: mv-sdate-spark-pulse 1.2s ease-in-out infinite;
+}
+
+/* the trail: smaller, fainter sparks a little behind the leader */
+.mv-sdate__orbit--1 { animation-delay: -0.12s; }
+.mv-sdate__orbit--2 { animation-delay: -0.26s; }
+.mv-sdate__orbit--3 { animation-delay: -0.42s; }
+.mv-sdate__orbit--1 .mv-sdate__spark { width: 4.6cqw; height: 4.6cqw; opacity: 0.75; }
+.mv-sdate__orbit--2 .mv-sdate__spark { width: 3.4cqw; height: 3.4cqw; opacity: 0.55; }
+.mv-sdate__orbit--3 .mv-sdate__spark { width: 2.4cqw; height: 2.4cqw; opacity: 0.35; }
+
+@keyframes mv-sdate-orbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes mv-sdate-spark-pulse {
+    0%, 100% { scale: 1; }
+    50% { scale: 1.25; }
+}
+
+.mv-sdate__twinkle {
+    position: absolute;
+    width: 2.2cqw;
+    height: 2.2cqw;
+    transform: translate(-50%, -50%);
+    background:
+        radial-gradient(circle, #fff6d6 0 14%, rgba(255, 220, 140, 0.55) 30%, transparent 64%),
+        linear-gradient(90deg, transparent 0 42%, #fff3cf 50%, transparent 58% 100%) center / 100% 8% no-repeat,
+        linear-gradient(0deg, transparent 0 42%, #fff3cf 50%, transparent 58% 100%) center / 8% 100% no-repeat;
+    opacity: 0;
+    animation: mv-sdate-twinkle 3.6s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes mv-sdate-twinkle {
+    0%, 100% { opacity: 0; scale: 0.4; }
+    45% { opacity: 1; scale: 1.15; }
+    60% { opacity: 0.8; scale: 1; }
+}
+
+.mv-sdate__date {
+    position: absolute;
+    left: 50.5%;
+    top: 46cqw;
+    transform: translate(-50%, -50%);
+    width: 44cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2cqw;
+    color: #f3e3b5;
+    text-shadow: 0 0 12px rgba(255, 205, 110, 0.45);
+}
+
+.mv-sdate__weekday,
+.mv-sdate__month {
+    font-family: 'Template2', serif;
+    font-size: 3.7cqw;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.mv-sdate__day {
+    font-family: 'Template2', serif;
+    font-size: 18cqw;
+    line-height: 1;
+    color: #ffe9a8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mv-sdate__orbit,
+    .mv-sdate__spark,
+    .mv-sdate__twinkle {
+        animation: none;
+    }
+    .mv-sdate__orbit--1,
+    .mv-sdate__orbit--2,
+    .mv-sdate__orbit--3 {
+        display: none;
+    }
+    .mv-sdate__twinkle {
+        opacity: 0.7;
+    }
+}

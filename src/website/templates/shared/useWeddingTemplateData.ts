@@ -612,6 +612,7 @@ export function useWeddingTemplateData(wedding: WebsiteWedding, isPreview = fals
         phone,
         setPhone,
         adultCount,
+        setAdultCount,
         stepperDir,
         incrementGuests,
         decrementGuests,
