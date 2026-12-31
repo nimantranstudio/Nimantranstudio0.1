@@ -1156,8 +1156,8 @@ export default function DashboardPage() {
 
                     {/* Action CTA */}
                     <div className={redesignStyles.conciergeActionsRow}>
-                        <Link href="/themes" className={redesignStyles.primaryYellowBtn}>
-                            <span>Choose a Theme & Begin</span>
+                        <Link href="/websites" className={redesignStyles.primaryYellowBtn}>
+                            <span>Choose a Website Design & Begin</span>
                         </Link>
                     </div>
                 </motion.div>
@@ -1893,20 +1893,6 @@ export default function DashboardPage() {
                         </div>
                     )}
 
-                    <Link
-                        href="/preview"
-                        onClick={e => e.stopPropagation()}
-                        style={{
-                            marginTop: '1.5rem',
-                            background: 'rgba(255,255,255,0.1)',
-                            color: '#fff', borderRadius: '100px',
-                            padding: '0.6rem 1.5rem', fontSize: '0.82rem',
-                            fontWeight: 600, textDecoration: 'none',
-                            border: '1px solid rgba(255,255,255,0.15)',
-                        }}
-                    >
-                        Open Full Preview →
-                    </Link>
                 </div>
             )}
 

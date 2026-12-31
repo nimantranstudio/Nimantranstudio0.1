@@ -4,7 +4,6 @@ import HeroGradient from "@/components/ui/HeroGradient";
 import { FloatingHearts } from "@/components/ui/FloatingHearts";
 import HeroImage from "@/components/home/HeroImage";
 
-import { ThemeShowcase } from "@/components/home/ThemeShowcase";
 import { HeroActions } from "@/components/home/HeroActions";
 import { prisma } from "@/lib/prisma";
 import { getHeadlinePricing } from "@/lib/pricing";
@@ -20,51 +19,8 @@ import { RsvpFeatureSection } from "@/components/home/RsvpFeatureSection";
 import { FaqSection } from "@/components/home/FaqSection";
 import { TestimonialSection } from "@/components/home/TestimonialSection";
 
-async function getThemes() {
-  try {
-    const themes = await prisma.theme.findMany({
-      where: { isActive: true },
-      orderBy: [
-        { sequence: 'asc' },
-        { createdAt: 'desc' }
-      ],
-      take: 4,
-      include: { 
-        bundles: {
-          include: { 
-            bundleInvoices: true,
-            bundleItems: true
-          }
-        } 
-      }
-    });
-
-    return themes.map((theme: any) => ({
-      id: theme.id,
-      name: theme.name,
-      description: theme.description || '',
-      thumbnail: theme.thumbnailUrl || '/placeholder-theme.jpg',
-      previewImages: theme.previewImages ? JSON.parse(theme.previewImages as string) : [],
-      isBestSeller: theme.isBestSeller || false,
-      isPopular: theme.isPopular || false,
-      bundles: (theme.bundles || []).map((b: any) => ({
-        id: b.id,
-        name: b.BundleName,
-        whatsappPrice: b.whatsappPrice,
-        printablePrice: b.printablePrice,
-        completePrice: b.completePrice,
-        description: b.bundleDescription || '',
-        bundleInvoices: b.bundleInvoices,
-      }))
-    }));
-  } catch (error) {
-    console.error('Failed to fetch themes server-side:', error);
-    return [];
-  }
-}
-
 export default async function Home() {
-  const [themes, pricing] = await Promise.all([getThemes(), getHeadlinePricing()]);
+  const pricing = await getHeadlinePricing();
 
   return (
     <main className={styles.main}>
@@ -130,9 +86,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
-      {/* Choose Your Template / Wedding Theme Section */}
-      <ThemeShowcase initialThemes={themes} />
 
       <BundleGridSection />
 

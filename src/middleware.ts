@@ -5,7 +5,7 @@ import { verifySessionToken, SESSION_COOKIE } from '@/lib/session';
 export async function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
 
-    // Public read: pricing packages are shown on the preview/payment pages.
+    // Public read of pricing packages (was used by the retired card checkout pages; kept public as before).
     if (pathname === '/api/admin/packages' && req.method === 'GET') {
         return NextResponse.next();
     }

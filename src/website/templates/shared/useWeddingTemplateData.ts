@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { readGalleryImages, isSampleGallery, SAMPLE_GALLERY_PHOTOS } from '@/lib/website-gallery';
 import { formatDisplayTime, parseWeddingDate } from '@/lib/format-date';
 import { resolveBrideFirst, orderByBrideFirst } from '@/lib/templates/name-order';
 import type { WebsiteEvent, WebsiteWedding } from '../types';
@@ -538,14 +539,15 @@ export function useWeddingTemplateData(wedding: WebsiteWedding, isPreview = fals
         cleanText(rawWedding?.musicUrl) ||
         '/music/shubha-aagaman.m4a';
 
+    // Gallery photos: the couple's own (only when they ticked "Add our photos"),
+    // placeholder photos on the sample site, otherwise none — and with none,
+    // every design hides its gallery section.
     const customGalleryImages: string[] = useMemo(() => {
-        if (Array.isArray(rawWedding?.galleryImages)) {
-            return rawWedding.galleryImages
-                .map((u: unknown) => (typeof u === 'string' ? u.trim() : ''))
-                .filter(Boolean);
-        }
+        const own = readGalleryImages(rawWedding?.siteOptions);
+        if (own.length) return own;
+        if (isSampleGallery(rawWedding?.siteOptions)) return SAMPLE_GALLERY_PHOTOS;
         return [];
-    }, [rawWedding?.galleryImages]);
+    }, [rawWedding?.siteOptions]);
 
     return {
         // Couple & Lineage

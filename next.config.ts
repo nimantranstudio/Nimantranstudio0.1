@@ -55,6 +55,21 @@ const nextConfig: NextConfig = {
    * X-Frame-Options is SAMEORIGIN, not DENY, precisely because those card
    * preview iframes are same-origin; DENY would blank them out.
    */
+  // The invitation-card pages were retired; old links (bookmarks, search
+  // results, shared links) land on the wedding-website flow instead of a 404.
+  async redirects() {
+    return [
+      { source: '/themes', destination: '/websites', permanent: true },
+      { source: '/themes/:path*', destination: '/websites', permanent: true },
+      { source: '/studio', destination: '/websites', permanent: false },
+      { source: '/payment', destination: '/websites', permanent: false },
+      { source: '/card-demo', destination: '/websites', permanent: false },
+      { source: '/preview', destination: '/dashboard', permanent: false },
+      { source: '/processing', destination: '/dashboard', permanent: false },
+      { source: '/dashboard/assets', destination: '/dashboard', permanent: false },
+      { source: '/dashboard/rsvp/create/:path*', destination: '/dashboard', permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

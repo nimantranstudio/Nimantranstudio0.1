@@ -22,7 +22,8 @@ const MAX_BYTES = 8 * 1024 * 1024; // 8 MB cap
 
 export async function uploadCardImage(
     dataUrl: string,
-    baseName = 'card'
+    baseName = 'card',
+    folder: 'cards' | 'website-photos' = 'cards'
 ): Promise<string> {
     const match = /^data:(image\/(png|jpeg|jpg|webp));base64,(.+)$/i.exec(dataUrl);
     if (!match) throw new Error('Invalid image data URL');
@@ -40,7 +41,7 @@ export async function uploadCardImage(
 
     const token = randomUUID();
     const safe = baseName.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40) || 'card';
-    const objectPath = `cards/${Date.now()}-${safe}.${ext}`;
+    const objectPath = `${folder}/${Date.now()}-${safe}.${ext}`;
     const file = bucket.file(objectPath);
 
     await file.save(buffer, {

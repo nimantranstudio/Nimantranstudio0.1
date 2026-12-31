@@ -213,19 +213,6 @@
     color: var(--muted-foreground);
 }
 
-.cardsNote {
-    margin: 3rem auto 0;
-    text-align: center;
-    color: var(--muted-foreground);
-    font-size: 1.05rem;
-}
-
-.cardsNote a {
-    color: var(--foreground);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
 .fullWidth {
     width: 100%;
 }

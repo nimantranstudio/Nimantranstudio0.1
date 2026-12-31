@@ -8,6 +8,7 @@ import { sortEventsByDate } from '@/app/rsvp/[id]/components/EventCard';
 import type { WebsiteTemplateProps } from '../types';
 import { openMapsForVenue, useWeddingTemplateData } from '../shared/useWeddingTemplateData';
 import { parseWeddingDate } from '@/lib/format-date';
+import { CoupleGallery } from '../shared/CoupleGallery';
 import './blossom-oud.css';
 
 const ASSET_BASE = '/website-templates/blossom-oud/assets';
@@ -729,6 +730,14 @@ export default function BlossomOudTemplate({
           </div>
         </section>
       )}
+
+      {/* Couple's photos — only when they added some (placeholders on the sample) */}
+      <CoupleGallery
+        photos={data.customGalleryImages}
+        coupleLabel={`${heroFirst} & ${heroSecond}`}
+        eyebrow="Cherished moments"
+        className="bo-gallery"
+      />
 
       {/* ====================================================================
           RSVP + THANK YOU — the same form and footer as Royal Sanctuary

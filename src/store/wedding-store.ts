@@ -43,7 +43,6 @@ interface WeddingState {
     updateEvent: (id: string, eventData: Partial<WeddingFormData['events'][0]>) => void;
     /** Marks preview-default field keys as touched without changing their value — used when loading real saved data so defaults never show over it. */
     markFieldsTouched: (keys: string[]) => void;
-    saveWedding: () => Promise<{ success: boolean; wedding?: any; error?: string }>;
     login: (phone: string, isAdmin?: boolean) => void;
     logout: () => void;
     resetForm: () => void;
@@ -72,7 +71,7 @@ const INITIAL_FORM_DATA: WeddingFormData = {
 
 export const useWeddingStore = create<WeddingState>()(
     persist(
-        (set, get) => ({
+        (set) => ({
             selectedThemeId: null,
             selectedPlan: null,
             bundleImages: [],
@@ -152,62 +151,6 @@ export const useWeddingStore = create<WeddingState>()(
                     touchedFields: newKeys.length ? [...state.touchedFields, ...newKeys] : state.touchedFields,
                 };
             }),
-
-            saveWedding: async () => {
-                const { formData, selectedThemeId } = get();
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout
-
-                try {
-                    // Auth is via the HttpOnly session cookie, sent automatically
-                    // on this same-origin request — no bearer token needed.
-                    const response = await fetch('/api/wedding', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ formData, selectedThemeId }),
-                        signal: controller.signal,
-                    });
-
-                    clearTimeout(timeoutId);
-
-                    // Before payment there is no session yet. A 401 is expected and
-                    // not an error: the form is already persisted locally, and the
-                    // wedding is provisioned server-side at payment. Treat as a
-                    // successful local save so the UI stays calm.
-                    if (response.status === 401) {
-                        return { success: true };
-                    }
-
-                    if (!response.ok) {
-                        const errorData = await response.json();
-                        return { success: false, error: errorData.error || `Server error (${response.status})` };
-                    }
-
-                    const result = await response.json();
-                    if (result.success && result.wedding) {
-                        // Record the saved wedding id (used for dashboard / RSVP links).
-                        // We intentionally do NOT sync the server's events back into
-                        // formData: this endpoint creates fresh event rows (new ids) on
-                        // every debounced auto-save, and overwriting local events mid-edit
-                        // changed their ids out from under the form. That dropped the
-                        // just-typed date (updateEvent no longer matched the id) and
-                        // remounted the event list + preview (the flicker). Local formData
-                        // stays the single source of truth while the user is editing.
-                        set({
-                            lastSavedWeddingId: result.wedding.id,
-                            lastSavedWeddingSlug: result.wedding.slug || null,
-                        });
-                    }
-                    return result;
-                } catch (error: any) {
-                    clearTimeout(timeoutId);
-                    if (error.name === 'AbortError') {
-                        return { success: false, error: 'Request timed out. Please try again.' };
-                    }
-                    console.error('Failed to save wedding:', error);
-                    return { success: false, error: error.message || 'Network error' };
-                }
-            },
         }),
         {
             name: 'nimantran-wedding-storage',

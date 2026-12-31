@@ -250,7 +250,7 @@ export default async function BlogPostPage({
                             <p className={styles.sidebarText}>
                                 Beautiful designs, built-in RSVP, and WhatsApp-ready sharing — all from ₹999.
                             </p>
-                            <Link href="/themes" className={styles.sidebarBtn}>
+                            <Link href="/websites" className={styles.sidebarBtn}>
                                 Create Nimantran →
                             </Link>
                         </div>

@@ -15,6 +15,8 @@ import { EventCard, WeddingEventItem, readSiteOptions, sortEventsByDate } from '
 import { GaneshaIcon } from './components/GaneshaIcon';
 import { RoyalCoverScreen } from './components/RoyalCoverScreen';
 import { AddToCalendarModal } from './components/AddToCalendarModal';
+import { CoupleGallery } from '@/website/templates/shared/CoupleGallery';
+import { readGalleryImages, isSampleGallery, SAMPLE_GALLERY_PHOTOS } from '@/lib/website-gallery';
 
 interface RSVPFormProps {
     wedding: any;
@@ -168,6 +170,13 @@ export const RSVPForm = ({ wedding, isPreview = false }: RSVPFormProps) => {
     // Per-wedding display options (Wedding.siteOptions); empty = default design.
     const siteOptions = readSiteOptions(wedding.siteOptions);
     const itineraryEvents = siteOptions.sortEventsByDate ? sortEventsByDate(eventsList) : eventsList;
+    // Couple's photos: only when they ticked "Add our photos" (placeholders on the sample site).
+    const ownGallery = readGalleryImages(wedding.siteOptions);
+    const galleryPhotos = ownGallery.length
+        ? ownGallery
+        : isSampleGallery(wedding.siteOptions)
+          ? SAMPLE_GALLERY_PHOTOS
+          : [];
     const mainWeddingEvent =
         eventsList.find(
             (e) =>
@@ -767,6 +776,14 @@ export const RSVPForm = ({ wedding, isPreview = false }: RSVPFormProps) => {
                                 ) : null}
                             </div>
                         </motion.section>
+
+                        {/* Couple's photo gallery — hidden unless they added photos */}
+                        <CoupleGallery
+                            photos={galleryPhotos}
+                            coupleLabel={coupleNames}
+                            eyebrow="Cherished moments"
+                            className="rs-gallery"
+                        />
 
                         {/* 4. INTERACTIVE RSVP FORM */}
                         <motion.section

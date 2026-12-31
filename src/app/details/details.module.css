@@ -41,23 +41,6 @@
 }
 
 /* Save Status Indicator */
-.saveStatus {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #B39D73; /* Muted gold */
-    background: rgba(179, 157, 115, 0.08);
-    padding: 0.35rem 0.85rem;
-    border-radius: 100px;
-    border: 1px solid rgba(179, 157, 115, 0.15);
-    transition: opacity 200ms var(--ease-out);
-}
-
-.saveStatus.saving {
-    animation: statusPulse 1.5s infinite ease-in-out;
-}
 
 @keyframes statusPulse {
     0%, 100% { opacity: 0.6; }
@@ -111,32 +94,8 @@
 }
 
 /* Stage container holding the outside mandala and the invitation card */
-.previewCardStage {
-    position: relative;
-    width: 100%;
-    max-width: min(360px, calc((100vh - 140px) * var(--preview-aspect-ratio, 500 / 705)));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    overflow: visible;
-}
 
 /* Outside Rotating Golden Mandala - Positioned centered behind card frame */
-.outsideMandala {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 490px;
-    height: 490px;
-    aspect-ratio: 1 / 1;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0.95;
-    filter: drop-shadow(0 0 25px rgba(212, 175, 55, 0.45));
-    will-change: transform;
-    animation: slowRotateOutsideMandala 70s linear infinite;
-}
 
 @keyframes slowRotateOutsideMandala {
     from {
@@ -147,35 +106,7 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .outsideMandala {
-        animation: none;
-    }
-}
-
 /* Living Invitation Card Frame */
-.inviteFrame {
-    width: 100%;
-    max-width: 100%;
-    padding: 12px;
-    border-radius: 24px;
-    background: #FFFFFF;
-    box-shadow: 0 25px 60px -15px rgba(27, 59, 43, 0.08);
-    border: 1px solid rgba(27, 59, 43, 0.06);
-    position: relative;
-    z-index: 1;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    animation: floatingInvite 5s infinite ease-in-out;
-    transition: box-shadow 250ms var(--ease-out);
-}
-
-.inviteFrame:hover {
-    box-shadow: 0 35px 80px -10px rgba(27, 59, 43, 0.14);
-}
 
 @keyframes floatingInvite {
     0%, 100% { transform: translateY(0); }
@@ -183,236 +114,18 @@
 }
 
 /* Luxurious Off-white Paper Surface */
-.paperSurface {
-    width: 100%;
-    aspect-ratio: var(--preview-aspect-ratio, 500 / 705);
-    border: 1px solid rgba(179, 157, 115, 0.25); /* Gold outline */
-    border-radius: 14px;
-    background: #FCFAF7;
-    position: relative;
-    overflow: hidden;
-    box-shadow: inset 0 0 40px rgba(179, 157, 115, 0.03);
-    display: flex;
-    flex-direction: column;
-}
 
 /* ─── RSVP FULL PAGE PREVIEW (Chapter 4) ─────────────────────────────────── */
-.rsvpPagePreviewContainer {
-    width: 100%;
-    height: 100%;
-    max-height: 100%;
-    background: radial-gradient(ellipse at 50% 25%, #FEFBF4 0%, #F9F3E5 55%, #EFE4CD 100%);
-    overflow-y: auto;
-    overflow-x: hidden;
-    position: relative;
-    padding: 1.5rem 0.85rem 2rem;
-    scrollbar-width: thin;
-    scrollbar-color: #E2D2AF transparent;
-    -webkit-overflow-scrolling: touch;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.rsvpPagePreviewContainer::-webkit-scrollbar {
-    width: 4px;
-}
-.rsvpPagePreviewContainer::-webkit-scrollbar-thumb {
-    background: #E2D2AF;
-    border-radius: 99px;
-}
 
 /* Watermark / Mandala Background */
-.paperSurface::before {
-    display: none;
-}
 
 /* Floating Particle Layers inside Invitation Preview */
-.goldFoilOrnament {
-    display: none;
-}
-
-.previewTextGlow {
-    transition: text-shadow 200ms var(--ease-out), color 200ms var(--ease-out), transform 200ms var(--ease-out);
-}
 
 /* Dynamic Glow States */
-.glowing {
-    color: #1B3B2B !important;
-    text-shadow: 0 0 12px rgba(179, 157, 115, 0.7) !important;
-    transform: scale(1.02);
-}
-
-.previewSubtitle {
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.25em;
-    color: #B39D73;
-    margin-bottom: 2.5rem;
-    font-weight: 500;
-}
-
-.coupleNamesContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.previewGroomName, .previewBrideName {
-    font-family: Georgia, serif;
-    font-size: 2.75rem;
-    font-weight: 300;
-    color: #1B3B2B;
-    line-height: 1.2;
-}
-
-.previewAmpersand {
-    font-family: Georgia, serif;
-    font-style: italic;
-    font-size: 1.5rem;
-    color: #B39D73;
-    margin: 0.25rem 0;
-}
-
-.previewLineDivider {
-    width: 35px;
-    height: 1px;
-    background: rgba(179, 157, 115, 0.3);
-    margin: 2.5rem 0;
-}
-
-.previewDate {
-    font-family: -apple-system, sans-serif;
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    letter-spacing: 0.2em;
-    font-weight: 600;
-    color: #1B3B2B;
-    margin-bottom: 1.25rem;
-}
-
-.previewVenueAddress {
-    font-size: 0.75rem;
-    line-height: 1.6;
-    color: #6B7280;
-    max-width: 250px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-}
-
-.previewVenueTitle {
-    font-weight: 700;
-    color: #1B3B2B;
-    display: block;
-    margin-bottom: 0.2rem;
-}
 
 /* Timeline Preview Node */
-.previewTimelineList {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    position: relative;
-    padding-left: 2rem;
-    text-align: left;
-    margin-top: 1.5rem;
-}
-
-.previewTimelineLine {
-    position: absolute;
-    left: 7.5px;
-    top: 5px;
-    bottom: 5px;
-    width: 1px;
-    background: rgba(179, 157, 115, 0.35);
-}
-
-.previewTimelineNode {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.25rem;
-    position: relative;
-}
-
-.previewTimelineBullet {
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: #FCFAF7;
-    border: 1.5px solid #B39D73;
-    z-index: 2;
-    margin-top: 2px;
-    transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.previewTimelineBullet.active {
-    background: #B39D73;
-    box-shadow: 0 0 8px rgba(179, 157, 115, 0.4);
-    transform: scale(1.25);
-}
-
-.previewTimelineNodeContent {
-    display: flex;
-    flex-direction: column;
-}
-
-.previewTimelineNodeName {
-    font-family: Georgia, serif;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #1B3B2B;
-}
-
-.previewTimelineNodeMeta {
-    font-size: 0.7rem;
-    color: #8C8F8E;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-top: 0.15rem;
-}
 
 /* RSVP Preview Card */
-.previewRSVPBox {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    margin-top: 1rem;
-}
-
-.previewRSVPMessage {
-    font-family: Georgia, serif;
-    font-style: italic;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: #6B7280;
-    max-width: 260px;
-    margin-bottom: 2rem;
-}
-
-.previewRSVPButton {
-    background: #1B3B2B;
-    color: #FCFAF7;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    padding: 0.85rem 1.75rem;
-    border-radius: 100px;
-    box-shadow: 0 8px 20px rgba(27, 59, 43, 0.15);
-    width: 85%;
-    margin-bottom: 1.5rem;
-}
-
-.previewRSVPDeadline {
-    font-size: 0.725rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #B39D73;
-    font-weight: 600;
-}
 
 /* Workspace Editing Panel */
 .workspaceCol {
@@ -508,25 +221,6 @@
 }
 
 /* Chapter Summary (Collapsed State) */
-.chapterSummary {
-    padding: 0 2.25rem 1.75rem 2.25rem;
-    font-size: 0.875rem;
-    color: #6B7280;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    align-items: center;
-    border-top: 1px solid rgba(27, 59, 43, 0.02);
-    padding-top: 1rem;
-}
-
-.summaryPill {
-    background: rgba(27, 59, 43, 0.04);
-    color: #1B3B2B;
-    padding: 0.25rem 0.75rem;
-    border-radius: 100px;
-    font-weight: 500;
-}
 
 /* Tactile Input Fields styling */
 .studioInputGroup {
@@ -751,34 +445,6 @@
     transition: transform 0s;
 }
 
-.addCeremonyBtn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    width: 100%;
-    padding: 1rem;
-    background: transparent;
-    border: 1px dashed rgba(179, 157, 115, 0.4);
-    border-radius: 12px;
-    color: #B39D73;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: border-color 200ms var(--ease-out), color 200ms var(--ease-out), background-color 200ms var(--ease-out), transform 100ms var(--ease-out);
-    margin-top: 0.5rem;
-}
-
-.addCeremonyBtn:hover {
-    border-color: #1B3B2B;
-    color: #1B3B2B;
-    background: rgba(27, 59, 43, 0.02);
-}
-
-.addCeremonyBtn:active {
-    transform: scale(0.98);
-}
-
 /* Select inputs */
 .studioSelect {
     padding: 0.875rem 1rem;
@@ -967,76 +633,7 @@
     transform: none !important;
 }
 
-.actionBtnSecondary {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    background: #FCFAF7;
-    color: #B39D73;
-    border: 1px solid rgba(179, 157, 115, 0.5);
-    padding: 1rem 2rem;
-    border-radius: 100px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 200ms var(--ease-out), color 200ms var(--ease-out), background-color 200ms var(--ease-out), transform 150ms var(--ease-out);
-}
-
-.actionBtnSecondary:hover {
-    border-color: #1B3B2B;
-    color: #1B3B2B;
-    background: #FFFFFF;
-}
-
-.actionBtnSecondary:active {
-    transform: scale(0.97);
-}
-
 /* Mobile Pull-tab Invitation Drawer Overlay */
-.mobilePreviewOverlay {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #FFFFFF;
-    border-top-left-radius: 24px;
-    border-top-right-radius: 24px;
-    box-shadow: 0 -15px 40px rgba(0,0,0,0.08);
-    z-index: 1000;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transition: transform 350ms var(--ease-drawer);
-}
-
-.mobilePreviewHeader {
-    width: 100%;
-    padding: 1rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-bottom: 1px solid rgba(0,0,0,0.04);
-    cursor: pointer;
-    position: relative;
-}
-
-.mobilePullTab {
-    width: 40px;
-    height: 4px;
-    background: #E5E7EB;
-    border-radius: 2px;
-}
-
-.mobilePreviewContent {
-    width: 100%;
-    padding: 2rem 1.5rem;
-    display: flex;
-    justify-content: center;
-    overflow-y: auto;
-    max-height: 75vh;
-}
 
 /* Welcome Popover overlay & luxury card (animation-vocabulary / emil-design-eng) */
 .transitionOverlay {
@@ -1369,3 +966,46 @@
     }
 }
 
+
+/* "Add a ceremony back" — standard ceremonies the couple deleted */
+.restoreEvents {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed #d6d0c4;
+}
+
+.restoreEventsLabel {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #1B3B2B;
+    margin-bottom: 0.5rem;
+}
+
+.restoreEventsList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.restoreEventBtn {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #1B3B2B;
+    border-radius: 999px;
+    background: #fff;
+    color: #1B3B2B;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.restoreEventBtn:hover {
+    background: #1B3B2B;
+    color: #fff;
+}
+
+.restoreEventBtn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(27, 59, 43, 0.2);
+}

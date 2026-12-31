@@ -23,7 +23,6 @@ import { clsx } from 'clsx';
 const NAV_LINKS = [
     { name: 'Home', href: '/' },
     { name: 'Wedding Websites', href: '/websites' },
-    { name: 'Invitation Cards', href: '/themes' },
 ];
 
 export const Navbar = () => {

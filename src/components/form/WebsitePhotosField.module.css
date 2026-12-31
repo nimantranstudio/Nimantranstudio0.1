@@ -1,0 +1,188 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+.toggleRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 0 0 auto;
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+    border: 1.5px solid #71717a;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.checkbox::after {
+    content: '';
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+    opacity: 0;
+}
+
+.checkbox:checked {
+    background: #1b3b2b;
+    border-color: #1b3b2b;
+}
+
+.checkbox:checked::after {
+    opacity: 1;
+}
+
+.checkbox:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(27, 59, 43, 0.2);
+}
+
+.toggleTitle {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1b3b2b;
+}
+
+.toggleHint {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: #52525b;
+}
+
+.panel {
+    padding: 0.85rem;
+    border: 1px dashed #c9c2b4;
+    border-radius: 12px;
+    background: #fcfaf6;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 120px));
+    gap: 0.6rem;
+}
+
+.thumb,
+.add {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.thumb {
+    background: #eee9df;
+}
+
+.thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.thumbLoading {
+    display: grid;
+    place-items: center;
+    color: #1b3b2b;
+}
+
+.spin {
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(20, 20, 20, 0.65);
+    color: #fff;
+    cursor: pointer;
+}
+
+.remove:hover {
+    background: rgba(20, 20, 20, 0.85);
+}
+
+.add {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    border: 1.5px dashed #a1a1aa;
+    background: #fff;
+    color: #1b3b2b;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.add:hover {
+    border-color: #1b3b2b;
+    background: #f6f3ec;
+}
+
+.add:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(27, 59, 43, 0.2);
+}
+
+.meta {
+    margin: 0.6rem 0 0;
+    font-size: 0.78rem;
+    color: #71717a;
+}
+
+.error {
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
+    color: #b42318;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spin {
+        animation: none;
+    }
+}

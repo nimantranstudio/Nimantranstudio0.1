@@ -8,6 +8,7 @@ import { openMapsForVenue, useWeddingTemplateData } from '../shared/useWeddingTe
 import { sortEventsByDate } from '@/app/rsvp/[id]/components/EventCard';
 import rs from '@/app/rsvp/[id]/rsvp.module.css';
 import { parseWeddingDate } from '@/lib/format-date';
+import { CoupleGallery } from '../shared/CoupleGallery';
 import './midnight-velour.css';
 
 const ASSET_BASE = '/website-templates/midnight-velour/assets';
@@ -105,6 +106,14 @@ export default function MidnightVelourTemplate({
     const [curtainsOpen, setCurtainsOpen] = useState(false);
     const [curtainsRemoved, setCurtainsRemoved] = useState(false);
     const [dotCount, setDotCount] = useState(1);
+
+    // Hide the page scrollbar while this design is shown (the page still
+    // scrolls). Without it a bar shows down the side of the design previews.
+    useEffect(() => {
+        const html = document.documentElement;
+        html.classList.add('mv-hide-scrollbar');
+        return () => html.classList.remove('mv-hide-scrollbar');
+    }, []);
 
     // Animate Loading... dots
     useEffect(() => {
@@ -465,6 +474,14 @@ export default function MidnightVelourTemplate({
                     </div>
                 </section>
             )}
+
+            {/* Couple's photos — only when they added some (placeholders on the sample) */}
+            <CoupleGallery
+                photos={data.customGalleryImages}
+                coupleLabel={`${coupleFirst} & ${coupleSecond}`}
+                eyebrow="Moments under the stars"
+                className="mv-gallery"
+            />
 
             <section className="mv-rsvp-band" id="rsvp" aria-label="RSVP">
               <div className="mv-rsvp-inner">

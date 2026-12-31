@@ -110,7 +110,7 @@ export const FaqSection = () => {
                         Join hundreds of hosts and couples who chose Nimantran for their special events.
                     </p>
 
-                    <Link href="/themes" className={styles.ctaButton}>
+                    <Link href="/websites" className={styles.ctaButton}>
                         <span>Start Creating Your Nimantran</span>
                         <ArrowRight size={17} />
                     </Link>

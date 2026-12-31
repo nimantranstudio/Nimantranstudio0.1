@@ -11,7 +11,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
         name: 'Royal Sanctuary',
         tagline: 'A golden lotus seal that opens into your celebration',
         description:
-            'Guests tap the seal to open your invitation, then see every ceremony with a countdown, venue maps, add-to-calendar, music and RSVP.',
+            'Guests tap the golden seal to open your invitation, then see every ceremony with a countdown, venue maps, add-to-calendar, music, an optional photo gallery and RSVP.',
         thumbnail: '/website-templates/royal-sanctuary/thumb.webp',
         // Display price. Checkout charges WebsiteTemplate.salePricePaise (99900) from the database.
         price: 999,
@@ -21,9 +21,9 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     {
         id: 'royal-heritage',
         name: 'The Royal Heritage',
-        tagline: 'Palace archways, sandstone warmth, and regal Indian splendour',
+        tagline: 'Knock on the haveli door and step into a royal celebration',
         description:
-            'Inspired by luxury Rajasthani palace weddings with carved jharokha arches, royal proclamation, ceremony pavilions, palace gallery, and guest RSVP register.',
+            'Guests knock to open carved haveli doors onto a palace hero, a marigold save-the-date, a countdown under a toran, ceremony cards in marigold frames, an optional photo gallery and RSVP.',
         thumbnail: '/website-templates/royal-heritage/thumb.webp',
         price: 999,
         status: 'active',
@@ -32,9 +32,9 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     {
         id: 'modern-romance',
         name: 'The Modern Romance',
-        tagline: 'Minimalist couture typography and destination-wedding poise',
+        tagline: 'A curtain-opening film with your names in gold',
         description:
-            'An international editorial wedding website in soft ivory, blush, and muted rose-gold with magazine-spread composition, horizontal itinerary, triptych gallery, and atelier RSVP.',
+            'Guests tap to watch the curtains open on a short film with your names and date, then see your families in gold frames, ceremony cards on a jewel-toned frame, an optional photo gallery and RSVP.',
         thumbnail: '/website-templates/modern-romance/thumb.webp',
         price: 999,
         status: 'active',
@@ -43,9 +43,9 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     {
         id: 'garden-of-love',
         name: 'The Garden of Love',
-        tagline: 'Watercolor botanicals and sunlit conservatory romance',
+        tagline: 'Break the Ganesha seal and unroll your invitation',
         description:
-            'Inspired by exclusive outdoor European garden weddings in sage green, warm linen, and dusty rose with a botanical wreath gate, living vine timeline, arched gallery, and garden RSVP.',
+            'Guests tap the Ganesha seal to unroll a scroll on a temple stage, then see family scrolls, a date reveal, ceremonies one after another, an optional photo gallery and RSVP, with petals drifting throughout.',
         thumbnail: '/website-templates/garden-of-love/thumb.webp',
         price: 999,
         status: 'active',
@@ -54,9 +54,9 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     {
         id: 'blossom-oud',
         name: 'Blossom & Oud',
-        tagline: 'Wax-sealed couture envelope, Moroccan botanicals, and ambient oud elegance',
+        tagline: 'A pearl clutch that opens onto silk and pearls',
         description:
-            'A four-flap wax-sealed envelope opens to an illustrated fountain courtyard video hero, ornate Arabic calligraphy arch, scroll-driven floral timeline, Beldi Country Club sketch, dress-code palette, and RSVP.',
+            'Guests open a pearl clutch onto ivory silk, then see your families, a save-the-date hidden under pearls they brush aside, a ceremony road map with framed ceremony cards, an optional photo gallery and RSVP.',
         thumbnail: '/website-templates/blossom-oud/thumb.webp',
         price: 999,
         status: 'active',
@@ -65,9 +65,9 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     {
         id: 'midnight-velour',
         name: 'Midnight Velour',
-        tagline: 'Parting golden stage curtains, midnight navy-slate, and champagne-gold script',
+        tagline: 'Golden curtains part on a starry midnight sky',
         description:
-            'A monogram ring preloader and parting golden curtains unveil a cinematic hero video, blush-ivory stationery cards with white-rose & gold-leaf florals, live countdown, two-day timeline, dress-code palette with 7-photo lookbook, drink-preference RSVP, and interactive venue map.',
+            'Golden curtains part on a starry navy night: your families\' card, a save-the-date ring with an orbiting sparkle, a live countdown, ceremonies on midnight frames, an optional photo gallery and RSVP.',
         thumbnail: '/website-templates/midnight-velour/thumb.webp',
         price: 999,
         status: 'active',

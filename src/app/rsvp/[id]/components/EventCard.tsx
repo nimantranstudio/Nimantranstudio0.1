@@ -15,6 +15,9 @@ export interface WeddingSiteOptions {
     eventGetDirections?: boolean;
     /** Show an "Add to Calendar" button on every event card. */
     eventAddToCalendar?: boolean;
+    /** Wedding website photo gallery (see lib/website-gallery.ts). */
+    showGallery?: boolean;
+    galleryImages?: string[];
 }
 
 export function readSiteOptions(raw: unknown): WeddingSiteOptions {

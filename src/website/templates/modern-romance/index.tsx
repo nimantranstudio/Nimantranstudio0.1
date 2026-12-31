@@ -16,7 +16,6 @@ import './saat-phere.css';
    ========================================================================== */
 
 const ART_BASE = '/website-templates/modern-romance/saat-phere/art';
-const GALLERY_BASE = '/website-templates/modern-romance/saat-phere/gallery';
 const DEFAULT_AUDIO_SRC = '/website-templates/modern-romance/saat-phere/saat-phere-audio.mp3';
 
 const SP_CLASSES = {
@@ -216,13 +215,6 @@ const SAAT_PHERE_THEME_VARS: React.CSSProperties = {
 /* ==========================================================================
    SHAGUN STUDIO SAAT PHERE PREVIEW DEFAULTS
    ========================================================================== */
-
-const DEFAULT_SAAT_PHERE_GALLERY = [
-    `${GALLERY_BASE}/engagement.webp`,
-    `${GALLERY_BASE}/palace.webp`,
-    `${GALLERY_BASE}/jhoola.webp`,
-    `${GALLERY_BASE}/golden-hour.webp`,
-];
 
 /* ==========================================================================
    DATE, CALENDAR, & HELPER FUNCTIONS (Modules 99126, 76668, 29111)
@@ -1397,12 +1389,9 @@ export default function ModernRomance({ wedding, isPreview = false }: WebsiteTem
         [siteOptions.sortEventsByDate, data.events]
     );
 
-    // Gallery — the couple's photos; sample photos only on the sample/preview couple.
-    const isSampleWedding = !wedding?.id || wedding.id === 'sample' || wedding.id === 'preview';
-    const galleryPhotos = useMemo(() => {
-        if (data.customGalleryImages.length > 0) return data.customGalleryImages;
-        return isSampleWedding ? DEFAULT_SAAT_PHERE_GALLERY : [];
-    }, [data.customGalleryImages, isSampleWedding]);
+    // Gallery — the couple's photos (placeholders on the sample site). Empty =
+    // the section is hidden.
+    const galleryPhotos = data.customGalleryImages;
 
     // Resolve Audio
     const audioSrc =
