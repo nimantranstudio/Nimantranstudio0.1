@@ -31,7 +31,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     },
     {
         id: 'royal-heritage',
-        name: 'The Royal Heritage',
+        name: 'Rajsi Haveli',
         tagline: 'Knock on the haveli door and step into a royal celebration',
         description:
             'Guests knock to open carved haveli doors onto a palace hero, a marigold save-the-date, a countdown under a toran, ceremony cards in marigold frames, an optional photo gallery and RSVP.',
@@ -42,7 +42,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     },
     {
         id: 'modern-romance',
-        name: 'The Modern Romance',
+        name: 'Ishq-e-Dastaan',
         tagline: 'A curtain-opening film with your names in gold',
         description:
             'Guests tap to watch the curtains open on a short film with your names and date, then see your families in gold frames, ceremony cards on a jewel-toned frame, an optional photo gallery and RSVP.',
@@ -53,7 +53,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     },
     {
         id: 'garden-of-love',
-        name: 'The Garden of Love',
+        name: 'Mangal Patrika',
         tagline: 'Break the Ganesha seal and unroll your invitation',
         description:
             'Guests tap the Ganesha seal to unroll a scroll on a temple stage, then see family scrolls, a date reveal, ceremonies one after another, an optional photo gallery and RSVP, with petals drifting throughout.',
@@ -64,7 +64,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     },
     {
         id: 'blossom-oud',
-        name: 'Blossom & Oud',
+        name: 'Moti Resham',
         tagline: 'A pearl clutch that opens onto silk and pearls',
         description:
             'Guests open a pearl clutch onto ivory silk, then see your families, a save-the-date hidden under pearls they brush aside, a ceremony road map with framed ceremony cards, an optional photo gallery and RSVP.',
@@ -75,7 +75,7 @@ export const WEBSITE_TEMPLATES: WebsiteTemplate[] = [
     },
     {
         id: 'midnight-velour',
-        name: 'Midnight Velour',
+        name: 'Sitaaron Ki Raat',
         tagline: 'Golden curtains part on a starry midnight sky',
         description:
             'Golden curtains part on a starry navy night: your families\' card, a save-the-date ring with an orbiting sparkle, a live countdown, ceremonies on midnight frames, an optional photo gallery and RSVP.',
