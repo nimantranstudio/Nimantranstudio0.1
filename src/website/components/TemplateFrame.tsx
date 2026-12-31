@@ -6,6 +6,7 @@ import { getWebsiteTemplate } from '../templates/registry';
 import { getSampleWedding } from '../templates/sample-wedding';
 import { formDataToWebsiteWedding } from '../data/form-to-website';
 import type { WebsiteTemplateProps } from '../templates/types';
+import './template-frame.css';
 
 const WEDDING_STORE_KEY = 'nimantran-wedding-storage';
 
@@ -81,6 +82,21 @@ export function TemplateFrame({ templateId, source }: { templateId: string; sour
         if (source === 'sample') return getSampleWedding();
         return formDataToWebsiteWedding(formData, source === 'draft-with-samples' ? { touchedFields } : {});
     }, [source, formData, touchedFields]);
+
+    // Inside a preview frame (design list, details page phone preview) the
+    // website still scrolls, but without a visible scrollbar.
+    useEffect(() => {
+        let embedded = false;
+        try {
+            embedded = window.self !== window.top;
+        } catch {
+            embedded = true;
+        }
+        if (!embedded) return;
+        const html = document.documentElement;
+        html.classList.add('tf-embedded');
+        return () => html.classList.remove('tf-embedded');
+    }, []);
 
     // A preview RSVP marks the first event as "already answered" in this
     // browser; clear it so every preview starts at the invitation.

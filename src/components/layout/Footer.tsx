@@ -44,7 +44,7 @@ export default function Footer() {
                     <div className={styles.linkCol}>
                         <h4>QUICK LINKS</h4>
                         <ul>
-                            <li><Link href="/themes">Invitation Templates</Link></li>
+                            <li><Link href="/websites">Wedding Websites</Link></li>
                             <li><Link href="/pricing">Pricing</Link></li>
                             <li><Link href="/blogs">Nimantran ideas</Link></li>
                             <li><Link href="/about">About Us</Link></li>

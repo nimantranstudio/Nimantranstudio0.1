@@ -25,6 +25,8 @@ export function getSampleWedding(): WebsiteWedding {
         invitationMessage: `Together with their families, ${PREVIEW_DEFAULTS.groomName} & ${PREVIEW_DEFAULTS.brideName} invite you to share in the joy of their wedding celebration.`,
         rsvpContact: '+91 98765 43210',
         rsvpDeadline: daysFromNow(60),
+        // The sample site shows placeholder photos in every design's gallery.
+        siteOptions: { sampleGallery: true },
         events: [
             {
                 id: 'sample-haldi',

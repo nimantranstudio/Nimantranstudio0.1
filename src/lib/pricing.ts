@@ -8,7 +8,7 @@ import { prisma } from '@/lib/prisma';
  * checkout — those pages previously hardcoded ₹2,500 / SAVE ₹1,501 while the
  * configured bundle was ₹3,248 → ₹999.
  *
- * Mirrors ThemeCard's selection rules: only rows flagged isDisplay with a real
+ * Mirrors the (former) theme card's selection rules: only rows flagged isDisplay with a real
  * selling price count, and the lowest of those wins (it's the "from" price).
  */
 export interface HeadlinePricing {

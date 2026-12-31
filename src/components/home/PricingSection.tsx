@@ -116,7 +116,7 @@ export const PricingSection = ({ price, originalPrice, savings }: PricingSection
                         {/* CTA */}
                         <div className={styles.pricingCtaWrapper}>
                             <Link
-                                href="/themes"
+                                href="/websites"
                                 className={styles.pricingMainButton}
                             >
                                 Create Nimantran — ₹{inr(price)}

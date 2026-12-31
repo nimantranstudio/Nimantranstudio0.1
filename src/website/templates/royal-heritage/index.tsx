@@ -25,7 +25,6 @@ const OPENING_BASE = '/website-templates/royal-heritage/dastak/opening';
 const HERO_BASE = '/website-templates/royal-heritage/hero';
 const HERO_PORTRAIT_QUERY = '(max-aspect-ratio: 1/1)';
 const ART_BASE = '/website-templates/royal-heritage/dastak/art';
-const GALLERY_BASE = '/website-templates/royal-heritage/dastak/gallery';
 const DEFAULT_DASTAK_AUDIO = '/music/with-tanpura-drone.m4a';
 
 const R: Record<string, string> = {
@@ -2732,35 +2731,14 @@ function DastakMusicToggle({ src }: { src: string }) {
             startWithSmoothRamp(rampMs);
         };
 
-        // 2. Attempt immediate playback on mount
-        startWithSmoothRamp(1200);
-
-        // 3. Fallback: start on the guest's first click/touch/key anywhere on the page
-        const onFirstGesture = (e: Event) => {
-            if (
-                e.target &&
-                btnRef.current &&
-                (btnRef.current === e.target || btnRef.current.contains(e.target as Node))
-            ) {
-                return;
-            }
-            if (!manuallyMutedRef.current && audioRef.current && audioRef.current.paused) {
-                startWithSmoothRamp(1800);
-            }
-        };
-
-        const gestureEvents = ['click', 'touchstart', 'pointerdown', 'keydown'];
-        gestureEvents.forEach((evt) => {
-            window.addEventListener(evt, onFirstGesture, { capture: true, passive: true });
-        });
+        // Music stays off until the guest knocks on the haveli door (or taps the
+        // music button), like every other template. It used to try to play on
+        // load and on any tap, so it started by itself in previews.
         window.addEventListener('wed:music-arm', onArm);
         window.addEventListener('wed:music-play', onPlayEvent);
         window.addEventListener('nimantran:play-music', onArm);
 
         return () => {
-            gestureEvents.forEach((evt) => {
-                window.removeEventListener(evt, onFirstGesture, { capture: true });
-            });
             window.removeEventListener('wed:music-arm', onArm);
             window.removeEventListener('wed:music-play', onPlayEvent);
             window.removeEventListener('nimantran:play-music', onArm);
@@ -2989,17 +2967,9 @@ export default function RoyalHeritageTemplate({ wedding, isPreview = false }: We
         cleanText((wedding as any)?.coupleStory) ||
         'We met through friends on an ordinary evening, and somewhere between long conversations and longer walks we stopped counting the days apart. With our families beside us, we are ready to begin — and we would love for you to be there when we do.';
 
-    const galleryFrames: Array<string | null> = useMemo(() => {
-        if (data.customGalleryImages.length > 0) {
-            return data.customGalleryImages.slice(0, 4);
-        }
-        return [
-            `${GALLERY_BASE}/engagement.webp`,
-            `${GALLERY_BASE}/palace.webp`,
-            `${GALLERY_BASE}/jhoola.webp`,
-            `${GALLERY_BASE}/golden-hour.webp`,
-        ];
-    }, [data.customGalleryImages]);
+    // The couple's photos (or placeholders on the sample site). Empty = the
+    // gallery section is not shown at all.
+    const galleryFrames: Array<string | null> = data.customGalleryImages;
 
     const hashtag =
         cleanText((wedding as any)?.hashtag) ||
@@ -3296,7 +3266,8 @@ export default function RoyalHeritageTemplate({ wedding, isPreview = false }: We
                 </RevealOnScroll>
             </section>
 
-            {/* 11. Moments — Our Gallery Jharokha Wall */}
+            {/* 11. Moments — Our Gallery Jharokha Wall (only with photos) */}
+            {galleryFrames.length > 0 && (
             <section className={R.section} id="gallery">
                 <RevealOnScroll>
                     <span className={R.eyebrowDark}>Moments</span>
@@ -3308,6 +3279,7 @@ export default function RoyalHeritageTemplate({ wedding, isPreview = false }: We
                     altForIndex={(idx) => `${partnerOne} & ${partnerTwo}, photo ${idx + 1}`}
                 />
             </section>
+            )}
 
             {/* 15. Join the Celebration — Chitthi RSVP Card */}
             <section className={`${R.section} ${R.rsvpSection}`} id="rsvp">

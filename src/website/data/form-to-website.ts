@@ -1,6 +1,7 @@
 import type { WeddingFormData } from '@/lib/schemas/wedding-form';
 import { PREVIEW_DEFAULTS, resolvePreviewField } from '@/lib/templates/preview-defaults';
 import { resolveBrideFirst } from '@/lib/templates/name-order';
+import { galleryOptionsFromForm } from '@/lib/website-gallery';
 import type { WebsiteEvent, WebsiteWedding } from '../templates/types';
 
 interface MapOptions {
@@ -67,6 +68,8 @@ export function formDataToWebsiteWedding(formData: WeddingFormData, options: Map
         invitationMessage: text(formData.invitationMessage),
         rsvpContact: text(formData.rsvpContact),
         rsvpDeadline: text(formData.rsvpDeadline) || null,
+        // Same gallery rule as the saved wedding: shown only when ticked with photos.
+        siteOptions: galleryOptionsFromForm(formData) ?? undefined,
         events,
     };
 }

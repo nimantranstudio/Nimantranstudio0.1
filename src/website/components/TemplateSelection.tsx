@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
 import { Check, Eye } from 'lucide-react';
@@ -109,9 +108,6 @@ export function TemplateSelection() {
                 })}
             </div>
 
-            <p className={styles.cardsNote}>
-                Looking for printable or WhatsApp invitation cards? <Link href="/themes">Browse invitation card themes</Link>
-            </p>
         </>
     );
 }

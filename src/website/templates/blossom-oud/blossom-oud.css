@@ -1098,3 +1098,24 @@
 #rec2443433753 .tn-atom {
   text-shadow: 0 0 14px rgba(255, 252, 245, 0.95), 0 0 4px rgba(255, 252, 245, 0.9);
 }
+
+/* Couple's photo gallery (shared CoupleGallery) — pearl & silk styling */
+.bo-gallery {
+  --cg-text: #5b4630;
+  --cg-title-color: #866739;
+  --cg-accent: #a8884f;
+  --cg-frame: #fffaf2;
+  --cg-frame-border: rgba(196, 164, 112, 0.7);
+  --cg-radius: 14px;
+  --cg-title-font: 'NewFonts', Georgia, serif;
+  --cg-eyebrow-font: Georgia, serif;
+  width: min(100%, 760px);
+  position: relative;
+  z-index: 2;
+}
+.bo-gallery .cg-title {
+  text-shadow: 0 1px 10px rgba(255, 250, 240, 0.9);
+}
+.bo-gallery .cg-item {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 12px 28px rgba(120, 90, 50, 0.22);
+}

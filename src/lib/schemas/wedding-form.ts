@@ -58,6 +58,11 @@ export const WeddingFormSchema = z.object({
 
     // Custom Message
     invitationMessage: z.string().max(108, "Maximum 108 characters").optional(),
+
+    // Wedding website photo gallery. The gallery section only appears on the
+    // website when showGallery is ticked and at least one photo is uploaded.
+    showGallery: z.boolean().optional(),
+    galleryImages: z.array(z.string().url().max(1000)).max(6).optional(),
 });
 
 export type WeddingFormData = z.infer<typeof WeddingFormSchema>;

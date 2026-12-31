@@ -258,7 +258,7 @@ export default function LoginFormContent() {
 
                                 <p className={styles.loginNote}>
                                     New here?{' '}
-                                    <Link href="/themes" className={styles.loginNoteLink}>Browse themes first →</Link>
+                                    <Link href="/websites" className={styles.loginNoteLink}>Browse website designs first →</Link>
                                 </p>
                             </>
                         ) : (

@@ -508,7 +508,7 @@ export default function GardenOfLoveTemplate({ wedding, isPreview = false }: Web
             ? rawStory.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean)
             : [];
 
-        return [
+        const frames: GalleryItemConfig[] = [
             {
                 id: 'gf-1',
                 kind: 'photo',
@@ -574,6 +574,11 @@ export default function GardenOfLoveTemplate({ wedding, isPreview = false }: Web
                 photoUrl: imgs[5],
             },
         ];
+        // Only frames that have a photo, and a story card only between photos.
+        const withPhotos = frames.filter((f) => f.kind !== 'photo' || !!f.photoUrl);
+        return withPhotos.filter(
+            (f, i) => f.kind !== 'story' || withPhotos.slice(i + 1).some((n) => n.kind === 'photo')
+        );
     }, [data.customGalleryImages, rawWedding?.story]);
 
     useEffect(() => {
@@ -729,7 +734,7 @@ export default function GardenOfLoveTemplate({ wedding, isPreview = false }: Web
             window.removeEventListener('mouseup', onMouseUp);
             if (rafId) window.cancelAnimationFrame(rafId);
         };
-    }, []);
+    }, [galleryFrames.length]);
 
     // 7. Ceremonies Cards IntersectionObserver Rise (royale-app.js threshold: 0.25)
     const ceremonyCardRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -1296,6 +1301,7 @@ export default function GardenOfLoveTemplate({ wedding, isPreview = false }: Web
             {/* ===================================================================
                 6. THE HANGING 3D PICTURE FRAME GALLERY
                =================================================================== */}
+            {galleryFrames.some((f) => f.kind === 'photo') && (
             <section className="royale-gallery" aria-label="Our story in pictures">
                 <img
                     className="royale-gallery__divider"
@@ -1433,6 +1439,7 @@ export default function GardenOfLoveTemplate({ wedding, isPreview = false }: Web
                     </span>
                 </div>
             </section>
+            )}
 
             {/* ===================================================================
                 7. THE CEREMONIES: Scalloped Arch Cards & Gold Row Dividers

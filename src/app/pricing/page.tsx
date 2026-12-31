@@ -173,7 +173,7 @@ export default async function PricingPage() {
                         <p style={{ color: '#64748B', fontSize: '0.875rem', marginBottom: '2rem' }}>one-time payment · no subscription ever</p>
 
                         <Link
-                            href="/themes"
+                            href="/websites"
                             style={{
                                 display: 'block',
                                 background: '#000',

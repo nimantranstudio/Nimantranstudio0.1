@@ -9,6 +9,7 @@ import { sendWelcomeAndReceipt, sendRsvpLink } from '@/lib/notifications';
 import { ensureInvoiceNumber } from '@/lib/invoice/invoice-number';
 import { generateUniqueWeddingSlug } from '@/lib/slug';
 import { resolveBrideFirst } from '@/lib/templates/name-order';
+import { galleryOptionsFromForm } from '@/lib/website-gallery';
 import sanitizeHtml from 'sanitize-html';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://www.nimantranstudio.in';
@@ -267,6 +268,7 @@ export async function POST(req: NextRequest) {
         try {
             const validated = WeddingFormSchema.parse(formData || {});
             const slug = await generateUniqueWeddingSlug(validated.groomName, validated.brideName);
+            const gallery = galleryOptionsFromForm(formData);
             const wedding = await prisma.wedding.create({
                 data: {
                     ownerId: user.id,
@@ -280,6 +282,7 @@ export async function POST(req: NextRequest) {
                     rsvpContact: sanitize(validated.rsvpContact) || mobile,
                     rsvpDeadline: validated.rsvpDeadline ? new Date(validated.rsvpDeadline) : null,
                     invitationMessage: sanitize(validated.invitationMessage),
+                    ...(gallery ? { siteOptions: gallery } : {}),
                     events: {
                         create: (() => {
                             const list = (validated.events || []).map((event) => ({
